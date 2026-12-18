@@ -3,6 +3,7 @@ package operator_test
 import (
 	"context"
 	"errors"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -560,5 +561,32 @@ func TestEverySecretIsReadBeforeTheFirstCall(t *testing.T) {
 	}
 	if fakeLogto.TokensIssued() != 0 {
 		t.Fatal("Logto was called before every Secret was read")
+	}
+}
+
+// Logto builds its spec at every request and stalls while it does: the operator reads it once and keeps it across
+// resyncs, and reads it again after a failed run, which an upgraded Logto may have caused.
+func TestTheTargetSpecIsKeptAcrossResyncsUntilARunFails(t *testing.T) {
+	fakeLogto, lc := kindtest.Fake(t)
+	r, c := setup(t, doc(t, lc.Endpoint(), "main", v1alpha1.ModeApply), credentials(lc.Endpoint()))
+	start := fakeLogto.SpecReads()
+	for i := 0; i < 3; i++ {
+		if _, err := reconcile(t, r, "main"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := fakeLogto.SpecReads() - start; got != 1 {
+		t.Fatalf("spec read %d times over three resyncs, want 1", got)
+	}
+	fakeLogto.FailNext("GET /api/resources", http.StatusBadRequest)
+	_, _ = reconcile(t, r, "main")
+	if ready := condition(t, get(t, c, "main"), operator.Ready); ready.Status == metav1.ConditionTrue {
+		t.Fatalf("the injected failure did not fail the run: %+v", ready)
+	}
+	if _, err := reconcile(t, r, "main"); err != nil {
+		t.Fatal(err)
+	}
+	if got := fakeLogto.SpecReads() - start; got != 2 {
+		t.Fatalf("spec read %d times after a failed run, want 2", got)
 	}
 }

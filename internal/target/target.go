@@ -12,8 +12,15 @@ import (
 	"github.com/Aliud-Corp/logto-operator/internal/secrets"
 )
 
-// Connect builds the environment of one run against the document's Logto.
+// Connect builds the environment of one run against the document's Logto, its spec read from it.
 func Connect(ctx context.Context, s *v1alpha1.LogtoConfigSpec, resolver secrets.Resolver) (*engine.Env, error) {
+	return ConnectWith(ctx, s, resolver, capability.Fetch)
+}
+
+// ConnectWith is Connect with the spec read by fetch: a long-lived process passes a capability.Cache's.
+func ConnectWith(ctx context.Context, s *v1alpha1.LogtoConfigSpec, resolver secrets.Resolver,
+	fetch func(context.Context, *client.Client) (*capability.Spec, error),
+) (*engine.Env, error) {
 	id, err := resolver.String("spec.credentials.clientId", s.Credentials.ClientID)
 	if err != nil {
 		return nil, err
@@ -23,7 +30,7 @@ func Connect(ctx context.Context, s *v1alpha1.LogtoConfigSpec, resolver secrets.
 		return nil, err
 	}
 	c := client.New(client.Config{Endpoint: s.Endpoint, TokenEndpoint: s.Credentials.TokenEndpoint, ClientID: id, ClientSecret: secret.Reveal()})
-	spec, err := capability.Fetch(ctx, c)
+	spec, err := fetch(ctx, c)
 	if err != nil {
 		return nil, err
 	}

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/Aliud-Corp/logto-operator/internal/logto/client"
 	"github.com/Aliud-Corp/logto-operator/internal/logto/mgmt"
@@ -38,6 +39,62 @@ func Fetch(ctx context.Context, c *client.Client) (*Spec, error) {
 		return nil, fmt.Errorf("read the target Logto's own API spec: %w", err)
 	}
 	return Parse(raw)
+}
+
+// Cache keeps the spec of each endpoint between the runs of a long-lived process. Logto builds its spec at every
+// request and stalls while it does (seconds, for some 800 KB): read at every resync, it froze the very Logto being
+// configured. An entry lives TTL at most, so the version a status reports catches up with an upgrade; a caller that
+// sees a run fail calls Forget, so an upgraded Logto is read again on the next run rather than checked against the
+// spec of the version before. A failed read is not kept. The zero Cache keeps nothing.
+type Cache struct {
+	TTL time.Duration
+	// Now is the clock (tests); time.Now when nil.
+	Now func() time.Time
+
+	mu      sync.Mutex
+	entries map[string]cachedSpec
+}
+
+type cachedSpec struct {
+	spec    *Spec
+	fetched time.Time
+}
+
+// Fetch returns the endpoint's spec, read from it when the cache holds none younger than TTL.
+func (c *Cache) Fetch(ctx context.Context, cl *client.Client) (*Spec, error) {
+	key := cl.Endpoint()
+	now := c.now()
+	c.mu.Lock()
+	e, ok := c.entries[key]
+	c.mu.Unlock()
+	if ok && now.Sub(e.fetched) < c.TTL {
+		return e.spec, nil
+	}
+	s, err := Fetch(ctx, cl)
+	if err != nil {
+		return nil, err
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.entries == nil {
+		c.entries = map[string]cachedSpec{}
+	}
+	c.entries[key] = cachedSpec{spec: s, fetched: now}
+	return s, nil
+}
+
+// Forget drops the endpoint's spec: the next Fetch reads it again.
+func (c *Cache) Forget(endpoint string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	delete(c.entries, endpoint)
+}
+
+func (c *Cache) now() time.Time {
+	if c.Now != nil {
+		return c.Now()
+	}
+	return time.Now()
 }
 
 // Parse loads a spec document and recognises its version. A document already parsed in this process (same bytes)

@@ -30,6 +30,8 @@
   with `task spec:diff`, which fails only on a breaking change of an operation in `tools/specdiff/used.txt`.
 - `/api/swagger.json` (also public at `/api/.well-known/management.openapi.json`) echoes the request host in
   `servers`: `task spec:refresh` always asks `localhost:3001`.
+- Logto builds that document at every request and blocks its event loop while it does (seconds for ~800 KB): the
+  operator keeps each endpoint's spec for an hour (`capability.Cache`), and reads it again after a run that fails.
 - `m-default` gets its token at the admin endpoint for `https://default.logto.app/api`; the token is accepted by the
   tenant endpoint (measured on 1.44.0, 1.45.0, 1.46.0).
 - Never call a deployed Logto from a test or a development session.

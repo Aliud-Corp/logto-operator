@@ -37,6 +37,7 @@ type Server struct {
 	writes   int
 	failures map[string][]int // path -> statuses to answer next, in order
 	spec     []byte
+	specRead int // times the spec was served
 	seq      int
 	docs     map[string]*openapi.Doc // ValidateAgainst
 	problems []string
@@ -101,6 +102,13 @@ func (s *Server) FailNext(path string, statuses ...int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.failures[path] = append(s.failures[path], statuses...)
+}
+
+// SpecReads is how many times the fake served its spec.
+func (s *Server) SpecReads() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.specRead
 }
 
 // ServeSpec makes the fake serve a Logto OpenAPI document (a vendored one) as its own spec, like an instance does at
@@ -213,6 +221,9 @@ func (s *Server) GetWellKnownManagementOpenapiJson(w http.ResponseWriter, _ *htt
 func (s *Server) serveSpec(w http.ResponseWriter) {
 	s.mu.Lock()
 	spec := s.spec
+	if spec != nil {
+		s.specRead++
+	}
 	s.mu.Unlock()
 	if spec == nil {
 		writeJSON(w, http.StatusNotImplemented, map[string]string{"code": "fake.no_spec"})

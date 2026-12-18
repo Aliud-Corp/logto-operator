@@ -36,6 +36,7 @@ import (
 	"github.com/Aliud-Corp/logto-operator/internal/engine"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/plan"
+	"github.com/Aliud-Corp/logto-operator/internal/logto/capability"
 	"github.com/Aliud-Corp/logto-operator/internal/secrets"
 	"github.com/Aliud-Corp/logto-operator/internal/target"
 )
@@ -61,6 +62,10 @@ const ReadableByAnnotation = "logto.aliud.fr/readable-by"
 
 // DefaultResync is how often an unchanged document is reconciled.
 const DefaultResync = 10 * time.Minute
+
+// DefaultSpecTTL is how long the operator keeps a Logto's spec before reading it again (a failed run reads it
+// again sooner). Logto builds the document at every request and stalls while it does.
+const DefaultSpecTTL = time.Hour
 
 // SecretRetry is how soon a document whose Secret cannot be read runs again (when its resync is longer): Secrets are
 // read uncached, so a Secret created or annotated later wakes nothing.
@@ -107,6 +112,11 @@ type Reconciler struct {
 	Now func() time.Time
 	// Concurrency is how many LogtoConfigs reconcile at once (default 4); runs on one endpoint take turns.
 	Concurrency int
+	// SpecTTL is how long a Logto's spec is kept between runs (DefaultSpecTTL when zero).
+	SpecTTL time.Duration
+
+	specsOnce sync.Once
+	specs     capability.Cache
 
 	locksMu sync.Mutex
 	locks   map[string]*endpointLock // normalized endpoint, while a run holds or waits for it
@@ -287,6 +297,18 @@ func (r *Reconciler) now() time.Time {
 	return time.Now()
 }
 
+// specCache is the reconciler's cache of Logto specs, its TTL set on first use.
+func (r *Reconciler) specCache() *capability.Cache {
+	r.specsOnce.Do(func() {
+		r.specs.TTL = r.SpecTTL
+		if r.specs.TTL == 0 {
+			r.specs.TTL = DefaultSpecTTL
+		}
+		r.specs.Now = r.now
+	})
+	return &r.specs
+}
+
 func (r *Reconciler) reader() client.Reader {
 	if r.Secrets != nil {
 		return r.Secrets
@@ -362,7 +384,13 @@ func (r *Reconciler) run(ctx context.Context, obj *v1alpha1.LogtoConfig) (result
 			return failed(err, "SecretNotReadable")
 		}
 	}
-	env, err := target.Connect(ctx, &cfg.Spec, resolver)
+	// A run that does not end clean reads the spec again next time: the Logto may have been upgraded under it.
+	defer func() {
+		if result.degraded != nil || result.transient != nil || result.failed != nil {
+			r.specCache().Forget(cfg.Spec.Endpoint)
+		}
+	}()
+	env, err := target.ConnectWith(ctx, &cfg.Spec, resolver, r.specCache().Fetch)
 	if err != nil {
 		return failed(err, "TargetRefused")
 	}

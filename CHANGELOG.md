@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Aliud-Corp/logto-operator/compare/v0.3.0...v0.3.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **operator:** keep each Logto's spec between resyncs ([#30](https://github.com/Aliud-Corp/logto-operator/issues/30)) ([0e84112](https://github.com/Aliud-Corp/logto-operator/commit/0e84112b97dd3bdd7b12481849c637af1010aa8b))
+
 ## [0.3.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.2.1...v0.3.0) (2026-11-25)
 
 

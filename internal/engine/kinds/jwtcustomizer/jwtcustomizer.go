@@ -102,7 +102,7 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 		}
 		want := desired(s.d, have.EnvironmentVariables)
 		var changes []plan.Change
-		changes = kindkit.Field(changes, "script", have.Script, want.Script)
+		changes = kindkit.Text(changes, "script", have.Script, want.Script)
 		for _, name := range kindkit.Keys(s.d.EnvironmentVariables) {
 			from, _ := have.EnvironmentVariables[name].(string)
 			changes = kindkit.Field(changes, "environmentVariables."+name, from, s.d.EnvironmentVariables[name])

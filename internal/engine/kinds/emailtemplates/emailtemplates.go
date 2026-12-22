@@ -84,7 +84,7 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 		var changes []plan.Change
 		changes = kindkit.Field(changes, "subject", text("subject"), d.Subject)
 		changes = kindkit.Field(changes, "contentType", text("contentType"), d.ContentType)
-		changes = kindkit.Field(changes, "content", text("content"), d.Content.Value)
+		changes = kindkit.Text(changes, "content", text("content"), d.Content.Value)
 		op := plan.Op{Kind: Name, Key: k, Name: k, Action: kindkit.Action(changes), Changes: changes, Payload: wanted(d, have)}
 		if !exists {
 			op.Action, op.Changes = plan.Create, []plan.Change{{Field: "subject", To: d.Subject}}

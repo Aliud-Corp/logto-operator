@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.4.0...v0.5.0) (2026-12-22)
+
+
+### Features
+
+* **api:** support Logto 1.47.0 ([#34](https://github.com/Aliud-Corp/logto-operator/issues/34)) ([6e5d22c](https://github.com/Aliud-Corp/logto-operator/commit/6e5d22ca7146ea909596bce257e91dc0387c7622))
+
 ## [0.4.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.3.1...v0.4.0) (2026-12-22)
 
 

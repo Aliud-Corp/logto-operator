@@ -67,6 +67,8 @@ func setup(t *testing.T) (*logtofake.Server, *client.Client, string) {
 	t.Setenv("LOGTO_CLIENT_ID", "boot")
 	t.Setenv("LOGTO_CLIENT_SECRET", clientSecret)
 	t.Setenv("EXAMPLE_SMTP_PASSWORD", smtpPassword)
+	t.Setenv("EXAMPLE_GOOGLE_CLIENT_SECRET", "google-secret-value")
+	t.Setenv("EXAMPLE_CAP_SECRET_KEY", "cap-secret-value")
 	return fake, client.New(client.Config{Endpoint: srv.URL, ClientID: "boot", ClientSecret: clientSecret}), filepath.Join(dir, "reference.yaml")
 }
 

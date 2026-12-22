@@ -41,12 +41,19 @@ type smtpTLS struct {
 }
 
 type createConnector struct {
-	ID          string     `json:"id,omitempty"`
-	ConnectorID string     `json:"connectorId"`
-	Config      smtpConfig `json:"config"`
+	ID          string `json:"id,omitempty"`
+	ConnectorID string `json:"connectorId"`
+	Config      any    `json:"config"`
 }
 
-// updateConnector carries the whole config: the declared smtpConfig over what Logto holds (kindkit.Overlay).
+// googleConfig is the config of the Google connector. An empty scope is not sent: what Logto holds survives.
+type googleConfig struct {
+	ClientID     string `json:"clientId"`
+	ClientSecret string `json:"clientSecret"`
+	Scope        string `json:"scope,omitempty"`
+}
+
+// updateConnector carries the whole config: the declared one over what Logto holds (kindkit.Overlay).
 type updateConnector struct {
 	Config any `json:"config"`
 }

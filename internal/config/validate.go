@@ -15,6 +15,12 @@ import (
 // 1.44.0 and 1.46.0: "Template with UsageType (Generic) should be provided!").
 var RequiredSMTPTemplates = []string{"Register", "SignIn", "ForgotPassword", "Generic"}
 
+// The factory ids of the connectors a document may declare.
+const (
+	SMTPFactory   = "simple-mail-transfer-protocol"
+	GoogleFactory = "google-universal"
+)
+
 // MinResync is the shortest spec.resyncInterval.
 const MinResync = 30 * time.Second
 
@@ -30,6 +36,11 @@ func Validate(cfg *v1alpha1.LogtoConfig) error {
 
 	v.connectors(s)
 	uniqueBy(v, "spec.customProfileFields", s.CustomProfileFields, "name", func(f v1alpha1.CustomProfileField) string { return f.Name })
+	if c := s.CaptchaProvider; c != nil {
+		v.stringSource("spec.captchaProvider.cap.siteKey", c.Cap.SiteKey)
+		v.secretFrom("spec.captchaProvider.cap.secretKey.valueFrom", c.Cap.SecretKey.ValueFrom)
+	}
+	v.signInExperience(s.SignInExperience)
 	v.resources(s)
 	for _, k := range sortedKeys(s.OrganizationScopes) {
 		v.scopeName("spec.organizationScopes."+k, k)
@@ -118,8 +129,20 @@ func (v *validator) connectors(s *v1alpha1.LogtoConfigSpec) {
 		if c.ConnectorID == "" {
 			v.add(path+".connectorId", "is required")
 		}
-		if c.SMTP == nil {
-			v.add(path, "only the SMTP connector (smtp) is supported")
+		if (c.SMTP == nil) == (c.Google == nil) {
+			v.add(path, "must declare exactly one of smtp, google")
+			continue
+		}
+		factory := SMTPFactory
+		if c.Google != nil {
+			factory = GoogleFactory
+		}
+		if c.ConnectorID != "" && c.ConnectorID != factory {
+			v.add(path+".connectorId", "is %q, but the config declared is the one of %s", c.ConnectorID, factory)
+		}
+		if g := c.Google; g != nil {
+			v.stringSource(path+".google.clientId", g.ClientID)
+			v.secretFrom(path+".google.clientSecret.valueFrom", g.ClientSecret.ValueFrom)
 			continue
 		}
 		smtp := c.SMTP
@@ -148,6 +171,39 @@ func (v *validator) connectors(s *v1alpha1.LogtoConfigSpec) {
 				v.add(path+".smtp.templates", "the %s template is required by the SMTP connector", req)
 			}
 		}
+	}
+}
+
+// signInExperience checks the lists of the sign-in experience (each item once) and the bounds of the password length.
+func (v *validator) signInExperience(d *v1alpha1.SignInExperience) {
+	if d == nil {
+		return
+	}
+	const path = "spec.signInExperience"
+	if d.SignUpProfileFields != nil {
+		noRepeat(v, path+".signUpProfileFields", *d.SignUpProfileFields)
+	}
+	if d.SocialSignInConnectorTargets != nil {
+		noRepeat(v, path+".socialSignInConnectorTargets", *d.SocialSignInConnectorTargets)
+	}
+	if d.ForgotPasswordMethods != nil {
+		noRepeat(v, path+".forgotPasswordMethods", *d.ForgotPasswordMethods)
+	}
+	if d.MFA != nil {
+		noRepeat(v, path+".mfa.factors", d.MFA.Factors)
+	}
+	if p := d.PasswordPolicy; p != nil && p.Length != nil && p.Length.Max != 0 && p.Length.Min > p.Length.Max {
+		v.add(path+".passwordPolicy.length", "min (%d) is above max (%d)", p.Length.Min, p.Length.Max)
+	}
+}
+
+func noRepeat[T ~string](v *validator, path string, list []T) {
+	seen := map[T]bool{}
+	for i, x := range list {
+		if seen[x] {
+			v.add(fmt.Sprintf("%s[%d]", path, i), "%q is already listed", x)
+		}
+		seen[x] = true
 	}
 }
 
@@ -339,7 +395,7 @@ type Source struct {
 	Secret bool
 }
 
-// Sources are every valueFrom a document reads (credentials, connector auth and TLS), sorted by path.
+// Sources are every valueFrom a document reads (credentials, connectors, CAPTCHA provider), sorted by path.
 func Sources(s *v1alpha1.LogtoConfigSpec) []Source {
 	var out []Source
 	add := func(path string, f *v1alpha1.ValueFrom, secret bool) {
@@ -350,6 +406,10 @@ func Sources(s *v1alpha1.LogtoConfigSpec) []Source {
 	add("spec.credentials.clientId", s.Credentials.ClientID.ValueFrom, false)
 	add("spec.credentials.clientSecret", &s.Credentials.ClientSecret.ValueFrom, true)
 	for _, k := range sortedKeys(s.Connectors) {
+		if g := s.Connectors[k].Google; g != nil {
+			add("spec.connectors."+k+".google.clientId", g.ClientID.ValueFrom, false)
+			add("spec.connectors."+k+".google.clientSecret", &g.ClientSecret.ValueFrom, true)
+		}
 		if c := s.Connectors[k]; c.SMTP != nil {
 			add("spec.connectors."+k+".smtp.auth.user", c.SMTP.Auth.User.ValueFrom, false)
 			add("spec.connectors."+k+".smtp.auth.pass", &c.SMTP.Auth.Pass.ValueFrom, true)
@@ -357,6 +417,10 @@ func Sources(s *v1alpha1.LogtoConfigSpec) []Source {
 				add("spec.connectors."+k+".smtp.tls.ca", t.CA.ValueFrom, false)
 			}
 		}
+	}
+	if c := s.CaptchaProvider; c != nil {
+		add("spec.captchaProvider.cap.siteKey", c.Cap.SiteKey.ValueFrom, false)
+		add("spec.captchaProvider.cap.secretKey", &c.Cap.SecretKey.ValueFrom, true)
 	}
 	return out
 }

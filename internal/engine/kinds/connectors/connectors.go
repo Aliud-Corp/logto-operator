@@ -1,7 +1,8 @@
-// Package connectors reconciles passwordless connectors; M1 supports the SMTP e-mail connector. A connector is
+// Package connectors reconciles the SMTP e-mail connector and the Google social connector. A connector is
 // matched by its declared id, else adopted when it is the only one of its factory. Logto validates a connector's
 // config whole and returns it with its secrets in clear (measured, test/integration/connector_probe_test.go): the
-// kind always sends the whole config and compares the password like any field, masked in the plan.
+// kind always sends the whole config and compares its secret like any field, masked in the plan. Enterprise SSO connectors
+// are another Logto object, which no kind reads or writes.
 package connectors
 
 import (
@@ -13,6 +14,7 @@ import (
 	"sort"
 
 	"github.com/Aliud-Corp/logto-operator/api/v1alpha1"
+	"github.com/Aliud-Corp/logto-operator/internal/config"
 	"github.com/Aliud-Corp/logto-operator/internal/engine"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/kindkit"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/plan"
@@ -23,14 +25,20 @@ import (
 // Name of the kind.
 const Name = "connectors"
 
-// RefID is the ref field of a connector's id; RefEmail is set on any key whose connector sends e-mail.
+// RefID is the ref field of a connector's id; RefEmail is set on any key whose connector sends e-mail; RefTarget is
+// the target of a social connector, by which the sign-in experience names it.
 const (
-	RefID    = "id"
-	RefEmail = "email"
+	RefID     = "id"
+	RefEmail  = "email"
+	RefTarget = "target"
 )
 
-// SMTPFactory is the factory id of the SMTP connector.
-const SMTPFactory = "simple-mail-transfer-protocol"
+// The factory ids of the supported connectors, and the target of Google's (fixed by its factory).
+const (
+	SMTPFactory   = config.SMTPFactory
+	GoogleFactory = config.GoogleFactory
+	googleTarget  = "google"
+)
 
 // Kind reconciles spec.connectors.
 type Kind struct{}
@@ -43,9 +51,13 @@ func (Kind) Needs(env *engine.Env) ([]capability.Need, error) {
 	var needs []capability.Need
 	for _, key := range kindkit.Keys(env.Spec.Connectors) {
 		c := env.Spec.Connectors[key]
+		var empty any = smtpConfig{}
+		if c.Google != nil {
+			empty = googleConfig{}
+		}
 		for op, body := range map[string]any{
-			"CreateConnector": createConnector{ID: c.ID, ConnectorID: c.ConnectorID, Config: smtpConfig{}},
-			"UpdateConnector": updateConnector{Config: smtpConfig{}},
+			"CreateConnector": createConnector{ID: c.ID, ConnectorID: c.ConnectorID, Config: empty},
+			"UpdateConnector": updateConnector{Config: empty},
 		} {
 			need, err := kindkit.Need(op, "spec.connectors."+key, body)
 			if err != nil {
@@ -93,11 +105,19 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 		if err != nil {
 			return nil, err
 		}
-		env.Refs.Set(Name, key, RefEmail, "true")
+		created := plan.Change{}
+		switch c := want.(type) {
+		case smtpConfig:
+			env.Refs.Set(Name, key, RefEmail, "true")
+			created = plan.Change{Field: "config.host", To: c.Host}
+		case googleConfig:
+			env.Refs.Set(Name, key, RefTarget, googleTarget)
+			created = plan.Change{Field: "config.clientId", To: c.ClientID}
+		}
 		if !exists {
 			ops = append(ops, plan.Op{
 				Kind: Name, Key: key, Name: d.ConnectorID, Action: plan.Create,
-				Changes: []plan.Change{{Field: "connectorId", To: d.ConnectorID}, {Field: "config.host", To: want.Host}},
+				Changes: []plan.Change{{Field: "connectorId", To: d.ConnectorID}, created},
 				Payload: payload{create: true, body: createConnector{ID: d.ID, ConnectorID: d.ConnectorID, Config: want}},
 			})
 			continue
@@ -116,7 +136,8 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 	}
 	if env.Spec.Prune.Connectors {
 		for _, c := range observed {
-			// Only e-mail connectors of the factories this kind manages are pruned; social connectors are not ours.
+			// Only e-mail connectors of the factories this kind manages are pruned; a social connector never
+			// is: people sign in with it.
 			if matched[c.ID] || c.ConnectorID != SMTPFactory || kindkit.Kept(env, c.ID) {
 				continue
 			}
@@ -144,11 +165,27 @@ func match(path string, d v1alpha1.Connector, byID map[string]wireConnector, byF
 	}
 }
 
-func desiredConfig(env *engine.Env, path string, d v1alpha1.Connector) (smtpConfig, error) {
-	s := d.SMTP
-	if s == nil {
-		return smtpConfig{}, fmt.Errorf("%s: only the SMTP connector is supported", path)
+// desiredConfig is the declared config: a smtpConfig or a googleConfig.
+func desiredConfig(env *engine.Env, path string, d v1alpha1.Connector) (any, error) {
+	switch {
+	case d.SMTP != nil:
+		return desiredSMTP(env, path, d.SMTP)
+	case d.Google != nil:
+		id, err := env.Secrets.String(path+".google.clientId", d.Google.ClientID)
+		if err != nil {
+			return nil, err
+		}
+		secret, err := env.Secrets.Secret(path+".google.clientSecret", d.Google.ClientSecret)
+		if err != nil {
+			return nil, err
+		}
+		return googleConfig{ClientID: id, ClientSecret: secret.Reveal(), Scope: d.Google.Scope}, nil
+	default:
+		return nil, fmt.Errorf("%s: names no supported connector (smtp or google)", path)
 	}
+}
+
+func desiredSMTP(env *engine.Env, path string, s *v1alpha1.SMTPConfig) (smtpConfig, error) {
 	user, err := env.Secrets.String(path+".smtp.auth.user", s.Auth.User)
 	if err != nil {
 		return smtpConfig{}, err
@@ -177,9 +214,9 @@ func desiredConfig(env *engine.Env, path string, d v1alpha1.Connector) (smtpConf
 }
 
 // body is the whole config to send: the declared one over what Logto holds (a key the kind does not manage
-// survives), an undeclared replyTo removed. tls is the declared one whole, or none: an option set behind the
+// survives). For SMTP, an undeclared replyTo is removed, and tls is the declared one whole, or none: an option set behind the
 // operator's back (rejectUnauthorized: false) does not survive.
-func body(want smtpConfig, have map[string]any) (map[string]any, error) {
+func body(want any, have map[string]any) (map[string]any, error) {
 	raw, err := json.Marshal(want)
 	if err != nil {
 		return nil, err
@@ -189,10 +226,14 @@ func body(want smtpConfig, have map[string]any) (map[string]any, error) {
 		return nil, err
 	}
 	out, _ := kindkit.Overlay(have, w).(map[string]any)
-	if want.ReplyTo == "" {
+	smtp, ok := want.(smtpConfig)
+	if !ok {
+		return out, nil
+	}
+	if smtp.ReplyTo == "" {
 		delete(out, "replyTo")
 	}
-	if want.TLS == nil {
+	if smtp.TLS == nil {
 		delete(out, "tls")
 	} else {
 		out["tls"] = w["tls"]
@@ -200,7 +241,7 @@ func body(want smtpConfig, have map[string]any) (map[string]any, error) {
 	return out, nil
 }
 
-// diff compares the config to send with Logto's, key by key; the password is a sensitive change.
+// diff compares the config to send with Logto's, key by key; a password or a client secret is a sensitive change.
 func diff(next, have map[string]any) []plan.Change {
 	if t, ok := have["templates"].([]any); ok {
 		sort.SliceStable(t, func(i, j int) bool {
@@ -227,6 +268,12 @@ func diff(next, have map[string]any) []plan.Change {
 			}
 			if fmt.Sprint(wa["pass"]) != fmt.Sprint(ha["pass"]) {
 				changes = append(changes, plan.Change{Field: "config.auth.pass", From: plan.Masked, To: plan.Masked, Sensitive: true})
+			}
+			continue
+		}
+		if k == "clientSecret" {
+			if !kindkit.Equal(next[k], have[k]) {
+				changes = append(changes, plan.Change{Field: "config." + k, From: plan.Masked, To: plan.Masked, Sensitive: true})
 			}
 			continue
 		}

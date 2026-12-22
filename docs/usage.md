@@ -44,7 +44,7 @@ spec:
     clientSecret: {valueFrom: {env: LOGTO_CLIENT_SECRET}}
     tokenEndpoint: https://console.example.test # only for the m-default route (see below)
   variables: {zone: example.test}              # usable as ${zone} in string fields
-  # connectors, customProfileFields, signInExperience, resources, organizationScopes,
+  # connectors, customProfileFields, captchaProvider, signInExperience, resources, organizationScopes,
   # organizationRoles, roles, applications, cimd: see examples/reference.yaml
 ```
 
@@ -83,6 +83,51 @@ spec:
   the document cannot turn verification off.
 - `tls.ca` is a value source like `auth.user`: written in the document (`value`), or read from `env`, `file`, a
   Secret or, with the operator, a ConfigMap. A rotated CA is drift.
+
+## Sign-in settings, Google and CAPTCHA
+
+`spec.signInExperience` owns only the keys it declares. Besides the look (`color`, `branding`, `customCss`,
+`languageInfo`) and the identifiers (`signUp`, `signIn`), it takes:
+
+| Key | Notes |
+| --- | --- |
+| `signInMode` | `SignIn` closes sign-up |
+| `signUpProfileFields` | names of custom profile fields, in order |
+| `termsOfUseUrl`, `privacyPolicyUrl`, `agreeToTermsPolicy` | |
+| `passwordPolicy` | `length`, `characterTypes`, `rejects`; what a part leaves out is what Logto holds, else Logto's default |
+| `mfa` | `factors`, `policy`, `organizationRequiredMfaPolicy`; write `PromptAtSignInAndSignUp` for the old `UserControlled`, which Logto stores under that name |
+| `trustedDevice`, `passkeySignIn` | |
+| `forgotPasswordMethods` | `EmailVerificationCode` needs an e-mail connector |
+| `singleSignOnEnabled` | the switch only: enterprise SSO connectors are never read nor written |
+| `socialSignIn`, `socialSignInConnectorTargets` | targets of social connectors, in order (`google`) |
+| `captchaPolicy` | needs a provider |
+
+A declared list is exact, and an empty one clears what Logto holds. The plan refuses a target, a profile field or a
+CAPTCHA that neither the document nor Logto has: Logto itself drops the first two without a word, and turns the third on
+with nobody to serve it.
+
+```yaml
+spec:
+  connectors:
+    google:
+      id: google
+      connectorId: google-universal
+      google:
+        clientId: {valueFrom: {env: GOOGLE_CLIENT_ID}}
+        clientSecret: {valueFrom: {env: GOOGLE_CLIENT_SECRET}}
+        scope: openid profile email          # omitted: left as Logto has it
+  captchaProvider:
+    cap:                                     # a self-hosted Cap server, the supported provider
+      endpoint: https://cap.example.test
+      siteKey: {value: example}              # or valueFrom, a ConfigMap included
+      secretKey: {valueFrom: {env: CAP_SECRET_KEY}}
+  signInExperience:
+    socialSignInConnectorTargets: [google]
+    captchaPolicy: {enabled: true}
+```
+
+A social connector is never pruned: people sign in with it. The CAPTCHA provider is never deleted; without a
+`captchaProvider` block it is not managed at all.
 
 ## Credentials: the first M2M application
 

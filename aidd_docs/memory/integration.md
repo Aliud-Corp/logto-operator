@@ -13,6 +13,10 @@
 - `PATCH /api/sign-in-exp` merges top-level keys but needs `color`, `languageInfo`, `signUp` and each sign-in
   method whole (read in the spec): the kind fills an undeclared part from what Logto holds.
 - An e-mail sign-up identifier with `verify` needs an e-mail connector: the plan refuses it before Logto does.
+- `PATCH /api/sign-in-exp` replaces a sub-object whole, drops an unknown social target or profile field without an
+  error, turns a CAPTCHA on with no provider, and stores `mfa.policy: UserControlled` as `PromptAtSignInAndSignUp`
+  (measured on 1.47.0). The plan refuses the references to nothing; the schema does not accept `UserControlled`.
+- `GET /api/captcha-provider` answers 404 while there is none, and returns `secretKey` in clear; its PUT replaces all.
 - Logto generates application ids, organization ids and M2M secret values; none can be chosen through the API.
 - An e-mail sign-up identifier with `verify: true` is refused while no e-mail connector exists.
 - Enabling an application's access control without a rule answers 422.

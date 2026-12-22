@@ -29,6 +29,46 @@ func TestEverySchemaRuleIsEnforced(t *testing.T) {
 		name, body, want string
 	}{
 		{
+			"a connector of two kinds",
+			strings.Replace(smtpOK, "      smtp:\n", "      google: {clientId: {value: c}, clientSecret: {valueFrom: {env: S}}}\n      smtp:\n", 1),
+			"spec.connectors.smtp: must declare exactly one of smtp, google",
+		},
+		{
+			"a connector without a config",
+			"  connectors:\n    a: {connectorId: google-universal}\n",
+			"spec.connectors.a: must declare exactly one of smtp, google",
+		},
+		{
+			"a config under another factory",
+			"  connectors:\n    a: {connectorId: github-universal, google: {clientId: {value: c}, clientSecret: {valueFrom: {env: S}}}}\n",
+			`spec.connectors.a.connectorId: is "github-universal", but the config declared is the one of google-universal`,
+		},
+		{
+			"a client secret in a ConfigMap",
+			"  connectors:\n    a: {connectorId: google-universal, google: {clientId: {value: c}, clientSecret: {valueFrom: {configMapKeyRef: {name: cm, key: k}}}}}\n",
+			"spec.connectors.a.google.clientSecret.valueFrom: a secret is never read from a ConfigMap",
+		},
+		{
+			"a CAPTCHA secret key in a ConfigMap",
+			"  captchaProvider: {cap: {endpoint: https://cap.example.test, siteKey: {value: k}, secretKey: {valueFrom: {configMapKeyRef: {name: cm, key: k}}}}}\n",
+			"spec.captchaProvider.cap.secretKey.valueFrom: a secret is never read from a ConfigMap",
+		},
+		{
+			"an MFA policy Logto renames",
+			"  signInExperience: {mfa: {factors: [Totp], policy: UserControlled}}\n",
+			"spec.signInExperience.mfa.policy: value is not one of the allowed values",
+		},
+		{
+			"a repeated MFA factor",
+			"  signInExperience: {mfa: {factors: [Totp, Totp], policy: NoPrompt}}\n",
+			`spec.signInExperience.mfa.factors[1]: "Totp" is already listed`,
+		},
+		{
+			"password bounds the wrong way round",
+			"  signInExperience: {passwordPolicy: {length: {min: 20, max: 12}}}\n",
+			"spec.signInExperience.passwordPolicy.length: min (20) is above max (12)",
+		},
+		{
 			"duplicate application name",
 			"  applications:\n    a: {name: Same, type: SPA}\n    b: {name: Same, type: SPA}\n",
 			`spec.applications.b: name "Same" is already declared by spec.applications.a`,

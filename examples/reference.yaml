@@ -27,6 +27,13 @@ spec:
           pass: {valueFrom: {env: EXAMPLE_SMTP_PASSWORD}}
         fromEmail: no-reply@${zone}
         templates: {fromDir: reference/email-templates}
+    google:
+      id: google
+      connectorId: google-universal
+      google:
+        clientId: {value: example.apps.googleusercontent.com}
+        clientSecret: {valueFrom: {env: EXAMPLE_GOOGLE_CLIENT_SECRET}}
+        scope: openid profile email
 
   customProfileFields:
     fullname:
@@ -40,6 +47,13 @@ spec:
           - {enabled: false, name: middleName, type: Text, label: Middle name, required: false}
           - {enabled: true, name: familyName, type: Text, label: Family name, required: true}
 
+  # A self-hosted Cap server; it asks for nothing until signInExperience.captchaPolicy is enabled.
+  captchaProvider:
+    cap:
+      endpoint: https://cap.${zone}
+      siteKey: {value: example-site-key}
+      secretKey: {valueFrom: {env: EXAMPLE_CAP_SECRET_KEY}}
+
   signInExperience:
     color: {primaryColor: "#101418", isDarkModeEnabled: false}
     languageInfo: {autoDetect: false, fallbackLanguage: en}
@@ -51,6 +65,23 @@ spec:
       methods:
         - {identifier: email, password: true, verificationCode: true, isPasswordPrimary: true}
     unknownSessionRedirectUrl: https://app.${zone}
+    signInMode: SignInAndRegister
+    signUpProfileFields: [fullname]
+    termsOfUseUrl: https://${zone}/terms
+    privacyPolicyUrl: https://${zone}/privacy
+    agreeToTermsPolicy: ManualRegistrationOnly
+    singleSignOnEnabled: true
+    socialSignIn: {automaticAccountLinking: false}
+    socialSignInConnectorTargets: [google]
+    forgotPasswordMethods: [EmailVerificationCode]
+    passwordPolicy: {length: {min: 12}, rejects: {pwned: true}}
+    mfa:
+      factors: [Totp, WebAuthn, BackupCode]
+      policy: PromptAtSignInAndSignUp
+      organizationRequiredMfaPolicy: Mandatory
+    trustedDevice: {enabled: true, durationDays: 30}
+    passkeySignIn: {enabled: true, showPasskeyButton: true, allowAutofill: true}
+    captchaPolicy: {enabled: true}
 
   resources:
     app:

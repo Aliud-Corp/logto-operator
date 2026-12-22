@@ -40,7 +40,8 @@ func TestM1AcceptanceWithTheReferenceDocument(t *testing.T) {
 	}
 	doc := "../../examples/reference.yaml"
 	secretsFile := filepath.Join(t.TempDir(), "secrets.json")
-	cmdEnv := append(os.Environ(), "LOGTO_CLIENT_ID="+env.ClientID, "LOGTO_CLIENT_SECRET="+env.ClientSecret, "EXAMPLE_SMTP_PASSWORD="+smtpPassword)
+	cmdEnv := append(os.Environ(), "LOGTO_CLIENT_ID="+env.ClientID, "LOGTO_CLIENT_SECRET="+env.ClientSecret, "EXAMPLE_SMTP_PASSWORD="+smtpPassword,
+		"EXAMPLE_GOOGLE_CLIENT_SECRET=google-secret-value", "EXAMPLE_CAP_SECRET_KEY=cap-secret-value")
 	run := func(args ...string) cliResult {
 		cmd := exec.CommandContext(context.Background(), bin, args...)
 		cmd.Env = cmdEnv

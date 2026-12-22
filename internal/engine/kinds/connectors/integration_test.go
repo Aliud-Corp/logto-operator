@@ -103,3 +103,21 @@ func realConfig(t *testing.T, c *client.Client, id string) map[string]any {
 	}
 	return out.Config
 }
+
+// On a real Logto: the Google connector is stored as sent, and a changed client secret is drift that reaches Logto.
+// Its target is unique in a tenant, so the test shares its id with the sign-in experience's.
+func TestOnARealLogtoTheGoogleConnector(t *testing.T) {
+	c := kindtest.Real(t)
+	for _, secret := range []string{"first-" + kindtest.Unique(t), "second-" + kindtest.Unique(t)} {
+		t.Setenv("TEST_GOOGLE_SECRET", secret)
+		kindtest.Apply(t, c, kindtest.Spec(t, google), connectors.Kind{})
+		if got := realConfig(t, c, "google")["clientSecret"]; got != secret {
+			t.Fatal("Logto did not store the declared client secret")
+		}
+		p, err := kindtest.Plan(c, kindtest.Spec(t, google), connectors.Kind{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		kindtest.Unchanged(t, p)
+	}
+}

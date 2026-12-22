@@ -4,6 +4,7 @@ package kinds
 import (
 	"github.com/Aliud-Corp/logto-operator/internal/engine"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/applications"
+	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/captchaprovider"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/cimd"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/connectors"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/organizations"
@@ -18,6 +19,7 @@ func All() []engine.Kind {
 	return []engine.Kind{
 		connectors.Kind{},
 		profilefields.Kind{},
+		captchaprovider.Kind{},
 		signinexperience.Kind{},
 		resources.Kind{},
 		organizations.Scopes{},

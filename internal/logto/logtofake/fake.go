@@ -58,6 +58,7 @@ type Server struct {
 	profileFields         map[string]object   // by name
 	connectors            map[string]object   // by id
 	signInExp             object
+	captcha               object   // the CAPTCHA provider; nil: none
 	cimd                  object   // the tenant's CIMD config
 	cimdConsent           *consent // the consent ceiling of its clients
 	cimdBlocked           bool

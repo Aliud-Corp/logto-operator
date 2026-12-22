@@ -6,8 +6,28 @@ import (
 	"github.com/Aliud-Corp/logto-operator/internal/logto/mgmt"
 )
 
-// SMTPFactory is the factory id of Logto's SMTP connector.
-const SMTPFactory = "simple-mail-transfer-protocol"
+// The factory ids of the connectors the fake models.
+const (
+	SMTPFactory   = "simple-mail-transfer-protocol"
+	GoogleFactory = "google-universal"
+)
+
+// configIssues validates a config as its connector does.
+func configIssues(factory string, config map[string]any) []object {
+	switch factory {
+	case SMTPFactory:
+		return smtpIssues(config)
+	case GoogleFactory:
+		var issues []object
+		for _, k := range []string{"clientId", "clientSecret"} {
+			if str(config, k) == "" {
+				issues = append(issues, object{"message": "Required", "path": []any{k}})
+			}
+		}
+		return issues
+	}
+	return nil
+}
 
 func (s *Server) initConnectors() {
 	if s.connectors == nil {
@@ -67,6 +87,10 @@ func invalidConfig(w http.ResponseWriter, issues []object) {
 
 func connectorView(o object) object {
 	v := copyObject(o)
+	if str(o, "connectorId") == GoogleFactory {
+		v["target"], v["type"], v["platform"] = "google", "Social", "Universal"
+		v["name"], v["description"] = object{"en": "Google"}, object{"en": "Google"}
+	}
 	for k, d := range map[string]any{
 		"syncProfile": false, "enableTokenStorage": false, "metadata": object{}, "target": "smtp",
 		"name": object{"en": "SMTP"}, "description": object{"en": "SMTP"}, "logo": "", "logoDark": nil,
@@ -98,11 +122,9 @@ func (s *Server) CreateConnector(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	config, _ := body["config"].(map[string]any)
-	if str(body, "connectorId") == SMTPFactory {
-		if issues := smtpIssues(config); len(issues) > 0 {
-			invalidConfig(w, issues)
-			return
-		}
+	if issues := configIssues(str(body, "connectorId"), config); len(issues) > 0 {
+		invalidConfig(w, issues)
+		return
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -149,11 +171,9 @@ func (s *Server) UpdateConnector(w http.ResponseWriter, r *http.Request, id mgmt
 		return
 	}
 	if config, has := body["config"].(map[string]any); has {
-		if str(o, "connectorId") == SMTPFactory {
-			if issues := smtpIssues(config); len(issues) > 0 {
-				invalidConfig(w, issues)
-				return
-			}
+		if issues := configIssues(str(o, "connectorId"), config); len(issues) > 0 {
+			invalidConfig(w, issues)
+			return
 		}
 		o["config"] = config
 	}

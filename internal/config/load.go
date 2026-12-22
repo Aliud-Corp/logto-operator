@@ -253,6 +253,7 @@ func resolveFiles(cfg *v1alpha1.LogtoConfig, dir files) error {
 			text("spec.signInExperience.branding.logoUrl", b.LogoURL)
 			text("spec.signInExperience.branding.darkLogoUrl", b.DarkLogoURL)
 			text("spec.signInExperience.branding.favicon", b.Favicon)
+			text("spec.signInExperience.branding.darkFavicon", b.DarkFavicon)
 		}
 	}
 	for _, key := range sortedKeys(s.Connectors) {

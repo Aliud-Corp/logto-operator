@@ -4,6 +4,7 @@ package version
 
 // supported is the support window, newest first, with each vendored spec's fingerprint.
 var supported = []struct{ version, fingerprint string }{
+	{"1.47.0", "df26dd08f6077cd79c0de86b3e7f4040a0b7ed520208e24459afe6b0e0e48bd1"},
 	{"1.46.0", "b329392e5fd7bbff172bac20367de18163087a6e3036ce623168e2cd5e7a24d9"},
 	{"1.45.0", "c9248fddd75805da0c38b77edcc1e5dd2af8c89b287c2c3d64ee67b5e48fb3ec"},
 	{"1.44.0", "45fb3e05d8e89bceb6e2038eda920c3acd88c43718e8ae382385792382d29733"},

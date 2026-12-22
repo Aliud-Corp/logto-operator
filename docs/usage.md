@@ -6,7 +6,7 @@ supported today.
 
 ## Supported Logto versions
 
-The latest Logto OSS minor and the two before it: **1.44, 1.45 and 1.46** today
+Logto OSS **1.44, 1.45, 1.46 and 1.47** today
 ([api/logto/versions.txt](../api/logto/versions.txt)). Every kind is tested against a real Logto of each of them. A
 field the document declares that the target Logto does not accept is refused at plan time, before any write: the
 target's own API spec decides.

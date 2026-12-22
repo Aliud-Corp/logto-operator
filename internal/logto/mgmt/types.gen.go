@@ -326,6 +326,24 @@ func (e GetWellKnownExperience200JSONResponseBodyAgreeToTermsPolicy) Valid() boo
 	}
 }
 
+// Defines values for GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint.
+const (
+	GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpointEu     GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint = "eu"
+	GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpointGlobal GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint = "global"
+)
+
+// Valid indicates whether the value is a known member of the GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint enum.
+func (e GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint) Valid() bool {
+	switch e {
+	case GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpointEu:
+		return true
+	case GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpointGlobal:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode.
 const (
 	GetWellKnownExperience200JSONResponseBodyCaptchaConfigModeCheckbox  GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode = "checkbox"
@@ -347,6 +365,7 @@ func (e GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode) Valid() bool
 // Defines values for GetWellKnownExperience200JSONResponseBodyCaptchaConfigType.
 const (
 	GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeCap                 GetWellKnownExperience200JSONResponseBodyCaptchaConfigType = "Cap"
+	GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeFriendlyCaptcha     GetWellKnownExperience200JSONResponseBodyCaptchaConfigType = "FriendlyCaptcha"
 	GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeGeetest             GetWellKnownExperience200JSONResponseBodyCaptchaConfigType = "Geetest"
 	GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeRecaptchaEnterprise GetWellKnownExperience200JSONResponseBodyCaptchaConfigType = "RecaptchaEnterprise"
 	GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeTurnstile           GetWellKnownExperience200JSONResponseBodyCaptchaConfigType = "Turnstile"
@@ -356,6 +375,8 @@ const (
 func (e GetWellKnownExperience200JSONResponseBodyCaptchaConfigType) Valid() bool {
 	switch e {
 	case GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeCap:
+		return true
+	case GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeFriendlyCaptcha:
 		return true
 	case GetWellKnownExperience200JSONResponseBodyCaptchaConfigTypeGeetest:
 		return true
@@ -1004,6 +1025,24 @@ func (e GetWellKnownExperience200JSONResponseBodyMfaPolicy) Valid() bool {
 	}
 }
 
+// Defines values for GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment.
+const (
+	GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment = "Explicit"
+	GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment = "Implicit"
+)
+
+// Valid indicates whether the value is a known member of the GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment enum.
+func (e GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment) Valid() bool {
+	switch e {
+	case GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit:
+		return true
+	case GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetWellKnownExperience200JSONResponseBodySignInMethodsIdentifier.
 const (
 	GetWellKnownExperience200JSONResponseBodySignInMethodsIdentifierEmail    GetWellKnownExperience200JSONResponseBodySignInMethodsIdentifier = "email"
@@ -1145,6 +1184,24 @@ func (e GetSignInExperienceConfig200JSONResponseBodyAgreeToTermsPolicy) Valid() 
 	}
 }
 
+// Defines values for GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint.
+const (
+	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpointEu     GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint = "eu"
+	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpointGlobal GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint = "global"
+)
+
+// Valid indicates whether the value is a known member of the GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint enum.
+func (e GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint) Valid() bool {
+	switch e {
+	case GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpointEu:
+		return true
+	case GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpointGlobal:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode.
 const (
 	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigModeCheckbox  GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode = "checkbox"
@@ -1166,6 +1223,7 @@ func (e GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode) Valid() b
 // Defines values for GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType.
 const (
 	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeCap                 GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType = "Cap"
+	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeFriendlyCaptcha     GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType = "FriendlyCaptcha"
 	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeGeetest             GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType = "Geetest"
 	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeRecaptchaEnterprise GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType = "RecaptchaEnterprise"
 	GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeTurnstile           GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType = "Turnstile"
@@ -1175,6 +1233,8 @@ const (
 func (e GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType) Valid() bool {
 	switch e {
 	case GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeCap:
+		return true
+	case GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeFriendlyCaptcha:
 		return true
 	case GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigTypeGeetest:
 		return true
@@ -1817,6 +1877,24 @@ func (e GetSignInExperienceConfig200JSONResponseBodyMfaPolicy) Valid() bool {
 	case GetSignInExperienceConfig200JSONResponseBodyMfaPolicyPromptOnlyAtSignInMandatory:
 		return true
 	case GetSignInExperienceConfig200JSONResponseBodyMfaPolicyUserControlled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment.
+const (
+	GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment = "Explicit"
+	GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment = "Implicit"
+)
+
+// Valid indicates whether the value is a known member of the GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment enum.
+func (e GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment) Valid() bool {
+	switch e {
+	case GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit:
+		return true
+	case GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit:
 		return true
 	default:
 		return false
@@ -3617,6 +3695,39 @@ func (e GetCaptchaProvider200JSONResponseBodyConfig3Type) Valid() bool {
 	}
 }
 
+// Defines values for GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint.
+const (
+	GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpointEu     GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint = "eu"
+	GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpointGlobal GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint = "global"
+)
+
+// Valid indicates whether the value is a known member of the GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint enum.
+func (e GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint) Valid() bool {
+	switch e {
+	case GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpointEu:
+		return true
+	case GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpointGlobal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCaptchaProvider200JSONResponseBodyConfig4Type.
+const (
+	GetCaptchaProvider200JSONResponseBodyConfig4TypeFriendlyCaptcha GetCaptchaProvider200JSONResponseBodyConfig4Type = "FriendlyCaptcha"
+)
+
+// Valid indicates whether the value is a known member of the GetCaptchaProvider200JSONResponseBodyConfig4Type enum.
+func (e GetCaptchaProvider200JSONResponseBodyConfig4Type) Valid() bool {
+	switch e {
+	case GetCaptchaProvider200JSONResponseBodyConfig4TypeFriendlyCaptcha:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateCaptchaProviderJSONBodyConfig0Type.
 const (
 	UpdateCaptchaProviderJSONBodyConfig0TypeTurnstile UpdateCaptchaProviderJSONBodyConfig0Type = "Turnstile"
@@ -3695,6 +3806,39 @@ func (e UpdateCaptchaProviderJSONBodyConfig3Type) Valid() bool {
 	}
 }
 
+// Defines values for UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint.
+const (
+	UpdateCaptchaProviderJSONBodyConfig4ApiEndpointEu     UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint = "eu"
+	UpdateCaptchaProviderJSONBodyConfig4ApiEndpointGlobal UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint = "global"
+)
+
+// Valid indicates whether the value is a known member of the UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint enum.
+func (e UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint) Valid() bool {
+	switch e {
+	case UpdateCaptchaProviderJSONBodyConfig4ApiEndpointEu:
+		return true
+	case UpdateCaptchaProviderJSONBodyConfig4ApiEndpointGlobal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateCaptchaProviderJSONBodyConfig4Type.
+const (
+	UpdateCaptchaProviderJSONBodyConfig4TypeFriendlyCaptcha UpdateCaptchaProviderJSONBodyConfig4Type = "FriendlyCaptcha"
+)
+
+// Valid indicates whether the value is a known member of the UpdateCaptchaProviderJSONBodyConfig4Type enum.
+func (e UpdateCaptchaProviderJSONBodyConfig4Type) Valid() bool {
+	switch e {
+	case UpdateCaptchaProviderJSONBodyConfig4TypeFriendlyCaptcha:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateCaptchaProvider200JSONResponseBodyConfig0Type.
 const (
 	UpdateCaptchaProvider200JSONResponseBodyConfig0TypeTurnstile UpdateCaptchaProvider200JSONResponseBodyConfig0Type = "Turnstile"
@@ -3767,6 +3911,39 @@ const (
 func (e UpdateCaptchaProvider200JSONResponseBodyConfig3Type) Valid() bool {
 	switch e {
 	case UpdateCaptchaProvider200JSONResponseBodyConfig3TypeGeetest:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint.
+const (
+	UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpointEu     UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint = "eu"
+	UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpointGlobal UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint = "global"
+)
+
+// Valid indicates whether the value is a known member of the UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint enum.
+func (e UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint) Valid() bool {
+	switch e {
+	case UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpointEu:
+		return true
+	case UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpointGlobal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateCaptchaProvider200JSONResponseBodyConfig4Type.
+const (
+	UpdateCaptchaProvider200JSONResponseBodyConfig4TypeFriendlyCaptcha UpdateCaptchaProvider200JSONResponseBodyConfig4Type = "FriendlyCaptcha"
+)
+
+// Valid indicates whether the value is a known member of the UpdateCaptchaProvider200JSONResponseBodyConfig4Type enum.
+func (e UpdateCaptchaProvider200JSONResponseBodyConfig4Type) Valid() bool {
+	switch e {
+	case UpdateCaptchaProvider200JSONResponseBodyConfig4TypeFriendlyCaptcha:
 		return true
 	default:
 		return false
@@ -3897,6 +4074,7 @@ func (e DeleteCimdUserConsentScopeParamsScopeType) Valid() bool {
 const (
 	ListActions200JSONResponseBodyKeyActionPostFirstFactorVerification ListActions200JSONResponseBodyKey = "action.postFirstFactorVerification"
 	ListActions200JSONResponseBodyKeyActionPostSignIn                  ListActions200JSONResponseBodyKey = "action.postSignIn"
+	ListActions200JSONResponseBodyKeyActionPreRegister                 ListActions200JSONResponseBodyKey = "action.preRegister"
 )
 
 // Valid indicates whether the value is a known member of the ListActions200JSONResponseBodyKey enum.
@@ -3905,6 +4083,8 @@ func (e ListActions200JSONResponseBodyKey) Valid() bool {
 	case ListActions200JSONResponseBodyKeyActionPostFirstFactorVerification:
 		return true
 	case ListActions200JSONResponseBodyKeyActionPostSignIn:
+		return true
+	case ListActions200JSONResponseBodyKeyActionPreRegister:
 		return true
 	default:
 		return false
@@ -3933,6 +4113,7 @@ func (e ListActions200JSONResponseBodyValueOnExecutionError) Valid() bool {
 const (
 	TestActionJSONBodyActionTypeActionPostFirstFactorVerification TestActionJSONBodyActionType = "action.postFirstFactorVerification"
 	TestActionJSONBodyActionTypeActionPostSignIn                  TestActionJSONBodyActionType = "action.postSignIn"
+	TestActionJSONBodyActionTypeActionPreRegister                 TestActionJSONBodyActionType = "action.preRegister"
 )
 
 // Valid indicates whether the value is a known member of the TestActionJSONBodyActionType enum.
@@ -3941,6 +4122,8 @@ func (e TestActionJSONBodyActionType) Valid() bool {
 	case TestActionJSONBodyActionTypeActionPostFirstFactorVerification:
 		return true
 	case TestActionJSONBodyActionTypeActionPostSignIn:
+		return true
+	case TestActionJSONBodyActionTypeActionPreRegister:
 		return true
 	default:
 		return false
@@ -3951,6 +4134,7 @@ func (e TestActionJSONBodyActionType) Valid() bool {
 const (
 	DeleteActionParamsActionTypeActionPostFirstFactorVerification DeleteActionParamsActionType = "action.postFirstFactorVerification"
 	DeleteActionParamsActionTypeActionPostSignIn                  DeleteActionParamsActionType = "action.postSignIn"
+	DeleteActionParamsActionTypeActionPreRegister                 DeleteActionParamsActionType = "action.preRegister"
 )
 
 // Valid indicates whether the value is a known member of the DeleteActionParamsActionType enum.
@@ -3959,6 +4143,8 @@ func (e DeleteActionParamsActionType) Valid() bool {
 	case DeleteActionParamsActionTypeActionPostFirstFactorVerification:
 		return true
 	case DeleteActionParamsActionTypeActionPostSignIn:
+		return true
+	case DeleteActionParamsActionTypeActionPreRegister:
 		return true
 	default:
 		return false
@@ -3969,6 +4155,7 @@ func (e DeleteActionParamsActionType) Valid() bool {
 const (
 	GetActionParamsActionTypeActionPostFirstFactorVerification GetActionParamsActionType = "action.postFirstFactorVerification"
 	GetActionParamsActionTypeActionPostSignIn                  GetActionParamsActionType = "action.postSignIn"
+	GetActionParamsActionTypeActionPreRegister                 GetActionParamsActionType = "action.preRegister"
 )
 
 // Valid indicates whether the value is a known member of the GetActionParamsActionType enum.
@@ -3977,6 +4164,8 @@ func (e GetActionParamsActionType) Valid() bool {
 	case GetActionParamsActionTypeActionPostFirstFactorVerification:
 		return true
 	case GetActionParamsActionTypeActionPostSignIn:
+		return true
+	case GetActionParamsActionTypeActionPreRegister:
 		return true
 	default:
 		return false
@@ -4005,6 +4194,7 @@ func (e GetAction200JSONResponseBodyOnExecutionError) Valid() bool {
 const (
 	UpdateActionParamsActionTypeActionPostFirstFactorVerification UpdateActionParamsActionType = "action.postFirstFactorVerification"
 	UpdateActionParamsActionTypeActionPostSignIn                  UpdateActionParamsActionType = "action.postSignIn"
+	UpdateActionParamsActionTypeActionPreRegister                 UpdateActionParamsActionType = "action.preRegister"
 )
 
 // Valid indicates whether the value is a known member of the UpdateActionParamsActionType enum.
@@ -4013,6 +4203,8 @@ func (e UpdateActionParamsActionType) Valid() bool {
 	case UpdateActionParamsActionTypeActionPostFirstFactorVerification:
 		return true
 	case UpdateActionParamsActionTypeActionPostSignIn:
+		return true
+	case UpdateActionParamsActionTypeActionPreRegister:
 		return true
 	default:
 		return false
@@ -4059,6 +4251,7 @@ func (e UpdateAction200JSONResponseBodyOnExecutionError) Valid() bool {
 const (
 	UpsertActionParamsActionTypeActionPostFirstFactorVerification UpsertActionParamsActionType = "action.postFirstFactorVerification"
 	UpsertActionParamsActionTypeActionPostSignIn                  UpsertActionParamsActionType = "action.postSignIn"
+	UpsertActionParamsActionTypeActionPreRegister                 UpsertActionParamsActionType = "action.preRegister"
 )
 
 // Valid indicates whether the value is a known member of the UpsertActionParamsActionType enum.
@@ -4067,6 +4260,8 @@ func (e UpsertActionParamsActionType) Valid() bool {
 	case UpsertActionParamsActionTypeActionPostFirstFactorVerification:
 		return true
 	case UpsertActionParamsActionTypeActionPostSignIn:
+		return true
+	case UpsertActionParamsActionTypeActionPreRegister:
 		return true
 	default:
 		return false
@@ -14051,6 +14246,21 @@ func (e CreateAndSendVerificationCodeJSONBody1InteractionEvent) Valid() bool {
 	}
 }
 
+// Defines values for CreateAndSendVerificationCodeJSONBody1TemplateType.
+const (
+	CreateAndSendVerificationCodeJSONBody1TemplateTypeBindMfa CreateAndSendVerificationCodeJSONBody1TemplateType = "BindMfa"
+)
+
+// Valid indicates whether the value is a known member of the CreateAndSendVerificationCodeJSONBody1TemplateType enum.
+func (e CreateAndSendVerificationCodeJSONBody1TemplateType) Valid() bool {
+	switch e {
+	case CreateAndSendVerificationCodeJSONBody1TemplateTypeBindMfa:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VerifyVerificationCodeVerificationJSONBodyIdentifier00Type.
 const (
 	VerifyVerificationCodeVerificationJSONBodyIdentifier00TypeEmail VerifyVerificationCodeVerificationJSONBodyIdentifier00Type = "email"
@@ -16007,6 +16217,21 @@ func (e CreateHookTestJSONBodyEvents) Valid() bool {
 	}
 }
 
+// Defines values for ListLogsParamsPagination.
+const (
+	Cursor ListLogsParamsPagination = "cursor"
+)
+
+// Valid indicates whether the value is a known member of the ListLogsParamsPagination enum.
+func (e ListLogsParamsPagination) Valid() bool {
+	switch e {
+	case Cursor:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListLogs200JSONResponseBodyPayloadResult.
 const (
 	ListLogs200JSONResponseBodyPayloadResultError   ListLogs200JSONResponseBodyPayloadResult = "Error"
@@ -16150,13 +16375,13 @@ func (e AddMfaVerificationJSONBody2Type) Valid() bool {
 
 // Defines values for AddMfaVerificationJSONBody3Type.
 const (
-	AddMfaVerificationJSONBody3TypeWebAuthn AddMfaVerificationJSONBody3Type = "WebAuthn"
+	AddMfaVerificationJSONBody3TypeEmailVerificationCode AddMfaVerificationJSONBody3Type = "EmailVerificationCode"
 )
 
 // Valid indicates whether the value is a known member of the AddMfaVerificationJSONBody3Type enum.
 func (e AddMfaVerificationJSONBody3Type) Valid() bool {
 	switch e {
-	case AddMfaVerificationJSONBody3TypeWebAuthn:
+	case AddMfaVerificationJSONBody3TypeEmailVerificationCode:
 		return true
 	default:
 		return false
@@ -16165,13 +16390,13 @@ func (e AddMfaVerificationJSONBody3Type) Valid() bool {
 
 // Defines values for AddMfaVerificationJSONBody4Type.
 const (
-	TOTP AddMfaVerificationJSONBody4Type = "TOTP"
+	AddMfaVerificationJSONBody4TypePhoneVerificationCode AddMfaVerificationJSONBody4Type = "PhoneVerificationCode"
 )
 
 // Valid indicates whether the value is a known member of the AddMfaVerificationJSONBody4Type enum.
 func (e AddMfaVerificationJSONBody4Type) Valid() bool {
 	switch e {
-	case TOTP:
+	case AddMfaVerificationJSONBody4TypePhoneVerificationCode:
 		return true
 	default:
 		return false
@@ -16180,13 +16405,73 @@ func (e AddMfaVerificationJSONBody4Type) Valid() bool {
 
 // Defines values for AddMfaVerificationJSONBody5Type.
 const (
-	AddMfaVerificationJSONBody5TypeBackupCode AddMfaVerificationJSONBody5Type = "BackupCode"
+	AddMfaVerificationJSONBody5TypeWebAuthn AddMfaVerificationJSONBody5Type = "WebAuthn"
 )
 
 // Valid indicates whether the value is a known member of the AddMfaVerificationJSONBody5Type enum.
 func (e AddMfaVerificationJSONBody5Type) Valid() bool {
 	switch e {
-	case AddMfaVerificationJSONBody5TypeBackupCode:
+	case AddMfaVerificationJSONBody5TypeWebAuthn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddMfaVerificationJSONBody6Type.
+const (
+	TOTP AddMfaVerificationJSONBody6Type = "TOTP"
+)
+
+// Valid indicates whether the value is a known member of the AddMfaVerificationJSONBody6Type enum.
+func (e AddMfaVerificationJSONBody6Type) Valid() bool {
+	switch e {
+	case TOTP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddMfaVerificationJSONBody7Type.
+const (
+	AddMfaVerificationJSONBody7TypeBackupCode AddMfaVerificationJSONBody7Type = "BackupCode"
+)
+
+// Valid indicates whether the value is a known member of the AddMfaVerificationJSONBody7Type enum.
+func (e AddMfaVerificationJSONBody7Type) Valid() bool {
+	switch e {
+	case AddMfaVerificationJSONBody7TypeBackupCode:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddMfaVerificationJSONBody8Type.
+const (
+	AddMfaVerificationJSONBody8TypeEmailVerificationCode AddMfaVerificationJSONBody8Type = "EmailVerificationCode"
+)
+
+// Valid indicates whether the value is a known member of the AddMfaVerificationJSONBody8Type enum.
+func (e AddMfaVerificationJSONBody8Type) Valid() bool {
+	switch e {
+	case AddMfaVerificationJSONBody8TypeEmailVerificationCode:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddMfaVerificationJSONBody9Type.
+const (
+	AddMfaVerificationJSONBody9TypePhoneVerificationCode AddMfaVerificationJSONBody9Type = "PhoneVerificationCode"
+)
+
+// Valid indicates whether the value is a known member of the AddMfaVerificationJSONBody9Type enum.
+func (e AddMfaVerificationJSONBody9Type) Valid() bool {
+	switch e {
+	case AddMfaVerificationJSONBody9TypePhoneVerificationCode:
 		return true
 	default:
 		return false
@@ -18443,6 +18728,24 @@ func (e GetSignInExp200JSONResponseBodyMfaPolicy) Valid() bool {
 	}
 }
 
+// Defines values for GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment.
+const (
+	GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment = "Explicit"
+	GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment = "Implicit"
+)
+
+// Valid indicates whether the value is a known member of the GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment enum.
+func (e GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment) Valid() bool {
+	switch e {
+	case GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit:
+		return true
+	case GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetSignInExp200JSONResponseBodySignInMethodsIdentifier.
 const (
 	GetSignInExp200JSONResponseBodySignInMethodsIdentifierEmail    GetSignInExp200JSONResponseBodySignInMethodsIdentifier = "email"
@@ -19082,6 +19385,24 @@ func (e UpdateSignInExpJSONBodyMfaPolicy) Valid() bool {
 	}
 }
 
+// Defines values for UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment.
+const (
+	UpdateSignInExpJSONBodyMfaVerificationCodeEnrollmentExplicit UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment = "Explicit"
+	UpdateSignInExpJSONBodyMfaVerificationCodeEnrollmentImplicit UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment = "Implicit"
+)
+
+// Valid indicates whether the value is a known member of the UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment enum.
+func (e UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment) Valid() bool {
+	switch e {
+	case UpdateSignInExpJSONBodyMfaVerificationCodeEnrollmentExplicit:
+		return true
+	case UpdateSignInExpJSONBodyMfaVerificationCodeEnrollmentImplicit:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateSignInExpJSONBodySignInMethodsIdentifier.
 const (
 	UpdateSignInExpJSONBodySignInMethodsIdentifierEmail    UpdateSignInExpJSONBodySignInMethodsIdentifier = "email"
@@ -19715,6 +20036,24 @@ func (e UpdateSignInExp200JSONResponseBodyMfaPolicy) Valid() bool {
 	case UpdateSignInExp200JSONResponseBodyMfaPolicyPromptOnlyAtSignInMandatory:
 		return true
 	case UpdateSignInExp200JSONResponseBodyMfaPolicyUserControlled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment.
+const (
+	UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment = "Explicit"
+	UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment = "Implicit"
+)
+
+// Valid indicates whether the value is a known member of the UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment enum.
+func (e UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment) Valid() bool {
+	switch e {
+	case UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentExplicit:
+		return true
+	case UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollmentImplicit:
 		return true
 	default:
 		return false
@@ -20432,6 +20771,39 @@ func (e UpdateUserIsSuspended200JSONResponseBodyPasswordAlgorithm) Valid() bool 
 	}
 }
 
+// Defines values for ListUserMfaVerifications200JSONResponseBodyTransports.
+const (
+	ListUserMfaVerifications200JSONResponseBodyTransportsBle       ListUserMfaVerifications200JSONResponseBodyTransports = "ble"
+	ListUserMfaVerifications200JSONResponseBodyTransportsCable     ListUserMfaVerifications200JSONResponseBodyTransports = "cable"
+	ListUserMfaVerifications200JSONResponseBodyTransportsHybrid    ListUserMfaVerifications200JSONResponseBodyTransports = "hybrid"
+	ListUserMfaVerifications200JSONResponseBodyTransportsInternal  ListUserMfaVerifications200JSONResponseBodyTransports = "internal"
+	ListUserMfaVerifications200JSONResponseBodyTransportsNfc       ListUserMfaVerifications200JSONResponseBodyTransports = "nfc"
+	ListUserMfaVerifications200JSONResponseBodyTransportsSmartCard ListUserMfaVerifications200JSONResponseBodyTransports = "smart-card"
+	ListUserMfaVerifications200JSONResponseBodyTransportsUsb       ListUserMfaVerifications200JSONResponseBodyTransports = "usb"
+)
+
+// Valid indicates whether the value is a known member of the ListUserMfaVerifications200JSONResponseBodyTransports enum.
+func (e ListUserMfaVerifications200JSONResponseBodyTransports) Valid() bool {
+	switch e {
+	case ListUserMfaVerifications200JSONResponseBodyTransportsBle:
+		return true
+	case ListUserMfaVerifications200JSONResponseBodyTransportsCable:
+		return true
+	case ListUserMfaVerifications200JSONResponseBodyTransportsHybrid:
+		return true
+	case ListUserMfaVerifications200JSONResponseBodyTransportsInternal:
+		return true
+	case ListUserMfaVerifications200JSONResponseBodyTransportsNfc:
+		return true
+	case ListUserMfaVerifications200JSONResponseBodyTransportsSmartCard:
+		return true
+	case ListUserMfaVerifications200JSONResponseBodyTransportsUsb:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListUserMfaVerifications200JSONResponseBodyType.
 const (
 	ListUserMfaVerifications200JSONResponseBodyTypeBackupCode            ListUserMfaVerifications200JSONResponseBodyType = "BackupCode"
@@ -20489,6 +20861,36 @@ func (e CreateUserMfaVerificationJSONBody1Type) Valid() bool {
 	}
 }
 
+// Defines values for CreateUserMfaVerificationJSONBody2Type.
+const (
+	CreateUserMfaVerificationJSONBody2TypeEmailVerificationCode CreateUserMfaVerificationJSONBody2Type = "EmailVerificationCode"
+)
+
+// Valid indicates whether the value is a known member of the CreateUserMfaVerificationJSONBody2Type enum.
+func (e CreateUserMfaVerificationJSONBody2Type) Valid() bool {
+	switch e {
+	case CreateUserMfaVerificationJSONBody2TypeEmailVerificationCode:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateUserMfaVerificationJSONBody3Type.
+const (
+	CreateUserMfaVerificationJSONBody3TypePhoneVerificationCode CreateUserMfaVerificationJSONBody3Type = "PhoneVerificationCode"
+)
+
+// Valid indicates whether the value is a known member of the CreateUserMfaVerificationJSONBody3Type enum.
+func (e CreateUserMfaVerificationJSONBody3Type) Valid() bool {
+	switch e {
+	case CreateUserMfaVerificationJSONBody3TypePhoneVerificationCode:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateUserMfaVerification200JSONResponseBody0Type.
 const (
 	CreateUserMfaVerification200JSONResponseBody0TypeTotp CreateUserMfaVerification200JSONResponseBody0Type = "Totp"
@@ -20513,6 +20915,36 @@ const (
 func (e CreateUserMfaVerification200JSONResponseBody1Type) Valid() bool {
 	switch e {
 	case CreateUserMfaVerification200JSONResponseBody1TypeBackupCode:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateUserMfaVerification200JSONResponseBody2Type.
+const (
+	CreateUserMfaVerification200JSONResponseBody2TypeEmailVerificationCode CreateUserMfaVerification200JSONResponseBody2Type = "EmailVerificationCode"
+)
+
+// Valid indicates whether the value is a known member of the CreateUserMfaVerification200JSONResponseBody2Type enum.
+func (e CreateUserMfaVerification200JSONResponseBody2Type) Valid() bool {
+	switch e {
+	case CreateUserMfaVerification200JSONResponseBody2TypeEmailVerificationCode:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateUserMfaVerification200JSONResponseBody3Type.
+const (
+	CreateUserMfaVerification200JSONResponseBody3TypePhoneVerificationCode CreateUserMfaVerification200JSONResponseBody3Type = "PhoneVerificationCode"
+)
+
+// Valid indicates whether the value is a known member of the CreateUserMfaVerification200JSONResponseBody3Type enum.
+func (e CreateUserMfaVerification200JSONResponseBody3Type) Valid() bool {
+	switch e {
+	case CreateUserMfaVerification200JSONResponseBody3TypePhoneVerificationCode:
 		return true
 	default:
 		return false
@@ -22076,6 +22508,9 @@ type HookIdRoot = string
 // KeyId defines model for keyId.
 type KeyId = string
 
+// LogId defines model for logId.
+type LogId = string
+
 // LogIdRoot defines model for logId-root.
 type LogIdRoot = string
 
@@ -22199,6 +22634,9 @@ type GetWellKnownExperienceParams struct {
 // GetWellKnownExperience200JSONResponseBodyAgreeToTermsPolicy defines parameters for GetWellKnownExperience.
 type GetWellKnownExperience200JSONResponseBodyAgreeToTermsPolicy string
 
+// GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint defines parameters for GetWellKnownExperience.
+type GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint string
+
 // GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode defines parameters for GetWellKnownExperience.
 type GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode string
 
@@ -22228,6 +22666,9 @@ type GetWellKnownExperience200JSONResponseBodyMfaOrganizationRequiredMfaPolicy s
 
 // GetWellKnownExperience200JSONResponseBodyMfaPolicy defines parameters for GetWellKnownExperience.
 type GetWellKnownExperience200JSONResponseBodyMfaPolicy string
+
+// GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment defines parameters for GetWellKnownExperience.
+type GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment string
 
 // GetWellKnownExperience200JSONResponseBodyPasswordExpiration0 defines parameters for GetWellKnownExperience.
 type GetWellKnownExperience200JSONResponseBodyPasswordExpiration0 struct {
@@ -22295,6 +22736,9 @@ type GetSignInExperienceConfigParams struct {
 // GetSignInExperienceConfig200JSONResponseBodyAgreeToTermsPolicy defines parameters for GetSignInExperienceConfig.
 type GetSignInExperienceConfig200JSONResponseBodyAgreeToTermsPolicy string
 
+// GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint defines parameters for GetSignInExperienceConfig.
+type GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint string
+
 // GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode defines parameters for GetSignInExperienceConfig.
 type GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode string
 
@@ -22324,6 +22768,9 @@ type GetSignInExperienceConfig200JSONResponseBodyMfaOrganizationRequiredMfaPolic
 
 // GetSignInExperienceConfig200JSONResponseBodyMfaPolicy defines parameters for GetSignInExperienceConfig.
 type GetSignInExperienceConfig200JSONResponseBodyMfaPolicy string
+
+// GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment defines parameters for GetSignInExperienceConfig.
+type GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment string
 
 // GetSignInExperienceConfig200JSONResponseBodyPasswordExpiration0 defines parameters for GetSignInExperienceConfig.
 type GetSignInExperienceConfig200JSONResponseBodyPasswordExpiration0 struct {
@@ -22936,6 +23383,20 @@ type GetCaptchaProvider200JSONResponseBodyConfig3 struct {
 // GetCaptchaProvider200JSONResponseBodyConfig3Type defines parameters for GetCaptchaProvider.
 type GetCaptchaProvider200JSONResponseBodyConfig3Type string
 
+// GetCaptchaProvider200JSONResponseBodyConfig4 defines parameters for GetCaptchaProvider.
+type GetCaptchaProvider200JSONResponseBodyConfig4 struct {
+	ApiEndpoint *GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint `json:"apiEndpoint,omitempty"`
+	SecretKey   string                                                   `json:"secretKey"`
+	SiteKey     string                                                   `json:"siteKey"`
+	Type        GetCaptchaProvider200JSONResponseBodyConfig4Type         `json:"type"`
+}
+
+// GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint defines parameters for GetCaptchaProvider.
+type GetCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint string
+
+// GetCaptchaProvider200JSONResponseBodyConfig4Type defines parameters for GetCaptchaProvider.
+type GetCaptchaProvider200JSONResponseBodyConfig4Type string
+
 // GetCaptchaProvider200JSONResponseBody_Config defines parameters for GetCaptchaProvider.
 type GetCaptchaProvider200JSONResponseBody_Config struct {
 	union json.RawMessage
@@ -22943,7 +23404,7 @@ type GetCaptchaProvider200JSONResponseBody_Config struct {
 
 // UpdateCaptchaProviderJSONBody defines parameters for UpdateCaptchaProvider.
 type UpdateCaptchaProviderJSONBody struct {
-	// Config The captcha provider config. The `type` must be `RecaptchaEnterprise`, `Turnstile`, `Cap`, or `Geetest`, together with the provider-specific fields.
+	// Config The captcha provider config. The `type` must be `RecaptchaEnterprise`, `Turnstile`, `Cap`, `Geetest`, or `FriendlyCaptcha`, together with the provider-specific fields.
 	Config UpdateCaptchaProviderJSONBody_Config `json:"config"`
 }
 
@@ -22995,6 +23456,20 @@ type UpdateCaptchaProviderJSONBodyConfig3 struct {
 
 // UpdateCaptchaProviderJSONBodyConfig3Type defines parameters for UpdateCaptchaProvider.
 type UpdateCaptchaProviderJSONBodyConfig3Type string
+
+// UpdateCaptchaProviderJSONBodyConfig4 defines parameters for UpdateCaptchaProvider.
+type UpdateCaptchaProviderJSONBodyConfig4 struct {
+	ApiEndpoint *UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint `json:"apiEndpoint,omitempty"`
+	SecretKey   string                                           `json:"secretKey"`
+	SiteKey     string                                           `json:"siteKey"`
+	Type        UpdateCaptchaProviderJSONBodyConfig4Type         `json:"type"`
+}
+
+// UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint defines parameters for UpdateCaptchaProvider.
+type UpdateCaptchaProviderJSONBodyConfig4ApiEndpoint string
+
+// UpdateCaptchaProviderJSONBodyConfig4Type defines parameters for UpdateCaptchaProvider.
+type UpdateCaptchaProviderJSONBodyConfig4Type string
 
 // UpdateCaptchaProviderJSONBody_Config defines parameters for UpdateCaptchaProvider.
 type UpdateCaptchaProviderJSONBody_Config struct {
@@ -23049,6 +23524,20 @@ type UpdateCaptchaProvider200JSONResponseBodyConfig3 struct {
 
 // UpdateCaptchaProvider200JSONResponseBodyConfig3Type defines parameters for UpdateCaptchaProvider.
 type UpdateCaptchaProvider200JSONResponseBodyConfig3Type string
+
+// UpdateCaptchaProvider200JSONResponseBodyConfig4 defines parameters for UpdateCaptchaProvider.
+type UpdateCaptchaProvider200JSONResponseBodyConfig4 struct {
+	ApiEndpoint *UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint `json:"apiEndpoint,omitempty"`
+	SecretKey   string                                                      `json:"secretKey"`
+	SiteKey     string                                                      `json:"siteKey"`
+	Type        UpdateCaptchaProvider200JSONResponseBodyConfig4Type         `json:"type"`
+}
+
+// UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint defines parameters for UpdateCaptchaProvider.
+type UpdateCaptchaProvider200JSONResponseBodyConfig4ApiEndpoint string
+
+// UpdateCaptchaProvider200JSONResponseBodyConfig4Type defines parameters for UpdateCaptchaProvider.
+type UpdateCaptchaProvider200JSONResponseBodyConfig4Type string
 
 // UpdateCaptchaProvider200JSONResponseBody_Config defines parameters for UpdateCaptchaProvider.
 type UpdateCaptchaProvider200JSONResponseBody_Config struct {
@@ -23546,6 +24035,9 @@ type UpdateCimdConfigJSONBody struct {
 
 	// Enabled Whether CIMD is enabled for the tenant.
 	Enabled *bool `json:"enabled,omitempty"`
+
+	// RefreshTokenTtlInDays The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days.
+	RefreshTokenTtlInDays *float32 `json:"refreshTokenTtlInDays,omitempty"`
 }
 
 // GetIdTokenConfig200JSONResponseBodyEnabledExtendedClaims defines parameters for GetIdTokenConfig.
@@ -24050,8 +24542,12 @@ type ListJwtCustomizers200JSONResponseBody0ValueContextSampleInteractionVerifica
 		Value string                                                                                                 `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *ListJwtCustomizers200JSONResponseBody0ValueContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                                    `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *ListJwtCustomizers200JSONResponseBody0ValueContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                                    `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     ListJwtCustomizers200JSONResponseBody0ValueContextSampleInteractionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                                         `json:"verified"`
@@ -24718,8 +25214,12 @@ type TestJwtCustomizerJSONBody0ContextInteractionVerificationRecords11 struct {
 		Value string                                                                          `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *TestJwtCustomizerJSONBody0ContextInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                             `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *TestJwtCustomizerJSONBody0ContextInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                             `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     TestJwtCustomizerJSONBody0ContextInteractionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                  `json:"verified"`
@@ -25366,8 +25866,12 @@ type GetJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRec
 		Value string                                                                                          `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *GetJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                             `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *GetJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                             `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     GetJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                                  `json:"verified"`
@@ -26028,8 +26532,12 @@ type UpdateJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerification
 		Value string                                                                                             `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *UpdateJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                                `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *UpdateJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                                `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     UpdateJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                                     `json:"verified"`
@@ -26690,8 +27198,12 @@ type UpsertJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerification
 		Value string                                                                                             `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *UpsertJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                                `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *UpsertJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                                `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     UpsertJwtCustomizer200JSONResponseBody0ContextSampleInteractionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                                     `json:"verified"`
@@ -27331,8 +27843,12 @@ type UpsertJwtCustomizer201JSONResponseBody0ContextSampleInteractionVerification
 		Value string                                                                                             `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *UpsertJwtCustomizer201JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                                `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *UpsertJwtCustomizer201JSONResponseBody0ContextSampleInteractionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                                `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     UpsertJwtCustomizer201JSONResponseBody0ContextSampleInteractionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                                     `json:"verified"`
@@ -29403,8 +29919,12 @@ type GetInteraction200JSONResponseBodyVerificationRecords12 struct {
 		Value string                                                               `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *GetInteraction200JSONResponseBodyVerificationRecords12OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                  `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *GetInteraction200JSONResponseBodyVerificationRecords12OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                  `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     GetInteraction200JSONResponseBodyVerificationRecords12Type `json:"type"`
 	Verified bool                                                       `json:"verified"`
@@ -29747,7 +30267,10 @@ type CreateAndSendVerificationCodeJSONBody struct {
 
 	// InteractionEvent The interaction event for which the verification code will be used. Supported values are `SignIn`, `Register`, and `ForgotPassword`. This determines the template for the verification code.
 	InteractionEvent interface{} `json:"interactionEvent,omitempty"`
-	union            json.RawMessage
+
+	// TemplateType Only for an identifier with only its `type`. `BindMfa` sends the code with the `BindMfa` template, to enroll the user's primary email or phone as an MFA factor. Defaults to the `SignIn` template.
+	TemplateType interface{} `json:"templateType,omitempty"`
+	union        json.RawMessage
 }
 
 // CreateAndSendVerificationCodeJSONBody0 defines parameters for CreateAndSendVerificationCode.
@@ -29788,6 +30311,7 @@ type CreateAndSendVerificationCodeJSONBody1 struct {
 		Type CreateAndSendVerificationCodeJSONBody1IdentifierType `json:"type"`
 	} `json:"identifier"`
 	InteractionEvent CreateAndSendVerificationCodeJSONBody1InteractionEvent `json:"interactionEvent"`
+	TemplateType     *CreateAndSendVerificationCodeJSONBody1TemplateType    `json:"templateType,omitempty"`
 }
 
 // CreateAndSendVerificationCodeJSONBody1IdentifierType defines parameters for CreateAndSendVerificationCode.
@@ -29795,6 +30319,9 @@ type CreateAndSendVerificationCodeJSONBody1IdentifierType string
 
 // CreateAndSendVerificationCodeJSONBody1InteractionEvent defines parameters for CreateAndSendVerificationCode.
 type CreateAndSendVerificationCodeJSONBody1InteractionEvent string
+
+// CreateAndSendVerificationCodeJSONBody1TemplateType defines parameters for CreateAndSendVerificationCode.
+type CreateAndSendVerificationCodeJSONBody1TemplateType string
 
 // VerifyVerificationCodeVerificationJSONBody defines parameters for VerifyVerificationCodeVerification.
 type VerifyVerificationCodeVerificationJSONBody struct {
@@ -29968,7 +30495,7 @@ type CreateHookJSONBody struct {
 	Config struct {
 		Headers *map[string]string `json:"headers,omitempty"`
 
-		// Retries Now the retry times is fixed to 3. Keep for backward compatibility.
+		// Retries No longer has any effect: failed deliveries are retried with exponential backoff for up to 24 hours. Kept for backward compatibility.
 		// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 		Retries *float32 `json:"retries,omitempty"`
 		Url     string   `json:"url"`
@@ -30017,7 +30544,7 @@ type UpdateHookJSONBody struct {
 	Config *struct {
 		Headers *map[string]string `json:"headers,omitempty"`
 
-		// Retries Now the retry times is fixed to 3. Keep for backward compatibility.
+		// Retries No longer has any effect: failed deliveries are retried with exponential backoff for up to 24 hours. Kept for backward compatibility.
 		// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 		Retries *float32 `json:"retries,omitempty"`
 		Url     string   `json:"url"`
@@ -30054,13 +30581,13 @@ type ListHookRecentLogsParams struct {
 	// LogKey The log key to filter logs.
 	LogKey *string `form:"logKey,omitempty" json:"logKey,omitempty"`
 
-	// EnableCap When `true`, short-circuits the underlying `count(*)` query: results with more than 10,000 matching logs saturate `Total-Number` at the sentinel `10001` and emit `Total-Number-Is-Capped: true`; the `Link` header omits `rel="last"` and `rel="next"`. Default `false`. (This endpoint is already scoped to a single hook over the last 24 hours, so the cap rarely triggers in practice.)
+	// EnableCap When `true`, short-circuits the underlying `count(*)` query: results with more than 10,000 matching logs saturate `Total-Number` at the sentinel `10001` and emit `Total-Number-Is-Capped: true`; the `Link` header omits `rel="last"` and `rel="next"`. Default `false`. (This endpoint is already scoped to a single hook over the last 48 hours by default, so the cap rarely triggers in practice.)
 	EnableCap *string `form:"enableCap,omitempty" json:"enableCap,omitempty"`
 
-	// StartTime Inclusive lower bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 24-hour lower bound, so callers can query an arbitrary historical window. Returns `400` if `start_time > end_time` when both are present.
+	// StartTime Inclusive lower bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 48-hour lower bound, so callers can query an arbitrary historical window. Returns `400` if `start_time > end_time` when both are present.
 	StartTime *string `form:"start_time,omitempty" json:"start_time,omitempty"`
 
-	// EndTime Inclusive upper bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 24-hour lower bound.
+	// EndTime Inclusive upper bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 48-hour lower bound.
 	EndTime *string `form:"end_time,omitempty" json:"end_time,omitempty"`
 
 	// Page Page number (starts from 1).
@@ -30096,7 +30623,7 @@ type CreateHookTestJSONBody struct {
 	Config struct {
 		Headers *map[string]string `json:"headers,omitempty"`
 
-		// Retries Now the retry times is fixed to 3. Keep for backward compatibility.
+		// Retries Maximum retry attempts on 5xx responses for test requests (0–3, defaults to 3). Kept for backward compatibility.
 		// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 		Retries *float32 `json:"retries,omitempty"`
 		Url     string   `json:"url"`
@@ -30113,32 +30640,56 @@ type CreateHookTestJSONBody struct {
 // CreateHookTestJSONBodyEvents defines parameters for CreateHookTest.
 type CreateHookTestJSONBodyEvents string
 
-// ListLogsParams defines parameters for ListLogs.
-type ListLogsParams struct {
-	// UserId Filter logs by user ID.
-	UserId *string `form:"userId,omitempty" json:"userId,omitempty"`
+// DeleteLogsParams defines parameters for DeleteLogs.
+type DeleteLogsParams struct {
+	// EndTime Inclusive upper bound on `createdAt`, in unix milliseconds, with the same semantics as `GET /api/logs`. Only log rows with `createdAt <= end_time` are deleted. Returns `400` if the value is in the future.
+	EndTime string `form:"end_time" json:"end_time"`
 
-	// ApplicationId Filter logs by application ID.
-	ApplicationId *string `form:"applicationId,omitempty" json:"applicationId,omitempty"`
-
-	// LogKey Filter logs by log key.
-	LogKey *string `form:"logKey,omitempty" json:"logKey,omitempty"`
-
-	// EnableCap When `true`, short-circuits the underlying `count(*)` query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response emits `Total-Number-Is-Capped: true`. The `Link` header then omits `rel="last"` and `rel="next"` because the real total is unknown. Default `false`; recommended `true` for any client whose tenant volume may exceed 10,000 matching logs to avoid `statement_timeout`.
-	EnableCap *string `form:"enableCap,omitempty" json:"enableCap,omitempty"`
-
-	// StartTime Inclusive lower bound on `createdAt`, in unix milliseconds. When set, returns only logs where `createdAt >= start_time`. Recommended for clients paginating across very large log ranges to keep query latency consistent. Because the bound is inclusive, when resuming pagination from the last fetched log, pass its `createdAt + 1` as `start_time` (or de-duplicate by log `id`) to avoid re-fetching the boundary log.
+	// StartTime Inclusive lower bound on `createdAt`, in unix milliseconds, with the same semantics as `GET /api/logs`. Only log rows with `createdAt >= start_time` are deleted. Omit to purge everything up to `end_time`. Returns `400` if it is after `end_time`.
 	StartTime *string `form:"start_time,omitempty" json:"start_time,omitempty"`
 
-	// EndTime Inclusive upper bound on `createdAt`, in unix milliseconds. When set, returns only logs where `createdAt <= end_time`. Returns `400` if `start_time > end_time` when both are present.
+	// Limit Maximum rows deleted by this call. Default `1000`, maximum `10000`. Returns `400` for values outside that range.
+	Limit *string `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListLogsParams defines parameters for ListLogs.
+type ListLogsParams struct {
+	// UserId Page mode only; rejected in cursor pagination mode. Filter logs by user ID.
+	UserId *string `form:"userId,omitempty" json:"userId,omitempty"`
+
+	// ApplicationId Page mode only; rejected in cursor pagination mode. Filter logs by application ID.
+	ApplicationId *string `form:"applicationId,omitempty" json:"applicationId,omitempty"`
+
+	// LogKey Page mode only; rejected in cursor pagination mode. Filter logs by log key.
+	LogKey *string `form:"logKey,omitempty" json:"logKey,omitempty"`
+
+	// EnableCap Page mode only. When `true`, short-circuits the underlying `count(*)` query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response emits `Total-Number-Is-Capped: true`. The `Link` header then omits `rel="last"` and `rel="next"` because the real total is unknown. Default `false`; rejected in cursor mode.
+	EnableCap *string `form:"enableCap,omitempty" json:"enableCap,omitempty"`
+
+	// Pagination Set to `cursor` to opt into cursor mode. Omit this parameter for the default page mode. Other values return `400`.
+	Pagination *ListLogsParamsPagination `form:"pagination,omitempty" json:"pagination,omitempty"`
+
+	// Cursor Opaque cursor from a previous response's `Next-Cursor` header. Pass it back unchanged with the same `start_time` and `end_time`. Only valid with `pagination=cursor`; empty, malformed, or too-long values return `400`.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Cursor mode only. Maximum number of logs returned by this page. Default `500`; maximum `1000`. Rejected in page mode and when outside that range.
+	Limit *string `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// StartTime Inclusive lower bound on `createdAt`, in unix milliseconds. When set, returns only logs where `createdAt >= start_time`. Applies to both page and cursor modes. In page mode, because the bound is inclusive, when resuming pagination from the last fetched log, pass its `createdAt + 1` as `start_time` (or de-duplicate by log `id`) to avoid re-fetching the boundary log. In cursor mode, keep `start_time` fixed while paging.
+	StartTime *string `form:"start_time,omitempty" json:"start_time,omitempty"`
+
+	// EndTime Inclusive upper bound on `createdAt`, in unix milliseconds. When set, returns only logs where `createdAt <= end_time`. In cursor mode this parameter is required and values in the future are rejected with `400`. In page mode it remains optional.
 	EndTime *string `form:"end_time,omitempty" json:"end_time,omitempty"`
 
-	// Page Page number (starts from 1).
+	// Page Page mode only. Page number, starting from 1. Rejected in cursor pagination mode.
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
 
-	// PageSize Entries per page.
+	// PageSize Page mode only. Number of logs per page. Default `20`; maximum `100`. Rejected in cursor pagination mode.
 	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
 }
+
+// ListLogsParamsPagination defines parameters for ListLogs.
+type ListLogsParamsPagination string
 
 // ListLogs200JSONResponseBodyPayloadError0 defines parameters for ListLogs.
 type ListLogs200JSONResponseBodyPayloadError0 map[string]interface{}
@@ -30264,7 +30815,7 @@ type UpdateLogtoConfigJSONBody struct {
 		// Enabled Set whether MFA is enabled for the user.
 		Enabled *bool `json:"enabled,omitempty"`
 
-		// SkipMfaOnSignIn Set whether the user has opted to skip MFA verification on sign-in. This is ignored when the MFA policy is mandatory.
+		// SkipMfaOnSignIn Set whether the user has opted to skip MFA verification on sign-in. This is ignored when MFA is required for the user (see `required` in the response).
 		SkipMfaOnSignIn *bool `json:"skipMfaOnSignIn,omitempty"`
 
 		// Skipped Set whether the user is marked as having skipped MFA binding.
@@ -30281,7 +30832,7 @@ type UpdateMfaSettingsJSONBody struct {
 	// Enabled Set whether MFA is enabled for the user. Omit to keep the stored value; `undefined` for legacy users is treated as enabled when the user has usable factors.
 	Enabled *bool `json:"enabled,omitempty"`
 
-	// SkipMfaOnSignIn Set whether the user has opted to skip MFA verification on sign-in. This is ignored when the MFA policy is mandatory.
+	// SkipMfaOnSignIn Set whether the user has opted to skip MFA verification on sign-in. This is ignored when MFA is required for the user (see `required` in the response).
 	SkipMfaOnSignIn bool `json:"skipMfaOnSignIn"`
 }
 
@@ -30324,13 +30875,6 @@ type AddMfaVerificationJSONBody2Type string
 
 // AddMfaVerificationJSONBody3 defines parameters for AddMfaVerification.
 type AddMfaVerificationJSONBody3 struct {
-	// Name The name of the MFA verification, if not provided, the name will be generated from user agent.
-	Name *string `json:"name,omitempty"`
-
-	// NewIdentifierVerificationRecordId The identifier verification record ID for the new WebAuthn registration verification.
-	NewIdentifierVerificationRecordId string `json:"newIdentifierVerificationRecordId"`
-
-	// Type The type of the MFA verification.
 	Type AddMfaVerificationJSONBody3Type `json:"type"`
 }
 
@@ -30339,13 +30883,6 @@ type AddMfaVerificationJSONBody3Type string
 
 // AddMfaVerificationJSONBody4 defines parameters for AddMfaVerification.
 type AddMfaVerificationJSONBody4 struct {
-	// Code Optional. The TOTP code generated by the secret to verify the binding.
-	Code *string `json:"code,omitempty"`
-
-	// Secret The TOTP secret for the MFA verification. Use the generate endpoint to create a secret, and verify the generated code with the user before binding to make sure the user has setup the secret in their authenticator app.
-	Secret string `json:"secret"`
-
-	// Type The type of the MFA verification, for TOTP, one user can only bind one TOTP factor.
 	Type AddMfaVerificationJSONBody4Type `json:"type"`
 }
 
@@ -30354,15 +30891,63 @@ type AddMfaVerificationJSONBody4Type string
 
 // AddMfaVerificationJSONBody5 defines parameters for AddMfaVerification.
 type AddMfaVerificationJSONBody5 struct {
-	// Codes Array of backup codes. Use the generate endpoint to create codes.
-	Codes []string `json:"codes"`
+	// Name The name of the MFA verification, if not provided, the name will be generated from user agent.
+	Name *string `json:"name,omitempty"`
 
-	// Type The type of the MFA verification, for backup codes, one user can only bind one set of backup codes and requires at least one other MFA factor.
+	// NewIdentifierVerificationRecordId The identifier verification record ID for the new WebAuthn registration verification.
+	NewIdentifierVerificationRecordId string `json:"newIdentifierVerificationRecordId"`
+
+	// Type The type of the MFA verification.
 	Type AddMfaVerificationJSONBody5Type `json:"type"`
 }
 
 // AddMfaVerificationJSONBody5Type defines parameters for AddMfaVerification.
 type AddMfaVerificationJSONBody5Type string
+
+// AddMfaVerificationJSONBody6 defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody6 struct {
+	// Code Optional. The TOTP code generated by the secret to verify the binding.
+	Code *string `json:"code,omitempty"`
+
+	// Secret The TOTP secret for the MFA verification. Use the generate endpoint to create a secret, and verify the generated code with the user before binding to make sure the user has setup the secret in their authenticator app.
+	Secret string `json:"secret"`
+
+	// Type The type of the MFA verification, for TOTP, one user can only bind one TOTP factor.
+	Type AddMfaVerificationJSONBody6Type `json:"type"`
+}
+
+// AddMfaVerificationJSONBody6Type defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody6Type string
+
+// AddMfaVerificationJSONBody7 defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody7 struct {
+	// Codes Array of backup codes. Use the generate endpoint to create codes.
+	Codes []string `json:"codes"`
+
+	// Type The type of the MFA verification, for backup codes, one user can only bind one set of backup codes and requires at least one other MFA factor.
+	Type AddMfaVerificationJSONBody7Type `json:"type"`
+}
+
+// AddMfaVerificationJSONBody7Type defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody7Type string
+
+// AddMfaVerificationJSONBody8 defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody8 struct {
+	// Type The type of the MFA verification. Enrolls the user's primary email in email verification code MFA; the user must have a primary email, and can enroll only once.
+	Type AddMfaVerificationJSONBody8Type `json:"type"`
+}
+
+// AddMfaVerificationJSONBody8Type defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody8Type string
+
+// AddMfaVerificationJSONBody9 defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody9 struct {
+	// Type The type of the MFA verification. Enrolls the user's primary phone number in SMS verification code MFA; the user must have a primary phone number, and can enroll only once.
+	Type AddMfaVerificationJSONBody9Type `json:"type"`
+}
+
+// AddMfaVerificationJSONBody9Type defines parameters for AddMfaVerification.
+type AddMfaVerificationJSONBody9Type string
 
 // CreateOrReplaceTotpMfaVerificationJSONBody defines parameters for CreateOrReplaceTotpMfaVerification.
 type CreateOrReplaceTotpMfaVerificationJSONBody struct {
@@ -30760,8 +31345,12 @@ type GetSessions200JSONResponseBodySessionsLastSubmissionVerificationRecords11 s
 		Value string                                                                                  `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *GetSessions200JSONResponseBodySessionsLastSubmissionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                     `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *GetSessions200JSONResponseBodySessionsLastSubmissionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                     `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     GetSessions200JSONResponseBodySessionsLastSubmissionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                          `json:"verified"`
@@ -30865,8 +31454,16 @@ type ListOneTimeTokens200JSONResponseBodyStatus string
 type AddOneTimeTokensJSONBody struct {
 	// Context Additional context to store with the one-time token. Set `interactionEvent` to scope the token to a specific flow, such as `ForgotPassword` for reset-password magic links.
 	Context *struct {
-		InteractionEvent   *AddOneTimeTokensJSONBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                        `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent *AddOneTimeTokensJSONBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
+
+		// JitOrganizationIds Organizations to add the user to when the token is used. All IDs must exist when creating the token; otherwise, the request returns 400 request.invalid_input. Organizations deleted before the token is used are skipped.
+		JitOrganizationIds *[]string `json:"jitOrganizationIds,omitempty"`
+
+		// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations. Each organization must be in `jitOrganizationIds` and appear only once, and an empty `organizationRoleIds` assigns no roles. Organizations in `jitOrganizationIds` without an entry keep their default JIT roles. Only organization roles for users are accepted, and roles deleted before the token is used are skipped. Existing members keep their current roles; the given roles are added.
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"context,omitempty"`
 
 	// Email The email address to associate with the one-time token.
@@ -31340,15 +31937,14 @@ type ReplaceOrganizationJitSsoConnectorsJSONBody struct {
 
 // ListOrganizationUsersParams defines parameters for ListOrganizationUsers.
 type ListOrganizationUsersParams struct {
-	// Q The query to filter users. It will match multiple fields of users, including ID, name, username, email, and phone number.
-	//
-	// If not provided, all users will be returned.
+	// Q Search members by ID, name, username, email, or phone number.
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 
-	// OrganizationRoleId The organization role ID used to filter organization members.
-	//
-	// If not provided, all organization members will be returned.
+	// OrganizationRoleId Only include members assigned this organization role in the specified organization.
 	OrganizationRoleId *string `form:"organizationRoleId,omitempty" json:"organizationRoleId,omitempty"`
+
+	// RoleId Only include members assigned this tenant-level user role. If `organizationRoleId` or `q` is also provided, members must match all supplied filters.
+	RoleId *string `form:"roleId,omitempty" json:"roleId,omitempty"`
 
 	// Page Page number (starts from 1).
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
@@ -31416,11 +32012,20 @@ type ListResourcesParams struct {
 	// ExcludeManagementApis If it's provided with a truthy value (`true`, `1`, `yes`), Logto Management API resources will be excluded from the response.
 	ExcludeManagementApis *string `form:"excludeManagementApis,omitempty" json:"excludeManagementApis,omitempty"`
 
+	// HasScopes If it's provided with a truthy value (`true`, `1`, `yes`), only resources that have at least one scope (after applying `excludeRoleId`, if specified) will be returned.
+	HasScopes *string `form:"hasScopes,omitempty" json:"hasScopes,omitempty"`
+
+	// ExcludeRoleId Exclude scopes already assigned to the specified role when filtering resources with `hasScopes`, matching scope names during search, or attaching scopes with `includeScopes`.
+	ExcludeRoleId *string `form:"excludeRoleId,omitempty" json:"excludeRoleId,omitempty"`
+
 	// Page Page number (starts from 1).
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
 
 	// PageSize Entries per page.
 	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
+
+	// SearchParams Search query parameters.
+	SearchParams *map[string]string `form:"search_params,omitempty" json:"search_params,omitempty"`
 }
 
 // CreateResourceJSONBody defines parameters for CreateResource.
@@ -31872,6 +32477,9 @@ type GetSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy string
 // GetSignInExp200JSONResponseBodyMfaPolicy defines parameters for GetSignInExp.
 type GetSignInExp200JSONResponseBodyMfaPolicy string
 
+// GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment defines parameters for GetSignInExp.
+type GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment string
+
 // GetSignInExp200JSONResponseBodyPasswordExpiration0 defines parameters for GetSignInExp.
 type GetSignInExp200JSONResponseBodyPasswordExpiration0 struct {
 	Enabled *bool `json:"enabled,omitempty"`
@@ -31988,6 +32596,12 @@ type UpdateSignInExpJSONBody struct {
 		Factors                       []UpdateSignInExpJSONBodyMfaFactors                      `json:"factors"`
 		OrganizationRequiredMfaPolicy *UpdateSignInExpJSONBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
 		Policy                        UpdateSignInExpJSONBodyMfaPolicy                         `json:"policy"`
+
+		// SkipAdditionalBindingSuggestion Whether to skip suggesting another MFA factor to a user whose only MFA factor is the email, phone number, or passkey they can also sign in with. Defaults to `false`. Required MFA set-up is not affected.
+		SkipAdditionalBindingSuggestion *bool `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+		// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone. New tenants start in `Explicit`; omitting this field when updating `mfa` resets it to `Implicit`.
+		VerificationCodeEnrollment *UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 	} `json:"mfa,omitempty"`
 	PasskeySignIn *struct {
 		AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -32113,6 +32727,9 @@ type UpdateSignInExpJSONBodyMfaOrganizationRequiredMfaPolicy string
 // UpdateSignInExpJSONBodyMfaPolicy defines parameters for UpdateSignInExp.
 type UpdateSignInExpJSONBodyMfaPolicy string
 
+// UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment defines parameters for UpdateSignInExp.
+type UpdateSignInExpJSONBodyMfaVerificationCodeEnrollment string
+
 // UpdateSignInExpJSONBodyPasswordExpiration0 defines parameters for UpdateSignInExp.
 type UpdateSignInExpJSONBodyPasswordExpiration0 struct {
 	Enabled *bool `json:"enabled,omitempty"`
@@ -32231,6 +32848,9 @@ type UpdateSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy string
 // UpdateSignInExp200JSONResponseBodyMfaPolicy defines parameters for UpdateSignInExp.
 type UpdateSignInExp200JSONResponseBodyMfaPolicy string
 
+// UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment defines parameters for UpdateSignInExp.
+type UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment string
+
 // UpdateSignInExp200JSONResponseBodyPasswordExpiration0 defines parameters for UpdateSignInExp.
 type UpdateSignInExp200JSONResponseBodyPasswordExpiration0 struct {
 	Enabled *bool `json:"enabled,omitempty"`
@@ -32336,7 +32956,7 @@ type CreateSsoConnectorJSONBody struct {
 		Logo        *string `json:"logo,omitempty"`
 	} `json:"branding,omitempty"`
 
-	// Config arbitrary
+	// Config The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account.
 	Config             *map[string]interface{} `json:"config,omitempty"`
 	ConnectorName      string                  `json:"connectorName"`
 	Domains            *[]string               `json:"domains,omitempty"`
@@ -32359,7 +32979,7 @@ type UpdateSsoConnectorJSONBody struct {
 		Logo        *string `json:"logo,omitempty"`
 	} `json:"branding,omitempty"`
 
-	// Config arbitrary
+	// Config The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account. Unlike the other fields, `config` is not merged: send the complete config, as it replaces the stored one.
 	Config             *map[string]interface{} `json:"config,omitempty"`
 	ConnectorName      *string                 `json:"connectorName,omitempty"`
 	Domains            *[]string               `json:"domains,omitempty"`
@@ -32437,6 +33057,9 @@ type ListUsersParams struct {
 	// SearchParams Search query parameters.
 	SearchParams *map[string]string `form:"search_params,omitempty" json:"search_params,omitempty"`
 
+	// IncludePasswordHash Provide a truthy value (`true`, `1`, `yes`) to include `passwordDigest` and `passwordAlgorithm` for each user. This option requires the `all` scope and is ignored for read-only requests (`logto-read-only-access: true`).
+	IncludePasswordHash *string `form:"includePasswordHash,omitempty" json:"includePasswordHash,omitempty"`
+
 	// IdentityType The external identity type to use for an exact user lookup. Use `social` for a social connector identity or `sso` for an enterprise SSO identity. Must be provided together with `identityProvider` and `identityId`. External identity filters are combined with other user filters using AND logic.
 	IdentityType *ListUsersParamsIdentityType `form:"identityType,omitempty" json:"identityType,omitempty"`
 
@@ -32473,7 +33096,7 @@ type CreateUserJSONBody struct {
 	// PasswordAlgorithm The hash algorithm used for the password. It should be one of the supported algorithms, including `Legacy` for custom legacy expressions. Should the encryption algorithm differ from `Argon2i`, it will automatically be upgraded to `Argon2i` upon the user's next sign-in.
 	PasswordAlgorithm *CreateUserJSONBodyPasswordAlgorithm `json:"passwordAlgorithm,omitempty"`
 
-	// PasswordDigest In case you already have the password digests and not the passwords, you can use them for the newly created user via this property. The algorithm can be specified using the `passwordAlgorithm` property. For `Legacy`, pass a JSON string in the format `[algorithm, args, encryptedPassword]`, where `args` is a string array that MUST contain an `@` placeholder, which will be replaced by the plain text password at runtime. For PBKDF2 under `Legacy`, `args` is expected to be in the order `[salt, iterations, keylen, digest, '@']`. The salt supports a plain string or a `hex:`-prefixed hex string (for binary salt bytes). For SHA-crypt under `Legacy`, use `sha256-crypt` or `sha512-crypt` and pass the complete stored crypt string as `encryptedPassword`, e.g. `["sha512-crypt", ["@"], "$6$rounds=656000$salt$checksum"]`. The `rounds` value, when present, must be between 1,000 and 1,000,000; omitting it uses 5,000.
+	// PasswordDigest In case you already have the password digests and not the passwords, you can use them for the newly created user via this property. The algorithm can be specified using the `passwordAlgorithm` property. For `Legacy`, pass a JSON string in the format `[algorithm, args, encryptedPassword]`, where `args` is a string array that MUST contain an `@` placeholder, which will be replaced by the plain text password at runtime. For PBKDF2 under `Legacy`, `args` is expected to be in the order `[salt, iterations, keylen, digest, '@']`. The salt supports a plain string or a `hex:`-prefixed hex string (for binary salt bytes). `keylen` must be at most 64, and `iterations` multiplied by the number of digest-sized blocks in the key (`keylen` divided by the digest output length, rounded up) must be at most 2,000,000. For SHA-crypt under `Legacy`, use `sha256-crypt` or `sha512-crypt` and pass the complete stored crypt string as `encryptedPassword`, e.g. `["sha512-crypt", ["@"], "$6$rounds=656000$salt$checksum"]`. The `rounds` value, when present, must be between 1,000 and 1,000,000; omitting it uses 5,000. For `Argon2i`, `Argon2id` and `Argon2d`, the digest must be `$argon2i$`, `$argon2id$` or `$argon2d$` followed by `v=19$m=<memory>,t=<iterations>,p=<parallelism>$<salt>$<hash>`, with `m` at most 131,072 (KiB), `m` multiplied by `t` at most 1,048,576, and `p` at most 255. For `Bcrypt`, the cost must be at most 14.
 	PasswordDigest *string `json:"passwordDigest,omitempty"`
 
 	// PrimaryEmail Primary email address for the user. It should be unique across all users.
@@ -32518,7 +33141,7 @@ type GetUserParams struct {
 	// IncludeSsoIdentities If it's provided with a truthy value (`true`, `1`, `yes`), each user in the response will include a `ssoIdentities` property containing a list of SSO identities associated with the user.
 	IncludeSsoIdentities *string `form:"includeSsoIdentities,omitempty" json:"includeSsoIdentities,omitempty"`
 
-	// IncludePasswordHash If it's provided with a truthy value (`true`, `1`, `yes`), the response will include the `passwordDigest` and `passwordAlgorithm` fields. These fields are omitted by default for security reasons, and always omitted when the request carries the `logto-read-only-access: true` header.
+	// IncludePasswordHash Provide a truthy value (`true`, `1`, `yes`) to include `passwordDigest` and `passwordAlgorithm`. This option requires the `all` scope and is ignored for read-only requests (`logto-read-only-access: true`).
 	IncludePasswordHash *string `form:"includePasswordHash,omitempty" json:"includePasswordHash,omitempty"`
 }
 
@@ -32658,6 +33281,15 @@ type UpdateUserLogtoConfigsJSONBody struct {
 	} `json:"passkeySignIn,omitempty"`
 }
 
+// ListUserMfaVerificationsParams defines parameters for ListUserMfaVerifications.
+type ListUserMfaVerificationsParams struct {
+	// IncludeWebAuthnCredentials Provide a truthy value (`true`, `1`, `yes`) to include the stored `credentialId`, `publicKey`, `counter`, `transports`, and `rpId` for each WebAuthn verification. This option requires the `all` scope and remains available to callers with `all` using `logto-read-only-access: true`.
+	IncludeWebAuthnCredentials *string `form:"includeWebAuthnCredentials,omitempty" json:"includeWebAuthnCredentials,omitempty"`
+}
+
+// ListUserMfaVerifications200JSONResponseBodyTransports defines parameters for ListUserMfaVerifications.
+type ListUserMfaVerifications200JSONResponseBodyTransports string
+
 // ListUserMfaVerifications200JSONResponseBodyType defines parameters for ListUserMfaVerifications.
 type ListUserMfaVerifications200JSONResponseBodyType string
 
@@ -32686,6 +33318,22 @@ type CreateUserMfaVerificationJSONBody1Type string
 
 // CreateUserMfaVerificationJSONBody2 defines parameters for CreateUserMfaVerification.
 type CreateUserMfaVerificationJSONBody2 struct {
+	Type CreateUserMfaVerificationJSONBody2Type `json:"type"`
+}
+
+// CreateUserMfaVerificationJSONBody2Type defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerificationJSONBody2Type string
+
+// CreateUserMfaVerificationJSONBody3 defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerificationJSONBody3 struct {
+	Type CreateUserMfaVerificationJSONBody3Type `json:"type"`
+}
+
+// CreateUserMfaVerificationJSONBody3Type defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerificationJSONBody3Type string
+
+// CreateUserMfaVerificationJSONBody4 defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerificationJSONBody4 struct {
 	// Secret The secret for the MFA verification, if not provided, a new secret will be generated.
 	Secret *string `json:"secret,omitempty"`
 
@@ -32693,8 +33341,8 @@ type CreateUserMfaVerificationJSONBody2 struct {
 	Type string `json:"type"`
 }
 
-// CreateUserMfaVerificationJSONBody3 defines parameters for CreateUserMfaVerification.
-type CreateUserMfaVerificationJSONBody3 struct {
+// CreateUserMfaVerificationJSONBody5 defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerificationJSONBody5 struct {
 	// Codes The backup codes for the MFA verification, if not provided, a new group of backup codes will be generated.
 	Codes *[]string `json:"codes,omitempty"`
 
@@ -32720,6 +33368,26 @@ type CreateUserMfaVerification200JSONResponseBody1 struct {
 
 // CreateUserMfaVerification200JSONResponseBody1Type defines parameters for CreateUserMfaVerification.
 type CreateUserMfaVerification200JSONResponseBody1Type string
+
+// CreateUserMfaVerification200JSONResponseBody2 defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerification200JSONResponseBody2 struct {
+	CreatedAt string                                            `json:"createdAt"`
+	Id        string                                            `json:"id"`
+	Type      CreateUserMfaVerification200JSONResponseBody2Type `json:"type"`
+}
+
+// CreateUserMfaVerification200JSONResponseBody2Type defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerification200JSONResponseBody2Type string
+
+// CreateUserMfaVerification200JSONResponseBody3 defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerification200JSONResponseBody3 struct {
+	CreatedAt string                                            `json:"createdAt"`
+	Id        string                                            `json:"id"`
+	Type      CreateUserMfaVerification200JSONResponseBody3Type `json:"type"`
+}
+
+// CreateUserMfaVerification200JSONResponseBody3Type defines parameters for CreateUserMfaVerification.
+type CreateUserMfaVerification200JSONResponseBody3Type string
 
 // CreateUserMfaVerification200JSONResponseBody defines parameters for CreateUserMfaVerification.
 type CreateUserMfaVerification200JSONResponseBody struct {
@@ -33120,8 +33788,12 @@ type ListUserSessions200JSONResponseBodySessionsLastSubmissionVerificationRecord
 		Value string                                                                                       `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *ListUserSessions200JSONResponseBodySessionsLastSubmissionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                          `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *ListUserSessions200JSONResponseBodySessionsLastSubmissionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                          `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     ListUserSessions200JSONResponseBodySessionsLastSubmissionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                               `json:"verified"`
@@ -33456,8 +34128,12 @@ type GetUserSession200JSONResponseBodyLastSubmissionVerificationRecords11 struct
 		Value string                                                                             `json:"value"`
 	} `json:"identifier"`
 	OneTimeTokenContext *struct {
-		InteractionEvent   *GetUserSession200JSONResponseBodyLastSubmissionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
-		JitOrganizationIds *[]string                                                                                                `json:"jitOrganizationIds,omitempty"`
+		InteractionEvent     *GetUserSession200JSONResponseBodyLastSubmissionVerificationRecords11OneTimeTokenContextInteractionEvent `json:"interactionEvent,omitempty"`
+		JitOrganizationIds   *[]string                                                                                                `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"oneTimeTokenContext,omitempty"`
 	Type     GetUserSession200JSONResponseBodyLastSubmissionVerificationRecords11Type `json:"type"`
 	Verified bool                                                                     `json:"verified"`
@@ -35002,6 +35678,32 @@ func (t *GetCaptchaProvider200JSONResponseBody_Config) MergeGetCaptchaProvider20
 	return err
 }
 
+// AsGetCaptchaProvider200JSONResponseBodyConfig4 returns the union data inside the GetCaptchaProvider200JSONResponseBody_Config as a GetCaptchaProvider200JSONResponseBodyConfig4
+func (t GetCaptchaProvider200JSONResponseBody_Config) AsGetCaptchaProvider200JSONResponseBodyConfig4() (GetCaptchaProvider200JSONResponseBodyConfig4, error) {
+	var body GetCaptchaProvider200JSONResponseBodyConfig4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetCaptchaProvider200JSONResponseBodyConfig4 overwrites any union data inside the GetCaptchaProvider200JSONResponseBody_Config as the provided GetCaptchaProvider200JSONResponseBodyConfig4
+func (t *GetCaptchaProvider200JSONResponseBody_Config) FromGetCaptchaProvider200JSONResponseBodyConfig4(v GetCaptchaProvider200JSONResponseBodyConfig4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetCaptchaProvider200JSONResponseBodyConfig4 performs a merge with any union data inside the GetCaptchaProvider200JSONResponseBody_Config, using the provided GetCaptchaProvider200JSONResponseBodyConfig4
+func (t *GetCaptchaProvider200JSONResponseBody_Config) MergeGetCaptchaProvider200JSONResponseBodyConfig4(v GetCaptchaProvider200JSONResponseBodyConfig4) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t GetCaptchaProvider200JSONResponseBody_Config) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -35116,6 +35818,32 @@ func (t *UpdateCaptchaProviderJSONBody_Config) MergeUpdateCaptchaProviderJSONBod
 	return err
 }
 
+// AsUpdateCaptchaProviderJSONBodyConfig4 returns the union data inside the UpdateCaptchaProviderJSONBody_Config as a UpdateCaptchaProviderJSONBodyConfig4
+func (t UpdateCaptchaProviderJSONBody_Config) AsUpdateCaptchaProviderJSONBodyConfig4() (UpdateCaptchaProviderJSONBodyConfig4, error) {
+	var body UpdateCaptchaProviderJSONBodyConfig4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateCaptchaProviderJSONBodyConfig4 overwrites any union data inside the UpdateCaptchaProviderJSONBody_Config as the provided UpdateCaptchaProviderJSONBodyConfig4
+func (t *UpdateCaptchaProviderJSONBody_Config) FromUpdateCaptchaProviderJSONBodyConfig4(v UpdateCaptchaProviderJSONBodyConfig4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateCaptchaProviderJSONBodyConfig4 performs a merge with any union data inside the UpdateCaptchaProviderJSONBody_Config, using the provided UpdateCaptchaProviderJSONBodyConfig4
+func (t *UpdateCaptchaProviderJSONBody_Config) MergeUpdateCaptchaProviderJSONBodyConfig4(v UpdateCaptchaProviderJSONBodyConfig4) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t UpdateCaptchaProviderJSONBody_Config) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -35220,6 +35948,32 @@ func (t *UpdateCaptchaProvider200JSONResponseBody_Config) FromUpdateCaptchaProvi
 
 // MergeUpdateCaptchaProvider200JSONResponseBodyConfig3 performs a merge with any union data inside the UpdateCaptchaProvider200JSONResponseBody_Config, using the provided UpdateCaptchaProvider200JSONResponseBodyConfig3
 func (t *UpdateCaptchaProvider200JSONResponseBody_Config) MergeUpdateCaptchaProvider200JSONResponseBodyConfig3(v UpdateCaptchaProvider200JSONResponseBodyConfig3) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateCaptchaProvider200JSONResponseBodyConfig4 returns the union data inside the UpdateCaptchaProvider200JSONResponseBody_Config as a UpdateCaptchaProvider200JSONResponseBodyConfig4
+func (t UpdateCaptchaProvider200JSONResponseBody_Config) AsUpdateCaptchaProvider200JSONResponseBodyConfig4() (UpdateCaptchaProvider200JSONResponseBodyConfig4, error) {
+	var body UpdateCaptchaProvider200JSONResponseBodyConfig4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateCaptchaProvider200JSONResponseBodyConfig4 overwrites any union data inside the UpdateCaptchaProvider200JSONResponseBody_Config as the provided UpdateCaptchaProvider200JSONResponseBodyConfig4
+func (t *UpdateCaptchaProvider200JSONResponseBody_Config) FromUpdateCaptchaProvider200JSONResponseBodyConfig4(v UpdateCaptchaProvider200JSONResponseBodyConfig4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateCaptchaProvider200JSONResponseBodyConfig4 performs a merge with any union data inside the UpdateCaptchaProvider200JSONResponseBody_Config, using the provided UpdateCaptchaProvider200JSONResponseBodyConfig4
+func (t *UpdateCaptchaProvider200JSONResponseBody_Config) MergeUpdateCaptchaProvider200JSONResponseBodyConfig4(v UpdateCaptchaProvider200JSONResponseBodyConfig4) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -48228,6 +48982,11 @@ func (t CreateAndSendVerificationCodeJSONBody) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'interactionEvent': %w", err)
 	}
 
+	object["templateType"], err = json.Marshal(t.TemplateType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'templateType': %w", err)
+	}
+
 	b, err = json.Marshal(object)
 	return b, err
 }
@@ -48254,6 +49013,13 @@ func (t *CreateAndSendVerificationCodeJSONBody) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.InteractionEvent)
 		if err != nil {
 			return fmt.Errorf("error reading 'interactionEvent': %w", err)
+		}
+	}
+
+	if raw, found := object["templateType"]; found {
+		err = json.Unmarshal(raw, &t.TemplateType)
+		if err != nil {
+			return fmt.Errorf("error reading 'templateType': %w", err)
 		}
 	}
 
@@ -49026,6 +49792,110 @@ func (t *AddMfaVerificationJSONBody) FromAddMfaVerificationJSONBody5(v AddMfaVer
 
 // MergeAddMfaVerificationJSONBody5 performs a merge with any union data inside the AddMfaVerificationJSONBody, using the provided AddMfaVerificationJSONBody5
 func (t *AddMfaVerificationJSONBody) MergeAddMfaVerificationJSONBody5(v AddMfaVerificationJSONBody5) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAddMfaVerificationJSONBody6 returns the union data inside the AddMfaVerificationJSONBody as a AddMfaVerificationJSONBody6
+func (t AddMfaVerificationJSONBody) AsAddMfaVerificationJSONBody6() (AddMfaVerificationJSONBody6, error) {
+	var body AddMfaVerificationJSONBody6
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAddMfaVerificationJSONBody6 overwrites any union data inside the AddMfaVerificationJSONBody as the provided AddMfaVerificationJSONBody6
+func (t *AddMfaVerificationJSONBody) FromAddMfaVerificationJSONBody6(v AddMfaVerificationJSONBody6) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAddMfaVerificationJSONBody6 performs a merge with any union data inside the AddMfaVerificationJSONBody, using the provided AddMfaVerificationJSONBody6
+func (t *AddMfaVerificationJSONBody) MergeAddMfaVerificationJSONBody6(v AddMfaVerificationJSONBody6) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAddMfaVerificationJSONBody7 returns the union data inside the AddMfaVerificationJSONBody as a AddMfaVerificationJSONBody7
+func (t AddMfaVerificationJSONBody) AsAddMfaVerificationJSONBody7() (AddMfaVerificationJSONBody7, error) {
+	var body AddMfaVerificationJSONBody7
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAddMfaVerificationJSONBody7 overwrites any union data inside the AddMfaVerificationJSONBody as the provided AddMfaVerificationJSONBody7
+func (t *AddMfaVerificationJSONBody) FromAddMfaVerificationJSONBody7(v AddMfaVerificationJSONBody7) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAddMfaVerificationJSONBody7 performs a merge with any union data inside the AddMfaVerificationJSONBody, using the provided AddMfaVerificationJSONBody7
+func (t *AddMfaVerificationJSONBody) MergeAddMfaVerificationJSONBody7(v AddMfaVerificationJSONBody7) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAddMfaVerificationJSONBody8 returns the union data inside the AddMfaVerificationJSONBody as a AddMfaVerificationJSONBody8
+func (t AddMfaVerificationJSONBody) AsAddMfaVerificationJSONBody8() (AddMfaVerificationJSONBody8, error) {
+	var body AddMfaVerificationJSONBody8
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAddMfaVerificationJSONBody8 overwrites any union data inside the AddMfaVerificationJSONBody as the provided AddMfaVerificationJSONBody8
+func (t *AddMfaVerificationJSONBody) FromAddMfaVerificationJSONBody8(v AddMfaVerificationJSONBody8) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAddMfaVerificationJSONBody8 performs a merge with any union data inside the AddMfaVerificationJSONBody, using the provided AddMfaVerificationJSONBody8
+func (t *AddMfaVerificationJSONBody) MergeAddMfaVerificationJSONBody8(v AddMfaVerificationJSONBody8) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAddMfaVerificationJSONBody9 returns the union data inside the AddMfaVerificationJSONBody as a AddMfaVerificationJSONBody9
+func (t AddMfaVerificationJSONBody) AsAddMfaVerificationJSONBody9() (AddMfaVerificationJSONBody9, error) {
+	var body AddMfaVerificationJSONBody9
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAddMfaVerificationJSONBody9 overwrites any union data inside the AddMfaVerificationJSONBody as the provided AddMfaVerificationJSONBody9
+func (t *AddMfaVerificationJSONBody) FromAddMfaVerificationJSONBody9(v AddMfaVerificationJSONBody9) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAddMfaVerificationJSONBody9 performs a merge with any union data inside the AddMfaVerificationJSONBody, using the provided AddMfaVerificationJSONBody9
+func (t *AddMfaVerificationJSONBody) MergeAddMfaVerificationJSONBody9(v AddMfaVerificationJSONBody9) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -51202,6 +52072,58 @@ func (t *CreateUserMfaVerificationJSONBody) MergeCreateUserMfaVerificationJSONBo
 	return err
 }
 
+// AsCreateUserMfaVerificationJSONBody4 returns the union data inside the CreateUserMfaVerificationJSONBody as a CreateUserMfaVerificationJSONBody4
+func (t CreateUserMfaVerificationJSONBody) AsCreateUserMfaVerificationJSONBody4() (CreateUserMfaVerificationJSONBody4, error) {
+	var body CreateUserMfaVerificationJSONBody4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateUserMfaVerificationJSONBody4 overwrites any union data inside the CreateUserMfaVerificationJSONBody as the provided CreateUserMfaVerificationJSONBody4
+func (t *CreateUserMfaVerificationJSONBody) FromCreateUserMfaVerificationJSONBody4(v CreateUserMfaVerificationJSONBody4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateUserMfaVerificationJSONBody4 performs a merge with any union data inside the CreateUserMfaVerificationJSONBody, using the provided CreateUserMfaVerificationJSONBody4
+func (t *CreateUserMfaVerificationJSONBody) MergeCreateUserMfaVerificationJSONBody4(v CreateUserMfaVerificationJSONBody4) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateUserMfaVerificationJSONBody5 returns the union data inside the CreateUserMfaVerificationJSONBody as a CreateUserMfaVerificationJSONBody5
+func (t CreateUserMfaVerificationJSONBody) AsCreateUserMfaVerificationJSONBody5() (CreateUserMfaVerificationJSONBody5, error) {
+	var body CreateUserMfaVerificationJSONBody5
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateUserMfaVerificationJSONBody5 overwrites any union data inside the CreateUserMfaVerificationJSONBody as the provided CreateUserMfaVerificationJSONBody5
+func (t *CreateUserMfaVerificationJSONBody) FromCreateUserMfaVerificationJSONBody5(v CreateUserMfaVerificationJSONBody5) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateUserMfaVerificationJSONBody5 performs a merge with any union data inside the CreateUserMfaVerificationJSONBody, using the provided CreateUserMfaVerificationJSONBody5
+func (t *CreateUserMfaVerificationJSONBody) MergeCreateUserMfaVerificationJSONBody5(v CreateUserMfaVerificationJSONBody5) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t CreateUserMfaVerificationJSONBody) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -51254,6 +52176,58 @@ func (t *CreateUserMfaVerification200JSONResponseBody) FromCreateUserMfaVerifica
 
 // MergeCreateUserMfaVerification200JSONResponseBody1 performs a merge with any union data inside the CreateUserMfaVerification200JSONResponseBody, using the provided CreateUserMfaVerification200JSONResponseBody1
 func (t *CreateUserMfaVerification200JSONResponseBody) MergeCreateUserMfaVerification200JSONResponseBody1(v CreateUserMfaVerification200JSONResponseBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateUserMfaVerification200JSONResponseBody2 returns the union data inside the CreateUserMfaVerification200JSONResponseBody as a CreateUserMfaVerification200JSONResponseBody2
+func (t CreateUserMfaVerification200JSONResponseBody) AsCreateUserMfaVerification200JSONResponseBody2() (CreateUserMfaVerification200JSONResponseBody2, error) {
+	var body CreateUserMfaVerification200JSONResponseBody2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateUserMfaVerification200JSONResponseBody2 overwrites any union data inside the CreateUserMfaVerification200JSONResponseBody as the provided CreateUserMfaVerification200JSONResponseBody2
+func (t *CreateUserMfaVerification200JSONResponseBody) FromCreateUserMfaVerification200JSONResponseBody2(v CreateUserMfaVerification200JSONResponseBody2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateUserMfaVerification200JSONResponseBody2 performs a merge with any union data inside the CreateUserMfaVerification200JSONResponseBody, using the provided CreateUserMfaVerification200JSONResponseBody2
+func (t *CreateUserMfaVerification200JSONResponseBody) MergeCreateUserMfaVerification200JSONResponseBody2(v CreateUserMfaVerification200JSONResponseBody2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateUserMfaVerification200JSONResponseBody3 returns the union data inside the CreateUserMfaVerification200JSONResponseBody as a CreateUserMfaVerification200JSONResponseBody3
+func (t CreateUserMfaVerification200JSONResponseBody) AsCreateUserMfaVerification200JSONResponseBody3() (CreateUserMfaVerification200JSONResponseBody3, error) {
+	var body CreateUserMfaVerification200JSONResponseBody3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateUserMfaVerification200JSONResponseBody3 overwrites any union data inside the CreateUserMfaVerification200JSONResponseBody as the provided CreateUserMfaVerification200JSONResponseBody3
+func (t *CreateUserMfaVerification200JSONResponseBody) FromCreateUserMfaVerification200JSONResponseBody3(v CreateUserMfaVerification200JSONResponseBody3) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateUserMfaVerification200JSONResponseBody3 performs a merge with any union data inside the CreateUserMfaVerification200JSONResponseBody, using the provided CreateUserMfaVerification200JSONResponseBody3
+func (t *CreateUserMfaVerification200JSONResponseBody) MergeCreateUserMfaVerification200JSONResponseBody3(v CreateUserMfaVerification200JSONResponseBody3) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err

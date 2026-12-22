@@ -477,12 +477,18 @@ type ServerInterface interface {
 	// ListHookRecentLogs Get recent logs for a hook
 	// (GET /api/hooks/{id}/recent-logs)
 	ListHookRecentLogs(w http.ResponseWriter, r *http.Request, id HookIdRoot, params ListHookRecentLogsParams)
+	// CreateHookRecentLogRedeliver Redeliver a failed webhook log
+	// (POST /api/hooks/{id}/recent-logs/{logId}/redeliver)
+	CreateHookRecentLogRedeliver(w http.ResponseWriter, r *http.Request, id HookIdRoot, logId LogId)
 	// UpdateHookSigningKey Update signing key for a hook
 	// (PATCH /api/hooks/{id}/signing-key)
 	UpdateHookSigningKey(w http.ResponseWriter, r *http.Request, id HookIdRoot)
 	// CreateHookTest Test hook
 	// (POST /api/hooks/{id}/test)
 	CreateHookTest(w http.ResponseWriter, r *http.Request, id HookIdRoot)
+	// DeleteLogs Delete logs
+	// (DELETE /api/logs)
+	DeleteLogs(w http.ResponseWriter, r *http.Request, params DeleteLogsParams)
 	// ListLogs Get logs
 	// (GET /api/logs)
 	ListLogs(w http.ResponseWriter, r *http.Request, params ListLogsParams)
@@ -975,6 +981,9 @@ type ServerInterface interface {
 	// InstallSystemLicense Install a license.
 	// (PUT /api/systems/license)
 	InstallSystemLicense(w http.ResponseWriter, r *http.Request)
+	// GetSystemLicenseUsageStatement Get the license usage statement.
+	// (GET /api/systems/license/usage-statement)
+	GetSystemLicenseUsageStatement(w http.ResponseWriter, r *http.Request)
 	// CreateUserAsset Upload asset
 	// (POST /api/user-assets)
 	CreateUserAsset(w http.ResponseWriter, r *http.Request)
@@ -1037,7 +1046,7 @@ type ServerInterface interface {
 	UpdateUserLogtoConfigs(w http.ResponseWriter, r *http.Request, userId UserId)
 	// ListUserMfaVerifications Get user's MFA verifications
 	// (GET /api/users/{userId}/mfa-verifications)
-	ListUserMfaVerifications(w http.ResponseWriter, r *http.Request, userId UserId)
+	ListUserMfaVerifications(w http.ResponseWriter, r *http.Request, userId UserId, params ListUserMfaVerificationsParams)
 	// CreateUserMfaVerification Create an MFA verification for a user
 	// (POST /api/users/{userId}/mfa-verifications)
 	CreateUserMfaVerification(w http.ResponseWriter, r *http.Request, userId UserId)
@@ -2062,6 +2071,12 @@ func (_ Unimplemented) ListHookRecentLogs(w http.ResponseWriter, r *http.Request
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// CreateHookRecentLogRedeliver Redeliver a failed webhook log
+// (POST /api/hooks/{id}/recent-logs/{logId}/redeliver)
+func (_ Unimplemented) CreateHookRecentLogRedeliver(w http.ResponseWriter, r *http.Request, id HookIdRoot, logId LogId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // UpdateHookSigningKey Update signing key for a hook
 // (PATCH /api/hooks/{id}/signing-key)
 func (_ Unimplemented) UpdateHookSigningKey(w http.ResponseWriter, r *http.Request, id HookIdRoot) {
@@ -2071,6 +2086,12 @@ func (_ Unimplemented) UpdateHookSigningKey(w http.ResponseWriter, r *http.Reque
 // CreateHookTest Test hook
 // (POST /api/hooks/{id}/test)
 func (_ Unimplemented) CreateHookTest(w http.ResponseWriter, r *http.Request, id HookIdRoot) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteLogs Delete logs
+// (DELETE /api/logs)
+func (_ Unimplemented) DeleteLogs(w http.ResponseWriter, r *http.Request, params DeleteLogsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3058,6 +3079,12 @@ func (_ Unimplemented) InstallSystemLicense(w http.ResponseWriter, r *http.Reque
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// GetSystemLicenseUsageStatement Get the license usage statement.
+// (GET /api/systems/license/usage-statement)
+func (_ Unimplemented) GetSystemLicenseUsageStatement(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // CreateUserAsset Upload asset
 // (POST /api/user-assets)
 func (_ Unimplemented) CreateUserAsset(w http.ResponseWriter, r *http.Request) {
@@ -3180,7 +3207,7 @@ func (_ Unimplemented) UpdateUserLogtoConfigs(w http.ResponseWriter, r *http.Req
 
 // ListUserMfaVerifications Get user's MFA verifications
 // (GET /api/users/{userId}/mfa-verifications)
-func (_ Unimplemented) ListUserMfaVerifications(w http.ResponseWriter, r *http.Request, userId UserId) {
+func (_ Unimplemented) ListUserMfaVerifications(w http.ResponseWriter, r *http.Request, userId UserId, params ListUserMfaVerificationsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -7047,6 +7074,41 @@ func (siw *ServerInterfaceWrapper) ListHookRecentLogs(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// CreateHookRecentLogRedeliver operation middleware
+func (siw *ServerInterfaceWrapper) CreateHookRecentLogRedeliver(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id HookIdRoot
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", chi.URLParam(r, "id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "logId" -------------
+	var logId LogId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "logId", chi.URLParam(r, "logId"), &logId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "logId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateHookRecentLogRedeliver(w, r, id, logId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // UpdateHookSigningKey operation middleware
 func (siw *ServerInterfaceWrapper) UpdateHookSigningKey(w http.ResponseWriter, r *http.Request) {
 
@@ -7090,6 +7152,65 @@ func (siw *ServerInterfaceWrapper) CreateHookTest(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateHookTest(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteLogs operation middleware
+func (siw *ServerInterfaceWrapper) DeleteLogs(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteLogsParams
+
+	// ------------- Required query parameter "end_time" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "end_time", r.URL.Query(), &params.EndTime, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "end_time"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "end_time", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "start_time" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "start_time", r.URL.Query(), &params.StartTime, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "start_time"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "start_time", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteLogs(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -7156,6 +7277,45 @@ func (siw *ServerInterfaceWrapper) ListLogs(w http.ResponseWriter, r *http.Reque
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "enableCap"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "enableCap", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "pagination" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pagination", r.URL.Query(), &params.Pagination, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "pagination"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pagination", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
 		}
 		return
 	}
@@ -9857,6 +10017,19 @@ func (siw *ServerInterfaceWrapper) ListOrganizationUsers(w http.ResponseWriter, 
 		return
 	}
 
+	// ------------- Optional query parameter "roleId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "roleId", r.URL.Query(), &params.RoleId, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "roleId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "roleId", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "page" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", r.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
@@ -10255,6 +10428,32 @@ func (siw *ServerInterfaceWrapper) ListResources(w http.ResponseWriter, r *http.
 		return
 	}
 
+	// ------------- Optional query parameter "hasScopes" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "hasScopes", r.URL.Query(), &params.HasScopes, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "hasScopes"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "hasScopes", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "excludeRoleId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "excludeRoleId", r.URL.Query(), &params.ExcludeRoleId, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "excludeRoleId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "excludeRoleId", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "page" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", r.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
@@ -10277,6 +10476,19 @@ func (siw *ServerInterfaceWrapper) ListResources(w http.ResponseWriter, r *http.
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "page_size"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page_size", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search_params" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search_params", r.URL.Query(), &params.SearchParams, runtime.BindQueryParameterOptions{Type: "object", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search_params"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search_params", Err: err})
 		}
 		return
 	}
@@ -12098,6 +12310,20 @@ func (siw *ServerInterfaceWrapper) InstallSystemLicense(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// GetSystemLicenseUsageStatement operation middleware
+func (siw *ServerInterfaceWrapper) GetSystemLicenseUsageStatement(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSystemLicenseUsageStatement(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CreateUserAsset operation middleware
 func (siw *ServerInterfaceWrapper) CreateUserAsset(w http.ResponseWriter, r *http.Request) {
 
@@ -12170,6 +12396,19 @@ func (siw *ServerInterfaceWrapper) ListUsers(w http.ResponseWriter, r *http.Requ
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search_params"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search_params", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "includePasswordHash" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "includePasswordHash", r.URL.Query(), &params.IncludePasswordHash, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "includePasswordHash"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "includePasswordHash", Err: err})
 		}
 		return
 	}
@@ -12795,8 +13034,24 @@ func (siw *ServerInterfaceWrapper) ListUserMfaVerifications(w http.ResponseWrite
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListUserMfaVerificationsParams
+
+	// ------------- Optional query parameter "includeWebAuthnCredentials" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "includeWebAuthnCredentials", r.URL.Query(), &params.IncludeWebAuthnCredentials, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "includeWebAuthnCredentials"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "includeWebAuthnCredentials", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListUserMfaVerifications(w, r, userId)
+		siw.Handler.ListUserMfaVerifications(w, r, userId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -14249,10 +14504,16 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/api/hooks/{id}/recent-logs", wrapper.ListHookRecentLogs)
 	})
 	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/api/hooks/{id}/recent-logs/{logId}/redeliver", wrapper.CreateHookRecentLogRedeliver)
+	})
+	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/api/hooks/{id}/signing-key", wrapper.UpdateHookSigningKey)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/hooks/{id}/test", wrapper.CreateHookTest)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/api/logs", wrapper.DeleteLogs)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/api/logs", wrapper.ListLogs)
@@ -14745,6 +15006,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/api/systems/license", wrapper.InstallSystemLicense)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/api/systems/license/usage-statement", wrapper.GetSystemLicenseUsageStatement)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/api/user-assets", wrapper.CreateUserAsset)

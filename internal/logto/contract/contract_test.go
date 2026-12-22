@@ -3,6 +3,7 @@ package contract_test
 import (
 	"testing"
 
+	logtospecs "github.com/Aliud-Corp/logto-operator/api/logto"
 	"github.com/Aliud-Corp/logto-operator/internal/logto/contract"
 )
 
@@ -37,7 +38,7 @@ func TestAResponseFixtureWithAnUnknownKeyFails(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(p) != 3 {
+	if len(p) != len(logtospecs.Versions()) {
 		t.Fatalf("problems = %v, want one per version", p)
 	}
 }

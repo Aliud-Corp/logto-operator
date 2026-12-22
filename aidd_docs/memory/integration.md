@@ -20,6 +20,8 @@
   included); its PUT replaces all. A self-hosted Logto runs the script at issuance (measured on 1.44.0 and 1.47.0).
 - `PATCH /api/account-center` replaces `fields` whole; `PATCH /api/hooks/{id}` replaces `config` whole and keeps the key.
 - An application's access control: rules before the switch when turning it on, the switch before the rules when off.
+- `PUT /api/email-templates` writes the (language, type) pairs it is given and leaves the others; `PUT
+  /api/custom-phrases/{tag}` replaces the language, and drops an empty phrase without a word.
 - `GET /api/captcha-provider` answers 404 while there is none, and returns `secretKey` in clear; its PUT replaces all.
 - Logto generates application ids, organization ids and M2M secret values; none can be chosen through the API.
 - An e-mail sign-up identifier with `verify: true` is refused while no e-mail connector exists.

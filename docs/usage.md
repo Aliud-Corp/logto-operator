@@ -45,7 +45,8 @@ spec:
     tokenEndpoint: https://console.example.test # only for the m-default route (see below)
   variables: {zone: example.test}              # usable as ${zone} in string fields
   # connectors, customProfileFields, captchaProvider, signInExperience, resources, organizationScopes,
-  # organizationRoles, roles, applications, cimd, webhooks, jwtCustomizer, idToken, accountCenter:
+  # organizationRoles, roles, applications, cimd, webhooks, jwtCustomizer, idToken, accountCenter,
+  # emailTemplates, customPhrases:
   # see examples/reference.yaml
 ```
 
@@ -56,7 +57,8 @@ spec:
 - **Secrets are never written in the document.** They are read from `valueFrom.env` or `valueFrom.file` at run time.
 - **Files.** `fromFile` and `fromDir` are resolved relative to the document, except the `content.fromFile` of a
   template read by `fromDir`, which is relative to that template's file (several documents can share one directory
-  of templates). Use `as: dataUri` for images.
+  of templates). Use `as: dataUri` for images, and `as: interpolated` for a text whose
+  `${name}` are replaced from `spec.variables` like in the document.
 - **One document.** A file holds a single `LogtoConfig`; a stream of several documents is refused.
 
 ## SMTP through an internal relay
@@ -215,6 +217,21 @@ An application people sign in to can be restricted to the holders of global User
 
 `roles` is exact; omitted, the roles are left as Logto has them, like the rules by user or by organization, which
 the document cannot declare. A role that lets people in is never pruned.
+
+## E-mails and phrases by language
+
+```yaml
+spec:
+  emailTemplates:
+    fromDir: emails                 # one JSON per template: languageTag, templateType, subject, contentType, content
+  customPhrases:
+    fr: {fromFile: phrases/fr.json} # the tree of phrases, as Logto nests them
+```
+
+- **E-mail templates** are matched by language and type, and Logto prefers them to the ones of the SMTP connector. A
+  template the document does not declare is left alone.
+- **Phrases**: a declared language holds exactly the declared phrases, and one taken out of the document goes back to
+  Logto's own words. A language the document does not declare is left alone.
 
 ## Third-party applications
 

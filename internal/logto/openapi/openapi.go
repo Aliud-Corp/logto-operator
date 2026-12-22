@@ -368,8 +368,14 @@ func arrayItems(s *openapi3.Schema) *openapi3.Schema {
 	return nil
 }
 
-// openObject is an object with no declared property at all, or one declaring additional properties: any key goes.
+// openObject is an object with no declared property at all, one declaring additional properties, or one whose property
+// is a placeholder (Logto writes the phrases of a language as "[translationKey]"): any key goes.
 func openObject(s *openapi3.Schema) bool {
+	for k := range s.Properties {
+		if strings.HasPrefix(k, "[") && strings.HasSuffix(k, "]") {
+			return true
+		}
+	}
 	if s.AdditionalProperties.Has != nil && *s.AdditionalProperties.Has {
 		return true
 	}

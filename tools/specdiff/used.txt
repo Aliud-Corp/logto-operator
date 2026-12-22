@@ -67,3 +67,7 @@ GetAccountCenterSettings
 UpdateAccountCenterSettings
 GetApplicationAccessControl
 ReplaceApplicationAccessControl
+ListEmailTemplates
+ReplaceEmailTemplates
+GetCustomPhrase
+ReplaceCustomPhrase

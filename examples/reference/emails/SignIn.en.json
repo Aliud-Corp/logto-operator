@@ -1,0 +1,7 @@
+{
+  "languageTag": "en",
+  "templateType": "SignIn",
+  "contentType": "text/html",
+  "subject": "Example: your code {{code}}",
+  "content": { "fromFile": "SignIn.en.html", "as": "interpolated" }
+}

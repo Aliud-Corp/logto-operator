@@ -66,6 +66,8 @@ type Server struct {
 	jwtScripts            map[string]object // by token type path
 	idToken               object
 	accountCenter         object
+	emailTemplates        *table
+	phrases               map[string]object // by language tag
 	accessRules           map[string]object // app id -> access control rules
 }
 

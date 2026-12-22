@@ -110,6 +110,43 @@ type LogtoConfigSpec struct {
 	// AccountCenter is what a person may change on their own account, through Logto's account API and pages.
 	// +optional
 	AccountCenter *AccountCenter `json:"accountCenter,omitempty"`
+	// EmailTemplates are the tenant's e-mail templates by language, which Logto prefers to the ones of the connector.
+	// +optional
+	EmailTemplates *LocalizedEmailTemplates `json:"emailTemplates,omitempty"`
+	// CustomPhrases are the words of the sign-in pages that replace Logto's, by language tag; a declared language holds
+	// exactly the declared phrases.
+	// +optional
+	CustomPhrases map[string]Phrases `json:"customPhrases,omitempty"`
+}
+
+// LocalizedEmailTemplates are inline items, or a directory read like the one of the SMTP connector's templates.
+type LocalizedEmailTemplates struct {
+	// +optional
+	FromDir string `json:"fromDir,omitempty"`
+	// +optional
+	Items []LocalizedEmailTemplate `json:"items,omitempty"`
+}
+
+// LocalizedEmailTemplate is the template of one type of e-mail in one language.
+type LocalizedEmailTemplate struct {
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=16
+	LanguageTag string `json:"languageTag"`
+	// +kubebuilder:validation:Enum=SignIn;Register;ForgotPassword;OrganizationInvitation;Generic;UserPermissionValidation;BindNewIdentifier;MfaVerification;BindMfa
+	TemplateType string `json:"templateType"`
+	Subject      string `json:"subject"`
+	// +kubebuilder:validation:Enum=text/plain;text/html
+	ContentType string     `json:"contentType"`
+	Content     TextSource `json:"content"`
+}
+
+// Phrases of one language: written in the document, or read from a JSON file.
+type Phrases struct {
+	// Value is a tree of phrases, as Logto nests them ({action: {sign_in: Go}}).
+	// +optional
+	Value *Free `json:"value,omitempty"`
+	// +optional
+	FromFile string `json:"fromFile,omitempty"`
 }
 
 // Webhook is a URL Logto calls, signed with a key Logto generates. Its custom headers are not managed: they are left
@@ -278,9 +315,10 @@ type TextSource struct {
 	Value string `json:"value,omitempty"`
 	// +optional
 	FromFile string `json:"fromFile,omitempty"`
-	// As is how a file is turned into the value: text (default) or dataUri (images).
+	// As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose
+	// ${name} are replaced from spec.variables like in the document.
 	// +optional
-	// +kubebuilder:validation:Enum=text;dataUri
+	// +kubebuilder:validation:Enum=text;dataUri;interpolated
 	As string `json:"as,omitempty"`
 }
 

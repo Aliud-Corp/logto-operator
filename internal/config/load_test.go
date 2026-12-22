@@ -134,3 +134,40 @@ func TestATemplateBodyIsReadNextToItsTemplate(t *testing.T) {
 		t.Fatalf("items = %+v", items)
 	}
 }
+
+// Templates by language and phrases come from files too; an interpolated text takes its values from spec.variables, and
+// a plain one keeps its ${...} as written.
+func TestTextsAreReadFromFiles(t *testing.T) {
+	root := t.TempDir()
+	write := func(name, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const head = `{"languageTag": "fr", "contentType": "text/html", "subject": "s", "templateType": `
+	write("mails/a.json", head+`"SignIn", "content": {"fromFile": "body.html", "as": "interpolated"}}`)
+	write("mails/b.json", head+`"Register", "content": {"fromFile": "body.html"}}`)
+	write("mails/body.html", "https://app.${zone} {{code}}")
+	write("fr.json", `{"action": {"sign_in": "Entrer"}}`)
+	const body = "  emailTemplates: {fromDir: mails}\n  customPhrases: {fr: {fromFile: fr.json}}\n"
+	write("c.yaml", minimal+body)
+	doc, err := config.Load(filepath.Join(root, "c.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	items := doc.Config.Spec.EmailTemplates.Items
+	if len(items) != 2 || strings.Contains(items[0].Content.Value, "${zone}") || items[1].Content.Value != "https://app.${zone} {{code}}" {
+		t.Fatalf("items = %+v", items)
+	}
+	if got := string(doc.Config.Spec.CustomPhrases["fr"].Value.Raw); got != `{"action":{"sign_in":"Entrer"}}` {
+		t.Fatalf("phrases = %s", got)
+	}
+	write("mails/body.html", "https://app.${nowhere}")
+	if _, err := config.Load(filepath.Join(root, "c.yaml")); err == nil || !strings.Contains(err.Error(), "${nowhere} is not declared in spec.variables") {
+		t.Fatalf("err = %v", err)
+	}
+}

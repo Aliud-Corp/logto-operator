@@ -85,6 +85,17 @@ func TestAKeyTheSchemaDoesNotDeclareIsReported(t *testing.T) {
 	}
 }
 
+// Logto declares the phrases of a language under a placeholder, "[translationKey]": any key goes.
+func TestAPlaceholderPropertyAcceptsAnyKey(t *testing.T) {
+	s, err := load(t, "1.46.0").RequestSchema("ReplaceCustomPhrase")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := openapi.Validate(s, map[string]any{"action": map[string]any{"sign_in": "Enter"}}); len(p) > 0 {
+		t.Fatalf("problems = %v", p)
+	}
+}
+
 // A union (Logto's profile fields are one schema per type) accepts a value only through a branch that fits it whole:
 // the parts of a Fullname config are known to the Fullname branch, not to the Text one.
 func TestAUnionIsCheckedBranchByBranch(t *testing.T) {

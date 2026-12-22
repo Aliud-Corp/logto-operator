@@ -59,6 +59,21 @@ func TestEverySchemaRuleIsEnforced(t *testing.T) {
 			"spec.jwtCustomizer.accessToken.script: is empty",
 		},
 		{
+			"two templates of one language and type",
+			"  emailTemplates:\n    items:\n      - {languageTag: fr, templateType: SignIn, subject: s, contentType: text/plain, content: {value: c}}\n      - {languageTag: fr, templateType: SignIn, subject: s, contentType: text/plain, content: {value: c}}\n",
+			"spec.emailTemplates.items[1]: the SignIn template is already declared in fr",
+		},
+		{
+			"an empty phrase",
+			"  customPhrases: {fr: {value: {action: {sign_in: \"\"}}}}\n",
+			"spec.customPhrases.fr.action.sign_in: is empty",
+		},
+		{
+			"a language without phrases",
+			"  customPhrases: {fr: {}}\n",
+			"spec.customPhrases.fr: must hold phrases",
+		},
+		{
 			"a connector of two kinds",
 			strings.Replace(smtpOK, "      smtp:\n", "      google: {clientId: {value: c}, clientSecret: {valueFrom: {env: S}}}\n      smtp:\n", 1),
 			"spec.connectors.smtp: must declare exactly one of smtp, google",

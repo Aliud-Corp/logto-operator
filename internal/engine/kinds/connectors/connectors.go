@@ -158,8 +158,16 @@ func desiredConfig(env *engine.Env, path string, d v1alpha1.Connector) (smtpConf
 		return smtpConfig{}, err
 	}
 	c := smtpConfig{
-		Host: s.Host, Port: int(s.Port), Secure: s.Secure, IgnoreTLS: s.IgnoreTLS, FromEmail: s.FromEmail, ReplyTo: s.ReplyTo,
-		Auth: smtpAuth{User: user, Pass: pass.Reveal()},
+		Host: s.Host, Port: int(s.Port), Secure: s.Secure, IgnoreTLS: s.IgnoreTLS, RequireTLS: s.RequireTLS,
+		FromEmail: s.FromEmail, ReplyTo: s.ReplyTo, Auth: smtpAuth{User: user, Pass: pass.Reveal()},
+	}
+	if t := s.TLS; t != nil {
+		c.TLS = &smtpTLS{Servername: t.Servername}
+		if t.CA != nil {
+			if c.TLS.CA, err = env.Secrets.String(path+".smtp.tls.ca", *t.CA); err != nil {
+				return smtpConfig{}, err
+			}
+		}
 	}
 	for _, t := range s.Templates.Items {
 		c.Templates = append(c.Templates, smtpTemplate{UsageType: t.UsageType, ContentType: t.ContentType, Subject: t.Subject, Content: t.Content.Value})
@@ -169,7 +177,8 @@ func desiredConfig(env *engine.Env, path string, d v1alpha1.Connector) (smtpConf
 }
 
 // body is the whole config to send: the declared one over what Logto holds (a key the kind does not manage
-// survives), an undeclared replyTo removed.
+// survives), an undeclared replyTo removed. tls is the declared one whole, or none: an option set behind the
+// operator's back (rejectUnauthorized: false) does not survive.
 func body(want smtpConfig, have map[string]any) (map[string]any, error) {
 	raw, err := json.Marshal(want)
 	if err != nil {
@@ -182,6 +191,11 @@ func body(want smtpConfig, have map[string]any) (map[string]any, error) {
 	out, _ := kindkit.Overlay(have, w).(map[string]any)
 	if want.ReplyTo == "" {
 		delete(out, "replyTo")
+	}
+	if want.TLS == nil {
+		delete(out, "tls")
+	} else {
+		out["tls"] = w["tls"]
 	}
 	return out, nil
 }

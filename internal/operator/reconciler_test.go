@@ -208,6 +208,46 @@ func smtp(pass v1alpha1.SecretSource) map[string]v1alpha1.Connector {
 	}}}
 }
 
+// smtpWithCA is the SMTP connector of smtpPass, which requires STARTTLS and verifies the relay against the CA of a
+// ConfigMap.
+func smtpWithCA(ca v1alpha1.ConfigMapKeyRef) map[string]v1alpha1.Connector {
+	c := smtp(v1alpha1.SecretSource{ValueFrom: v1alpha1.ValueFrom{SecretKeyRef: &v1alpha1.SecretKeyRef{Name: "smtp", Key: "pass"}}})
+	c["smtp"].SMTP.RequireTLS = true
+	c["smtp"].SMTP.TLS = &v1alpha1.SMTPTLS{CA: &v1alpha1.StringSource{ValueFrom: &v1alpha1.ValueFrom{ConfigMapKeyRef: &ca}}}
+	return c
+}
+
+// smtpPass is the Secret of the SMTP password, readable by the LogtoConfigs of endpoint.
+func smtpPass(endpoint string) *corev1.Secret {
+	return &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Name: "smtp", Namespace: ns, Annotations: map[string]string{operator.ReadableByAnnotation: endpoint}},
+		Data:       map[string][]byte{"pass": []byte("smtp-pass")},
+	}
+}
+
+// The CA of an internal relay is read from a ConfigMap (public, no annotation) and reaches the connector.
+func TestTheSMTPCAIsReadFromAConfigMap(t *testing.T) {
+	fakeLogto, lc := kindtest.Fake(t)
+	cfg := doc(t, lc.Endpoint(), "main", v1alpha1.ModeApply)
+	cfg.Spec.Connectors = smtpWithCA(v1alpha1.ConfigMapKeyRef{Name: "relay-ca", Key: "ca.crt"})
+	pem := "-----BEGIN CERTIFICATE-----\nMIIBexample\n-----END CERTIFICATE-----\n"
+	ca := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "relay-ca", Namespace: ns}, Data: map[string]string{"ca.crt": pem}}
+	r, c := setup(t, cfg, credentials(lc.Endpoint()), smtpPass(lc.Endpoint()), ca)
+	if _, err := reconcile(t, r, "main"); err != nil {
+		t.Fatal(err)
+	}
+	if ready := condition(t, get(t, c, "main"), operator.Ready); ready.Status != metav1.ConditionTrue {
+		t.Fatalf("Ready = %+v", ready)
+	}
+	var conn map[string]any
+	for _, o := range fakeLogto.Connectors() {
+		conn = o["config"].(map[string]any)
+	}
+	if conn == nil || conn["requireTLS"] != true || conn["tls"].(map[string]any)["ca"] != pem {
+		t.Fatalf("config = %v", conn)
+	}
+}
+
 // A document that cannot run (a Secret it may not read, a source the operator refuses, a file to read) is
 // Degraded, with the generation it read, without a write to Logto, until it changes.
 func TestADocumentInErrorIsDegraded(t *testing.T) {
@@ -230,7 +270,16 @@ func TestADocumentInErrorIsDegraded(t *testing.T) {
 		// The operator never reads its own environment or files: a document could send them to its endpoint.
 		"an env source": {func(cfg *v1alpha1.LogtoConfig) {
 			cfg.Spec.Credentials.ClientID = v1alpha1.StringSource{ValueFrom: &v1alpha1.ValueFrom{Env: "HOME"}}
-		}, readable, "InvalidDocument", "spec.credentials.clientId.valueFrom: a LogtoConfig object reads secretKeyRef only"},
+		}, readable, "InvalidDocument", "spec.credentials.clientId.valueFrom: a LogtoConfig object reads secretKeyRef or configMapKeyRef only"},
+		// A secret is never read from a ConfigMap, which takes no readable-by annotation.
+		"a connector password from a ConfigMap": {func(cfg *v1alpha1.LogtoConfig) {
+			cfg.Spec.Connectors = smtp(v1alpha1.SecretSource{ValueFrom: v1alpha1.ValueFrom{ConfigMapKeyRef: &v1alpha1.ConfigMapKeyRef{Name: "smtp", Key: "pass"}}})
+		}, readable, "InvalidDocument", "spec.connectors.smtp.smtp.auth.pass.valueFrom: a secret is never read from a ConfigMap"},
+		"a missing CA ConfigMap": {func(cfg *v1alpha1.LogtoConfig) {
+			cfg.Spec.Connectors = smtpWithCA(v1alpha1.ConfigMapKeyRef{Name: "relay-ca", Key: "ca.crt"})
+		}, func(endpoint string) []client.Object {
+			return []client.Object{credentials(endpoint), smtpPass(endpoint)}
+		}, "SecretNotReadable", `configmaps "relay-ca" not found`},
 		"a file source": {func(cfg *v1alpha1.LogtoConfig) {
 			cfg.Spec.Credentials.ClientSecret = v1alpha1.SecretSource{ValueFrom: v1alpha1.ValueFrom{File: "/var/run/secrets/kubernetes.io/serviceaccount/token"}}
 		}, readable, "InvalidDocument", "spec.credentials.clientSecret.valueFrom: a LogtoConfig object reads secretKeyRef only"},

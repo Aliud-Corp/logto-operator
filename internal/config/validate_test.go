@@ -226,7 +226,27 @@ func TestEverySchemaRuleIsEnforced(t *testing.T) {
 		{
 			"secret with two sources",
 			strings.Replace(smtpOK, "pass: {valueFrom: {env: P}}", "pass: {valueFrom: {env: P, file: /p}}", 1),
-			"spec.connectors.smtp.smtp.auth.pass.valueFrom: must name exactly one of env, file, secretKeyRef",
+			"spec.connectors.smtp.smtp.auth.pass.valueFrom: must name exactly one of env, file, secretKeyRef, configMapKeyRef",
+		},
+		{
+			"secret read from a ConfigMap",
+			strings.Replace(smtpOK, "pass: {valueFrom: {env: P}}", "pass: {valueFrom: {configMapKeyRef: {name: smtp, key: pass}}}", 1),
+			"spec.connectors.smtp.smtp.auth.pass.valueFrom: a secret is never read from a ConfigMap",
+		},
+		{
+			"requireTLS with ignoreTLS",
+			strings.Replace(smtpOK, "port: 587", "port: 587\n        requireTLS: true\n        ignoreTLS: true", 1),
+			"spec.connectors.smtp.smtp.requireTLS: requireTLS and ignoreTLS are exclusive",
+		},
+		{
+			"empty tls",
+			strings.Replace(smtpOK, "port: 587", "port: 587\n        tls: {}", 1),
+			"spec.connectors.smtp.smtp.tls: names neither ca nor servername",
+		},
+		{
+			"tls ca with two sources",
+			strings.Replace(smtpOK, "port: 587", "port: 587\n        tls: {ca: {value: pem, valueFrom: {env: CA}}}", 1),
+			"spec.connectors.smtp.smtp.tls.ca: value and valueFrom are exclusive",
 		},
 	}
 	for _, c := range cases {

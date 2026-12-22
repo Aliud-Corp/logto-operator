@@ -63,6 +63,32 @@ func TestOnARealLogtoAFieldTurnedOffOrRemovedReachesLogto(t *testing.T) {
 	kindtest.Unchanged(t, p)
 }
 
+// On a real Logto: requireTLS and tls (a private CA, a server name) are accepted and stored as sent, a replay plans
+// nothing, and removing them from the document removes them from Logto.
+func TestOnARealLogtoTLSOptionsAreAppliedAndRemoved(t *testing.T) {
+	t.Setenv("TEST_SMTP_PASS", "first-password")
+	t.Setenv("TEST_SMTP_CA", testCA)
+	c := kindtest.Real(t)
+	id := "it-smtp-" + kindtest.Unique(t)
+	off := strings.Replace(declared, "id: example-smtp", "id: "+id, 1)
+	on := strings.Replace(off, "        port: 587\n", withTLS, 1)
+	kindtest.Apply(t, c, kindtest.Spec(t, on), connectors.Kind{})
+	cfg := realConfig(t, c, id)
+	if tls, _ := cfg["tls"].(map[string]any); cfg["requireTLS"] != true || tls["ca"] != testCA || tls["servername"] != "relay.example.test" {
+		t.Fatalf("Logto holds %v", cfg)
+	}
+	p, err := kindtest.Plan(c, kindtest.Spec(t, on), connectors.Kind{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	kindtest.Unchanged(t, p)
+	kindtest.Apply(t, c, kindtest.Spec(t, off), connectors.Kind{})
+	cfg = realConfig(t, c, id)
+	if _, has := cfg["tls"]; cfg["requireTLS"] != false || has {
+		t.Fatalf("Logto kept what the document no longer declares: requireTLS=%v tls present=%v", cfg["requireTLS"], has)
+	}
+}
+
 func realConfig(t *testing.T, c *client.Client, id string) map[string]any {
 	t.Helper()
 	req, err := mgmt.NewGetConnectorRequest(c.Endpoint(), id)

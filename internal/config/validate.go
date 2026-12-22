@@ -26,7 +26,7 @@ func Validate(cfg *v1alpha1.LogtoConfig) error {
 		v.add("spec.endpoint", "is required")
 	}
 	v.stringSource("spec.credentials.clientId", s.Credentials.ClientID)
-	v.valueFrom("spec.credentials.clientSecret.valueFrom", s.Credentials.ClientSecret.ValueFrom)
+	v.secretFrom("spec.credentials.clientSecret.valueFrom", s.Credentials.ClientSecret.ValueFrom)
 
 	v.connectors(s)
 	uniqueBy(v, "spec.customProfileFields", s.CustomProfileFields, "name", func(f v1alpha1.CustomProfileField) string { return f.Name })
@@ -62,6 +62,15 @@ func (v *validator) stringSource(path string, s v1alpha1.StringSource) {
 	}
 }
 
+// secretFrom checks the source of a secret: never a ConfigMap.
+func (v *validator) secretFrom(path string, f v1alpha1.ValueFrom) {
+	if f.ConfigMapKeyRef != nil {
+		v.add(path, "a secret is never read from a ConfigMap; use secretKeyRef")
+		return
+	}
+	v.valueFrom(path, f)
+}
+
 func (v *validator) valueFrom(path string, f v1alpha1.ValueFrom) {
 	n := 0
 	if f.Env != "" {
@@ -73,8 +82,11 @@ func (v *validator) valueFrom(path string, f v1alpha1.ValueFrom) {
 	if f.SecretKeyRef != nil {
 		n++
 	}
+	if f.ConfigMapKeyRef != nil {
+		n++
+	}
 	if n != 1 {
-		v.add(path, "must name exactly one of env, file, secretKeyRef")
+		v.add(path, "must name exactly one of env, file, secretKeyRef, configMapKeyRef")
 	}
 }
 
@@ -114,8 +126,19 @@ func (v *validator) connectors(s *v1alpha1.LogtoConfigSpec) {
 		if smtp.Port < 1 || smtp.Port > 65535 {
 			v.add(path+".smtp.port", "must be a number between 1 and 65535")
 		}
+		if smtp.RequireTLS && smtp.IgnoreTLS {
+			v.add(path+".smtp.requireTLS", "requireTLS and ignoreTLS are exclusive")
+		}
+		if t := smtp.TLS; t != nil {
+			if t.CA == nil && t.Servername == "" {
+				v.add(path+".smtp.tls", "names neither ca nor servername; remove it")
+			}
+			if t.CA != nil {
+				v.stringSource(path+".smtp.tls.ca", *t.CA)
+			}
+		}
 		v.stringSource(path+".smtp.auth.user", smtp.Auth.User)
-		v.valueFrom(path+".smtp.auth.pass.valueFrom", smtp.Auth.Pass.ValueFrom)
+		v.secretFrom(path+".smtp.auth.pass.valueFrom", smtp.Auth.Pass.ValueFrom)
 		have := map[string]bool{}
 		for _, t := range smtp.Templates.Items {
 			have[t.UsageType] = true
@@ -309,26 +332,30 @@ func (v *validator) outputs(s *v1alpha1.LogtoConfigSpec) {
 	check("spec.outputs.secret", s.Outputs.Secret, secrets, ids, "an identifier", "spec.outputs.configMap")
 }
 
-// Source is a valueFrom of a document, by path.
+// Source is a valueFrom of a document, by path; Secret when the field is a secret (never read from a ConfigMap).
 type Source struct {
-	Path string
-	From v1alpha1.ValueFrom
+	Path   string
+	From   v1alpha1.ValueFrom
+	Secret bool
 }
 
-// Sources are every valueFrom a document reads (credentials, connector auth), sorted by path.
+// Sources are every valueFrom a document reads (credentials, connector auth and TLS), sorted by path.
 func Sources(s *v1alpha1.LogtoConfigSpec) []Source {
 	var out []Source
-	add := func(path string, f *v1alpha1.ValueFrom) {
+	add := func(path string, f *v1alpha1.ValueFrom, secret bool) {
 		if f != nil {
-			out = append(out, Source{Path: path + ".valueFrom", From: *f})
+			out = append(out, Source{Path: path + ".valueFrom", From: *f, Secret: secret})
 		}
 	}
-	add("spec.credentials.clientId", s.Credentials.ClientID.ValueFrom)
-	add("spec.credentials.clientSecret", &s.Credentials.ClientSecret.ValueFrom)
+	add("spec.credentials.clientId", s.Credentials.ClientID.ValueFrom, false)
+	add("spec.credentials.clientSecret", &s.Credentials.ClientSecret.ValueFrom, true)
 	for _, k := range sortedKeys(s.Connectors) {
 		if c := s.Connectors[k]; c.SMTP != nil {
-			add("spec.connectors."+k+".smtp.auth.user", c.SMTP.Auth.User.ValueFrom)
-			add("spec.connectors."+k+".smtp.auth.pass", &c.SMTP.Auth.Pass.ValueFrom)
+			add("spec.connectors."+k+".smtp.auth.user", c.SMTP.Auth.User.ValueFrom, false)
+			add("spec.connectors."+k+".smtp.auth.pass", &c.SMTP.Auth.Pass.ValueFrom, true)
+			if t := c.SMTP.TLS; t != nil && t.CA != nil {
+				add("spec.connectors."+k+".smtp.tls.ca", t.CA.ValueFrom, false)
+			}
 		}
 	}
 	return out

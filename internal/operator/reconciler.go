@@ -341,8 +341,12 @@ func (r *Reconciler) run(ctx context.Context, obj *v1alpha1.LogtoConfig) (result
 	}
 	// The operator never reads its own environment or files: a document could send them to its endpoint.
 	for _, src := range config.Sources(&cfg.Spec) {
-		if src.From.SecretKeyRef == nil {
+		switch {
+		case src.From.SecretKeyRef != nil, src.From.ConfigMapKeyRef != nil && !src.Secret:
+		case src.Secret:
 			return outcome{reason: "InvalidDocument", degraded: fmt.Errorf("%s: a LogtoConfig object reads secretKeyRef only (env and file are logtoctl's)", src.Path)}
+		default:
+			return outcome{reason: "InvalidDocument", degraded: fmt.Errorf("%s: a LogtoConfig object reads secretKeyRef or configMapKeyRef only (env and file are logtoctl's)", src.Path)}
 		}
 	}
 	// Where a Secret's value goes: the endpoint, and the token endpoint when it has its own.
@@ -367,6 +371,14 @@ func (r *Reconciler) run(ctx context.Context, obj *v1alpha1.LogtoConfig) (result
 				name, strings.Join(refused, ", "), ReadableByAnnotation)}
 		}
 		return string(s.Data[key]), nil
+	}, ConfigMapKey: func(name, key string) (string, error) {
+		// A ConfigMap holds nothing secret (secret fields refuse it), so it takes no readable-by annotation: whoever
+		// may create a LogtoConfig may send a ConfigMap of its namespace to its endpoint.
+		var m corev1.ConfigMap
+		if err := r.reader().Get(ctx, types.NamespacedName{Namespace: obj.Namespace, Name: name}, &m); err != nil {
+			return "", &secretError{err: err, transient: transientAPI(err)}
+		}
+		return m.Data[key], nil
 	}}
 	failed := func(err error, reason string) outcome {
 		var se *secretError
@@ -380,7 +392,14 @@ func (r *Reconciler) run(ctx context.Context, obj *v1alpha1.LogtoConfig) (result
 	}
 	// Every Secret is read before the first call: one that cannot be read stops the run before any write.
 	for _, src := range config.Sources(&cfg.Spec) {
-		if _, err := resolver.Secret(strings.TrimSuffix(src.Path, ".valueFrom"), v1alpha1.SecretSource{ValueFrom: src.From}); err != nil {
+		path := strings.TrimSuffix(src.Path, ".valueFrom")
+		var err error
+		if src.From.ConfigMapKeyRef != nil {
+			_, err = resolver.String(path, v1alpha1.StringSource{ValueFrom: &src.From})
+		} else {
+			_, err = resolver.Secret(path, v1alpha1.SecretSource{ValueFrom: src.From})
+		}
+		if err != nil {
 			return failed(err, "SecretNotReadable")
 		}
 	}

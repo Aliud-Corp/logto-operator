@@ -266,11 +266,27 @@
                     "description": "SMTPAuth are the SMTP credentials; both are required by the connector.",
                     "properties": {
                       "pass": {
-                        "description": "SecretSource is a secret: it is never written in the document.",
+                        "description": "SecretSource is a secret: it is never written in the document, nor read from a ConfigMap.",
                         "properties": {
                           "valueFrom": {
-                            "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef.",
+                            "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef and, for a value that is not a secret, configMapKeyRef.",
                             "properties": {
+                              "configMapKeyRef": {
+                                "description": "ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a\nsecret field.",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "name"
+                                ],
+                                "type": "object"
+                              },
                               "env": {
                                 "type": "string"
                               },
@@ -303,14 +319,30 @@
                         "type": "object"
                       },
                       "user": {
-                        "description": "StringSource is a value written in the document, or read from the environment, a file or a Secret.",
+                        "description": "StringSource is a value written in the document, or read from the environment, a file, a Secret or a ConfigMap.",
                         "properties": {
                           "value": {
                             "type": "string"
                           },
                           "valueFrom": {
-                            "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef.",
+                            "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef and, for a value that is not a secret, configMapKeyRef.",
                             "properties": {
+                              "configMapKeyRef": {
+                                "description": "ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a\nsecret field.",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "name"
+                                ],
+                                "type": "object"
+                              },
                               "env": {
                                 "type": "string"
                               },
@@ -363,6 +395,10 @@
                   },
                   "replyTo": {
                     "type": "string"
+                  },
+                  "requireTLS": {
+                    "description": "RequireTLS makes the connector refuse a server that does not upgrade the connection with STARTTLS; exclusive\nwith ignoreTLS.",
+                    "type": "boolean"
                   },
                   "secure": {
                     "type": "boolean"
@@ -423,6 +459,69 @@
                       }
                     },
                     "type": "object"
+                  },
+                  "tls": {
+                    "description": "TLS are the options of the TLS connection; when absent, Logto keeps none.",
+                    "properties": {
+                      "ca": {
+                        "description": "CA is the PEM certificate (or bundle) the server certificate is verified against, instead of the system\nroots: the CA of an internal relay.",
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          },
+                          "valueFrom": {
+                            "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef and, for a value that is not a secret, configMapKeyRef.",
+                            "properties": {
+                              "configMapKeyRef": {
+                                "description": "ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a\nsecret field.",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "name"
+                                ],
+                                "type": "object"
+                              },
+                              "env": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": "string"
+                              },
+                              "secretKeyRef": {
+                                "description": "SecretKeyRef points at one key of a Kubernetes Secret in the namespace of the LogtoConfig.",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "name"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "servername": {
+                        "description": "Servername is the name the server certificate is verified for (SNI), when it is not the host.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
                   }
                 },
                 "required": [
@@ -446,14 +545,30 @@
           "description": "Credentials of the M2M application the tool authenticates as.",
           "properties": {
             "clientId": {
-              "description": "StringSource is a value written in the document, or read from the environment, a file or a Secret.",
+              "description": "StringSource is a value written in the document, or read from the environment, a file, a Secret or a ConfigMap.",
               "properties": {
                 "value": {
                   "type": "string"
                 },
                 "valueFrom": {
-                  "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef.",
+                  "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef and, for a value that is not a secret, configMapKeyRef.",
                   "properties": {
+                    "configMapKeyRef": {
+                      "description": "ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a\nsecret field.",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
                     "env": {
                       "type": "string"
                     },
@@ -483,11 +598,27 @@
               "type": "object"
             },
             "clientSecret": {
-              "description": "SecretSource is a secret: it is never written in the document.",
+              "description": "SecretSource is a secret: it is never written in the document, nor read from a ConfigMap.",
               "properties": {
                 "valueFrom": {
-                  "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef.",
+                  "description": "ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads\nsecretKeyRef and, for a value that is not a secret, configMapKeyRef.",
                   "properties": {
+                    "configMapKeyRef": {
+                      "description": "ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a\nsecret field.",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
                     "env": {
                       "type": "string"
                     },

@@ -58,6 +58,32 @@ spec:
   of templates). Use `as: dataUri` for images.
 - **One document.** A file holds a single `LogtoConfig`; a stream of several documents is refused.
 
+## SMTP through an internal relay
+
+The SMTP connector can require STARTTLS and verify a relay whose certificate is signed by a private CA:
+
+```yaml
+spec:
+  connectors:
+    smtp:
+      connectorId: simple-mail-transfer-protocol
+      smtp:
+        host: relay.mail.svc
+        port: 587
+        requireTLS: true                              # refuse a server that does not upgrade with STARTTLS
+        tls:
+          ca: {valueFrom: {file: relay-ca.crt}}        # PEM; operator: {configMapKeyRef: {name: relay-ca, key: ca.crt}}
+          servername: relay.example.test               # the name the certificate carries, when it is not the host
+        # auth, fromEmail, templates as usual
+```
+
+- `requireTLS` is always sent, like `ignoreTLS`, so turning it off reaches Logto; the two are exclusive.
+- `tls` is the declared one whole: an option set on it in Logto (by hand, `rejectUnauthorized: false` included) is
+  replaced, and removing `tls` from the document removes it from Logto. The server certificate is always verified;
+  the document cannot turn verification off.
+- `tls.ca` is a value source like `auth.user`: written in the document (`value`), or read from `env`, `file`, a
+  Secret or, with the operator, a ConfigMap. A rotated CA is drift.
+
 ## Credentials: the first M2M application
 
 The tool authenticates as a machine-to-machine application that holds Logto's `Logto Management API access` role.

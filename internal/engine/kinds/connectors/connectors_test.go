@@ -224,3 +224,94 @@ func TestTemplatesOfOneUsageTypeAreToldApartByContentType(t *testing.T) {
 		t.Errorf("HTML is escaped:\n%s", out.String())
 	}
 }
+
+const (
+	testCA      = "-----BEGIN CERTIFICATE-----\nMIIBexample\n-----END CERTIFICATE-----"
+	otherTestCA = "-----BEGIN CERTIFICATE-----\nMIIBrotated\n-----END CERTIFICATE-----"
+	// withTLS turns STARTTLS into a requirement and verifies the relay against a private CA read from the
+	// environment, under the name its certificate carries.
+	withTLS = "        port: 587\n        requireTLS: true\n        tls: {ca: {valueFrom: {env: TEST_SMTP_CA}}, servername: relay.example.test}\n"
+)
+
+// requireTLS and tls reach Logto, the CA read from its source; a replay writes nothing.
+func TestTLSOptionsAreCreatedFromTheirSource(t *testing.T) {
+	t.Setenv("TEST_SMTP_PASS", "first-password")
+	t.Setenv("TEST_SMTP_CA", testCA)
+	fake, c := kindtest.Fake(t)
+	spec := kindtest.Spec(t, strings.Replace(declared, "        port: 587\n", withTLS, 1))
+	kindtest.Apply(t, c, spec, connectors.Kind{})
+	cfg := fake.Connectors()["example-smtp"]["config"].(map[string]any)
+	if cfg["requireTLS"] != true || kindtest.JSON(cfg["tls"]) != kindtest.JSON(map[string]any{"ca": testCA, "servername": "relay.example.test"}) {
+		t.Fatalf("config = %v", cfg)
+	}
+	writes := fake.Writes()
+	kindtest.Unchanged(t, kindtest.Apply(t, c, spec, connectors.Kind{}))
+	if fake.Writes() != writes {
+		t.Fatalf("the replay wrote %d times", fake.Writes()-writes)
+	}
+}
+
+// A rotated CA is drift on config.tls, applied; an option set on tls behind the operator's back (verification turned
+// off) does not survive: tls is the declared one whole.
+func TestAChangedCAIsDriftAndTLSIsReplacedWhole(t *testing.T) {
+	t.Setenv("TEST_SMTP_PASS", "first-password")
+	t.Setenv("TEST_SMTP_CA", testCA)
+	fake, c := kindtest.Fake(t)
+	spec := strings.Replace(declared, "        port: 587\n", withTLS, 1)
+	kindtest.Apply(t, c, kindtest.Spec(t, spec), connectors.Kind{})
+	cfg := fake.Connectors()["example-smtp"]["config"].(map[string]any)
+	cfg["tls"].(map[string]any)["rejectUnauthorized"] = false
+	body, _ := json.Marshal(map[string]any{"config": cfg})
+	req, _ := mgmt.NewUpdateConnectorRequestWithBody(c.Endpoint(), "example-smtp", "application/json", bytes.NewReader(body))
+	if err := c.Do(context.Background(), req, nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TEST_SMTP_CA", otherTestCA)
+	p := kindtest.Apply(t, c, kindtest.Spec(t, spec), connectors.Kind{})
+	var out bytes.Buffer
+	_ = plan.Render(&out, p)
+	if p.Count(plan.Update) != 1 || !strings.Contains(out.String(), "config.tls: ") || !strings.Contains(out.String(), "MIIBrotated") {
+		t.Fatalf("plan:\n%s", out.String())
+	}
+	got := fake.Connectors()["example-smtp"]["config"].(map[string]any)
+	if kindtest.JSON(got["tls"]) != kindtest.JSON(map[string]any{"ca": otherTestCA, "servername": "relay.example.test"}) {
+		t.Fatalf("tls = %v", got["tls"])
+	}
+	kindtest.Unchanged(t, kindtest.Apply(t, c, kindtest.Spec(t, spec), connectors.Kind{}))
+}
+
+// requireTLS turned off and tls removed reach Logto: requireTLS is sent false, tls is removed from Logto's config.
+func TestTLSOptionsRemovedReachLogto(t *testing.T) {
+	t.Setenv("TEST_SMTP_PASS", "first-password")
+	t.Setenv("TEST_SMTP_CA", testCA)
+	fake, c := kindtest.Fake(t)
+	kindtest.Apply(t, c, kindtest.Spec(t, strings.Replace(declared, "        port: 587\n", withTLS, 1)), connectors.Kind{})
+	p := kindtest.Apply(t, c, kindtest.Spec(t, declared), connectors.Kind{})
+	var out bytes.Buffer
+	_ = plan.Render(&out, p)
+	for _, want := range []string{"config.requireTLS: true -> false\n", "config.tls: {"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("plan lacks %q:\n%s", want, out.String())
+		}
+	}
+	cfg := fake.Connectors()["example-smtp"]["config"].(map[string]any)
+	if _, has := cfg["tls"]; cfg["requireTLS"] != false || has {
+		t.Fatalf("config = %v", cfg)
+	}
+	kindtest.Unchanged(t, kindtest.Apply(t, c, kindtest.Spec(t, declared), connectors.Kind{}))
+}
+
+// A CA whose source cannot be read stops the plan; logtoctl never reads a ConfigMap.
+func TestACANotReadableStopsThePlan(t *testing.T) {
+	t.Setenv("TEST_SMTP_PASS", "first-password")
+	_, c := kindtest.Fake(t)
+	for src, want := range map[string]string{
+		"{env: TEST_SMTP_CA}":                              "spec.connectors.smtp.smtp.tls.ca.valueFrom: environment variable TEST_SMTP_CA is unset or empty",
+		"{configMapKeyRef: {name: relay-ca, key: ca.crt}}": "spec.connectors.smtp.smtp.tls.ca.valueFrom: configMapKeyRef is read by the operator only",
+	} {
+		doc := strings.Replace(declared, "        port: 587\n", "        port: 587\n        tls: {ca: {valueFrom: "+src+"}}\n", 1)
+		if _, err := kindtest.Plan(c, kindtest.Spec(t, doc), connectors.Kind{}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: err = %v", src, err)
+		}
+	}
+}

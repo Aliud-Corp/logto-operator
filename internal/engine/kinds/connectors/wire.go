@@ -22,14 +22,22 @@ type smtpTemplate struct {
 }
 
 type smtpConfig struct {
-	Host      string         `json:"host"`
-	Port      int            `json:"port"`
-	Secure    bool           `json:"secure"`
-	IgnoreTLS bool           `json:"ignoreTLS"` // always sent: false must override Logto's true
-	Auth      smtpAuth       `json:"auth"`
-	FromEmail string         `json:"fromEmail"`
-	ReplyTo   string         `json:"replyTo,omitempty"` // when empty, removed from what Logto holds (body)
-	Templates []smtpTemplate `json:"templates"`
+	Host       string         `json:"host"`
+	Port       int            `json:"port"`
+	Secure     bool           `json:"secure"`
+	IgnoreTLS  bool           `json:"ignoreTLS"`     // always sent: false must override Logto's true
+	RequireTLS bool           `json:"requireTLS"`    // always sent, like ignoreTLS
+	TLS        *smtpTLS       `json:"tls,omitempty"` // declared whole: replaces Logto's; when nil, removed (body)
+	Auth       smtpAuth       `json:"auth"`
+	FromEmail  string         `json:"fromEmail"`
+	ReplyTo    string         `json:"replyTo,omitempty"` // when empty, removed from what Logto holds (body)
+	Templates  []smtpTemplate `json:"templates"`
+}
+
+// smtpTLS are the TLS options passed to nodemailer; rejectUnauthorized is never sent (verification stays on).
+type smtpTLS struct {
+	CA         string `json:"ca,omitempty"`
+	Servername string `json:"servername,omitempty"`
 }
 
 type createConnector struct {

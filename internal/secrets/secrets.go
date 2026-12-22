@@ -47,7 +47,10 @@ type Resolver struct {
 	// SecretKey reads a key of a Kubernetes Secret of the document's namespace: the operator sets it, the CLI never
 	// does (a secretKeyRef is then refused).
 	SecretKey func(name, key string) (string, error)
-	Redactor  *Redactor
+	// ConfigMapKey reads a key of a Kubernetes ConfigMap of the document's namespace: the operator sets it, the CLI
+	// never does. Secret refuses it: a secret is never read from a ConfigMap.
+	ConfigMapKey func(name, key string) (string, error)
+	Redactor     *Redactor
 }
 
 // CLI is the resolver of logtoctl: environment and files, never a Kubernetes Secret.
@@ -68,6 +71,9 @@ func (r Resolver) String(path string, s v1alpha1.StringSource) (string, error) {
 
 // Secret resolves a secret and registers it with the redactor.
 func (r Resolver) Secret(path string, s v1alpha1.SecretSource) (Secret, error) {
+	if s.ValueFrom.ConfigMapKeyRef != nil {
+		return Secret{}, fmt.Errorf("%s.valueFrom: a secret is never read from a ConfigMap; use secretKeyRef", path)
+	}
 	v, err := r.read(path+".valueFrom", s.ValueFrom)
 	if err != nil {
 		return Secret{}, err
@@ -113,6 +119,18 @@ func (r Resolver) read(path string, f v1alpha1.ValueFrom) (string, error) {
 		}
 		if v == "" {
 			return "", fmt.Errorf("%s: key %s of Secret %s is empty", path, f.SecretKeyRef.Key, f.SecretKeyRef.Name)
+		}
+		return v, nil
+	case f.ConfigMapKeyRef != nil:
+		if r.ConfigMapKey == nil {
+			return "", fmt.Errorf("%s: configMapKeyRef is read by the operator only; logtoctl reads env or file", path)
+		}
+		v, err := r.ConfigMapKey(f.ConfigMapKeyRef.Name, f.ConfigMapKeyRef.Key)
+		if err != nil {
+			return "", fmt.Errorf("%s: %w", path, err)
+		}
+		if v == "" {
+			return "", fmt.Errorf("%s: key %s of ConfigMap %s is empty", path, f.ConfigMapKeyRef.Key, f.ConfigMapKeyRef.Name)
 		}
 		return v, nil
 	default:

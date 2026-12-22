@@ -23,6 +23,15 @@ a real Logto in a k3d cluster (`task e2e`).
   Endpoints are compared like the endpoint index (below). Without it, whoever may create a LogtoConfig in the
   namespace could send the Secret, the Logto credentials included, to an endpoint of their choice. `env` and `file`
   sources are refused: the operator never reads its own environment or files.
+- A value that is not a secret (`credentials.clientId`, an SMTP `auth.user`, an SMTP `tls.ca`) may also be read with
+  `configMapKeyRef` from a ConfigMap of the object's namespace, uncached, without annotation: whoever may create a
+  LogtoConfig may send a ConfigMap of its namespace to Logto, so a ConfigMap holds nothing confidential. A secret
+  field (`clientSecret`, `auth.pass`) refuses it. A ConfigMap that cannot be read is `SecretNotReadable` like a Secret.
+
+  ```yaml
+  tls:
+    ca: {valueFrom: {configMapKeyRef: {name: relay-ca, key: ca.crt}}}   # e.g. a trust bundle of the namespace
+  ```
 - `spec.mode: Observe` (the default) plans and reports what differs; `spec.mode: Apply` reconciles Logto.
 - It publishes the identifiers Logto generates in the ConfigMap `spec.outputs.configMap.name`, and, after an apply,
   the secrets in the Secret `spec.outputs.secret.name`. Both are owned by the object and labelled

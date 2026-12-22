@@ -107,7 +107,7 @@ type Credentials struct {
 	TokenEndpoint string `json:"tokenEndpoint,omitempty"`
 }
 
-// StringSource is a value written in the document, or read from the environment, a file or a Secret.
+// StringSource is a value written in the document, or read from the environment, a file, a Secret or a ConfigMap.
 type StringSource struct {
 	// +optional
 	Value string `json:"value,omitempty"`
@@ -115,13 +115,13 @@ type StringSource struct {
 	ValueFrom *ValueFrom `json:"valueFrom,omitempty"`
 }
 
-// SecretSource is a secret: it is never written in the document.
+// SecretSource is a secret: it is never written in the document, nor read from a ConfigMap.
 type SecretSource struct {
 	ValueFrom ValueFrom `json:"valueFrom"`
 }
 
 // ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads
-// secretKeyRef.
+// secretKeyRef and, for a value that is not a secret, configMapKeyRef.
 type ValueFrom struct {
 	// +optional
 	Env string `json:"env,omitempty"`
@@ -129,10 +129,20 @@ type ValueFrom struct {
 	File string `json:"file,omitempty"`
 	// +optional
 	SecretKeyRef *SecretKeyRef `json:"secretKeyRef,omitempty"`
+	// ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a
+	// secret field.
+	// +optional
+	ConfigMapKeyRef *ConfigMapKeyRef `json:"configMapKeyRef,omitempty"`
 }
 
 // SecretKeyRef points at one key of a Kubernetes Secret in the namespace of the LogtoConfig.
 type SecretKeyRef struct {
+	Name string `json:"name"`
+	Key  string `json:"key"`
+}
+
+// ConfigMapKeyRef points at one key of a Kubernetes ConfigMap in the namespace of the LogtoConfig.
+type ConfigMapKeyRef struct {
 	Name string `json:"name"`
 	Key  string `json:"key"`
 }
@@ -190,13 +200,31 @@ type SMTPConfig struct {
 	// +optional
 	Secure bool `json:"secure,omitempty"`
 	// +optional
-	IgnoreTLS bool     `json:"ignoreTLS,omitempty"`
+	IgnoreTLS bool `json:"ignoreTLS,omitempty"`
+	// RequireTLS makes the connector refuse a server that does not upgrade the connection with STARTTLS; exclusive
+	// with ignoreTLS.
+	// +optional
+	RequireTLS bool `json:"requireTLS,omitempty"`
+	// TLS are the options of the TLS connection; when absent, Logto keeps none.
+	// +optional
+	TLS       *SMTPTLS `json:"tls,omitempty"`
 	Auth      SMTPAuth `json:"auth"`
 	FromEmail string   `json:"fromEmail"`
 	// +optional
 	ReplyTo string `json:"replyTo,omitempty"`
 	// Templates are listed, or read from a directory of <usageType>.json files.
 	Templates EmailTemplates `json:"templates"`
+}
+
+// SMTPTLS are the TLS options of the SMTP connection. The server certificate is always verified.
+type SMTPTLS struct {
+	// CA is the PEM certificate (or bundle) the server certificate is verified against, instead of the system
+	// roots: the CA of an internal relay.
+	// +optional
+	CA *StringSource `json:"ca,omitempty"`
+	// Servername is the name the server certificate is verified for (SNI), when it is not the host.
+	// +optional
+	Servername string `json:"servername,omitempty"`
 }
 
 // SMTPAuth are the SMTP credentials; both are required by the connector.

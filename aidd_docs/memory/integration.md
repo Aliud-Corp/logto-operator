@@ -26,7 +26,7 @@
   refused: always send the whole config (asserted by `test/integration/connector_probe_test.go`).
 - The client replays a 429 always, a 5xx only for GET, HEAD, PUT and DELETE: a POST may have been written already.
 - Logto's 400 answers carry `data.issues` (path, message): `client.APIError` keeps them.
-- Support window: the latest Logto minor and the two before it (`api/logto/versions.txt`); a new minor is judged
+- Support window: the latest Logto minor and at least the two before it (`api/logto/versions.txt`; 1.44 to 1.47 today); a new minor is judged
   with `task spec:diff`, which fails only on a breaking change of an operation in `tools/specdiff/used.txt`.
 - `/api/swagger.json` (also public at `/api/.well-known/management.openapi.json`) echoes the request host in
   `servers`: `task spec:refresh` always asks `localhost:3001`.

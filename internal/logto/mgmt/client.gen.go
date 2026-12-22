@@ -152,7 +152,7 @@ type ClientInterface interface {
 
 	// UpdateAccountCenterSettingsWithBody Update account center settings
 	//
-	// Update the account center settings with the provided settings.
+	// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -161,7 +161,7 @@ type ClientInterface interface {
 
 	// UpdateAccountCenterSettings Update account center settings
 	//
-	// Update the account center settings with the provided settings.
+	// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -404,7 +404,7 @@ type ClientInterface interface {
 
 	// ListApplicationProtectedAppMetadataCustomDomains Get application custom domains.
 	//
-	// Get custom domains of the specified application, the application type should be protected app.
+	// Get custom domains of the specified protected application. Calling this endpoint triggers outbound domain-status synchronization with the remote edge provider, so avoid high-frequency polling.
 	//
 	// Corresponds with GET /api/applications/{id}/protected-app-metadata/custom-domains (the `ListApplicationProtectedAppMetadataCustomDomains` operationId).
 	ListApplicationProtectedAppMetadataCustomDomains(ctx context.Context, id ApplicationIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -655,7 +655,7 @@ type ClientInterface interface {
 
 	// ListActions Get all actions
 	//
-	// Get all action configurations for the tenant.
+	// Get all action configurations for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 	//
 	// Corresponds with GET /api/configs/actions (the `ListActions` operationId).
 	ListActions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -805,7 +805,7 @@ type ClientInterface interface {
 
 	// ListJwtCustomizers Get all JWT customizers
 	//
-	// Get all JWT customizers for the tenant.
+	// Get all JWT customizers for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 	//
 	// Corresponds with GET /api/configs/jwt-customizer (the `ListJwtCustomizers` operationId).
 	ListJwtCustomizers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1197,7 +1197,7 @@ type ClientInterface interface {
 
 	// ListDomains Get domains
 	//
-	// Get all of your custom domains.
+	// Get all of your custom domains. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider for each domain, so avoid high-frequency polling.
 	//
 	// Corresponds with GET /api/domains (the `ListDomains` operationId).
 	ListDomains(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1247,7 +1247,7 @@ type ClientInterface interface {
 
 	// GetDomain Get domain
 	//
-	// Get domain details by ID, by calling this API, the domain status will be synced from remote provider.
+	// Get domain details by ID. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider, so avoid high-frequency polling.
 	//
 	// Corresponds with GET /api/domains/{id} (the `GetDomain` operationId).
 	GetDomain(ctx context.Context, id DomainIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1479,7 +1479,7 @@ type ClientInterface interface {
 
 	// SkipMfaBindingFlow Skip MFA binding flow
 	//
-	// Skip MFA verification binding flow. If the MFA is enabled in the sign-in experience settings and marked as `UserControlled`, the user can skip the MFA verification binding flow by calling this API.
+	// Skip MFA verification binding flow. If MFA is enabled in the sign-in experience settings and can be skipped, the user can skip the MFA verification binding flow by calling this API.
 	//
 	// Corresponds with POST /api/experience/profile/mfa/mfa-skipped (the `SkipMfaBindingFlow` operationId).
 	SkipMfaBindingFlow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1825,7 +1825,7 @@ type ClientInterface interface {
 
 	// CreateAndSendVerificationCodeWithBody Create and send verification code
 	//
-	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1834,7 +1834,7 @@ type ClientInterface interface {
 
 	// CreateAndSendVerificationCode Create and send verification code
 	//
-	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1973,6 +1973,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/hooks/{id}/recent-logs (the `ListHookRecentLogs` operationId).
 	ListHookRecentLogs(ctx context.Context, id HookIdRoot, params *ListHookRecentLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateHookRecentLogRedeliver Redeliver a failed webhook log
+	//
+	// Re-enqueue a permanently failed webhook delivery log entry for the specified hook. Reconstructs the request body from the stored log payload while keeping the original `deliveryId`, signs it with the hook's current signing key, and sends it to the hook's current endpoint. Because the request body is read from the sanitized audit log, fields redacted when the log was recorded (such as masked secrets or passwords replaced with `******` and omitted `script` keys) are sent in their sanitized form. A new log entry linked to the original via `redeliveredFrom` is created when the redelivery is queued and updated as attempts finish.
+	//
+	// Corresponds with POST /api/hooks/{id}/recent-logs/{logId}/redeliver (the `CreateHookRecentLogRedeliver` operationId).
+	CreateHookRecentLogRedeliver(ctx context.Context, id HookIdRoot, logId LogId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// UpdateHookSigningKey Update signing key for a hook
 	//
 	// Update the signing key for the specified hook.
@@ -1982,7 +1989,7 @@ type ClientInterface interface {
 
 	// CreateHookTestWithBody Test hook
 	//
-	// Test the specified hook with the given events and config.
+	// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1991,27 +1998,54 @@ type ClientInterface interface {
 
 	// CreateHookTest Test hook
 	//
-	// Test the specified hook with the given events and config.
+	// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /api/hooks/{id}/test (the `CreateHookTest` operationId).
 	CreateHookTest(ctx context.Context, id HookIdRoot, body CreateHookTestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DeleteLogs Delete logs
+	//
+	// Delete log rows in bounded batches.
+	//
+	// `start_time` / `end_time` carry the same inclusive semantics as `GET /api/logs`: a row is deleted when its `createdAt` falls in `[start_time, end_time]`, at millisecond granularity. Note that this operation removes **every** log row in that window, while `GET /api/logs` returns audit logs only. Rows whose transactions commit after a read passes their position are also removed, so purge a window by time only after its data has stopped changing.
+	//
+	// Webhook delivery logs (`TriggerHook.*`) share the `logs` table but are not returned by `GET /api/logs`; `DELETE /api/logs` still removes them. `deletedCount` can therefore exceed the number of audit log rows a complete read returned. A window covering the last 24 hours also removes the deliveries counted by the execution stats on `GET /api/hooks`.
+	//
+	// `end_time` is required, so a bare `DELETE /api/logs` never means "delete everything". `end_time` must not be in the future and is rejected with `400` otherwise; a common cause is passing microseconds or nanoseconds instead of milliseconds, or a miscomputed timezone offset. Passing seconds instead yields a boundary in the past, which deletes nothing rather than deleting too much.
+	//
+	// This operation is irreversible and reachable by any Management API token. Each call deletes at most `limit` rows in a single statement and reports `hasMore`. Keep both bounds fixed across calls and repeat while `hasMore` is `true`; recomputing a boundary between calls would skip rows. Run one cleanup at a time: a concurrent purge can make `hasMore` under-report.
+	//
+	// ### Performance
+	//
+	// `DELETE` marks rows dead and leaves index cleanup to autovacuum, so writes are dominated by heap tuples and WAL. The statement is matched on `ctid`, so the outer side is a Tid Scan over exactly `limit` rows and the inner select reads those row ids from `logs__created_at_id`; expect the cost of a call to track `limit` rather than the size of the table. Measure with `EXPLAIN (ANALYZE, BUFFERS)` on your own data before running a large purge.
+	//
+	// Freed space is reused by later inserts but the table file does not shrink, so disk usage will not drop immediately after a purge.
+	//
+	// Corresponds with DELETE /api/logs (the `DeleteLogs` operationId).
+	DeleteLogs(ctx context.Context, params *DeleteLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListLogs Get logs
 	//
 	// Get logs that match the given query with pagination.
 	//
-	// ### Pagination on large result sets
+	// ### Page mode
 	//
-	// For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+	// The default page-based mode uses `page` / `page_size`, returns `Total-Number` and `Link` headers, and includes audit logs only. For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+	//
+	// ### Cursor mode
+	//
+	// Pass `pagination=cursor` to opt into cursor-based reading. Cursor mode returns the same `LogResponse[]` body, reads audit logs only, and returns logs oldest first. `end_time` is required and must not be in the future; `start_time` is optional. The page size is controlled by `limit`, which defaults to `500` and is capped at `1000`, and the next page cursor is returned in the `Next-Cursor` response header. Omit `cursor` from the first request to start at the beginning. Keep `start_time` and `end_time` fixed while paging; for each subsequent request, set `cursor` to the `Next-Cursor` value from the preceding response. The header is omitted on the last or empty page.
+	//
+	// Cursor mode does not run the page-mode count query and does not emit `Total-Number` or `Link` headers. It rejects `page`, `page_size`, `enableCap`, `userId`, `applicationId`, and `logKey` with `400`. The pages are not a consistent snapshot and do not make deleting the same time window lossless: a row whose transaction commits after the cursor has passed its position is absent from the result but would still be removed by a later time-window `DELETE /api/logs`.
 	//
 	// Corresponds with GET /api/logs (the `ListLogs` operationId).
 	ListLogs(ctx context.Context, params *ListLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetLog Get log
 	//
-	// Get log details by ID.
+	// Get log details by ID. Unlike `GET /api/logs`, this endpoint does not filter out `TriggerHook.*` entries so callers can look up a webhook delivery by `deliveryId`. Callers who know a `deliveryId` can therefore read that webhook delivery's event payload and receiver response body (excluding webhook `config.headers` and `signingKey`).
 	//
 	// Corresponds with GET /api/logs/{id} (the `GetLog` operationId).
 	GetLog(ctx context.Context, id LogIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2470,7 +2504,7 @@ type ClientInterface interface {
 
 	// AddOneTimeTokensWithBody Create one-time token
 	//
-	// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+	// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2479,7 +2513,7 @@ type ClientInterface interface {
 
 	// AddOneTimeTokens Create one-time token
 	//
-	// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+	// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2866,7 +2900,7 @@ type ClientInterface interface {
 
 	// UpdateOrganizationWithBody Update organization
 	//
-	// Update organization details by ID with the given data.
+	// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2875,7 +2909,7 @@ type ClientInterface interface {
 
 	// UpdateOrganization Update organization
 	//
-	// Update organization details by ID with the given data.
+	// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3277,7 +3311,7 @@ type ClientInterface interface {
 
 	// ListResources Get API resources
 	//
-	// Get API resources in the current tenant with pagination.
+	// Get API resources in the current tenant with optional search, filters, and pagination.
 	//
 	// Corresponds with GET /api/resources (the `ListResources` operationId).
 	ListResources(ctx context.Context, params *ListResourcesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3739,7 +3773,7 @@ type ClientInterface interface {
 
 	// UpdateSignInExpWithBody Update default sign-in experience settings
 	//
-	// Update the default sign-in experience settings with the provided data.
+	// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3748,7 +3782,7 @@ type ClientInterface interface {
 
 	// UpdateSignInExp Update default sign-in experience settings
 	//
-	// Update the default sign-in experience settings with the provided data.
+	// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3798,7 +3832,7 @@ type ClientInterface interface {
 
 	// ListSsoConnectors List SSO connectors
 	//
-	// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+	// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 	//
 	// Corresponds with GET /api/sso-connectors (the `ListSsoConnectors` operationId).
 	ListSsoConnectors(ctx context.Context, params *ListSsoConnectorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3830,7 +3864,7 @@ type ClientInterface interface {
 
 	// GetSsoConnector Get SSO connector
 	//
-	// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+	// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 	//
 	// Corresponds with GET /api/sso-connectors/{id} (the `GetSsoConnector` operationId).
 	GetSsoConnector(ctx context.Context, id SsoConnectorIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3915,7 +3949,7 @@ type ClientInterface interface {
 
 	// CreateSubjectTokenWithBody Create a new subject token.
 	//
-	// Create a new subject token for the use of impersonating the user.
+	// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3924,7 +3958,7 @@ type ClientInterface interface {
 
 	// CreateSubjectToken Create a new subject token.
 	//
-	// Create a new subject token for the use of impersonating the user.
+	// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3968,6 +4002,13 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/systems/license (the `InstallSystemLicense` operationId).
 	InstallSystemLicense(ctx context.Context, body InstallSystemLicenseJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetSystemLicenseUsageStatement Get the license usage statement.
+	//
+	// Get the monthly active users and access tokens of this self-hosted deployment for each of the last 12 full UTC calendar months, oldest first, across all tenants except the admin tenant. It is read from the deployment's own records and can be provided as the usage statement the self-hosted terms ask for. Returns 404 when no license is installed, and 501 on Logto Cloud.
+	//
+	// Corresponds with GET /api/systems/license/usage-statement (the `GetSystemLicenseUsageStatement` operationId).
+	GetSystemLicenseUsageStatement(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CreateUserAssetWithBody Upload asset
 	//
 	// Upload a user asset.
@@ -3995,7 +4036,7 @@ type ClientInterface interface {
 
 	// CreateUserWithBody Create user
 	//
-	// Create a new user with the given data.
+	// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -4004,7 +4045,7 @@ type ClientInterface interface {
 
 	// CreateUser Create user
 	//
-	// Create a new user with the given data.
+	// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4013,7 +4054,7 @@ type ClientInterface interface {
 
 	// DeleteUser Delete user
 	//
-	// Delete user with the given ID. Note all associated data will be deleted cascadingly.
+	// Delete the user with the given ID and cascade deletion of associated data. Logto also attempts to revoke the user's sessions, tokens, and authorization grants. If revocation times out, the user is still deleted and remaining OIDC records are left to expire.
 	//
 	// Corresponds with DELETE /api/users/{userId} (the `DeleteUser` operationId).
 	DeleteUser(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4027,7 +4068,7 @@ type ClientInterface interface {
 
 	// UpdateUserWithBody Update user
 	//
-	// Update user data for the given ID. This method performs a partial update.
+	// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -4036,7 +4077,7 @@ type ClientInterface interface {
 
 	// UpdateUser Update user
 	//
-	// Update user data for the given ID. This method performs a partial update.
+	// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4156,7 +4197,7 @@ type ClientInterface interface {
 
 	// UpdateUserIsSuspendedWithBody Update user suspension status
 	//
-	// Update user suspension status for the given ID.
+	// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -4165,7 +4206,7 @@ type ClientInterface interface {
 
 	// UpdateUserIsSuspended Update user suspension status
 	//
-	// Update user suspension status for the given ID.
+	// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4202,11 +4243,11 @@ type ClientInterface interface {
 	// Get a user's existing MFA verifications for a given user ID.
 	//
 	// Corresponds with GET /api/users/{userId}/mfa-verifications (the `ListUserMfaVerifications` operationId).
-	ListUserMfaVerifications(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListUserMfaVerifications(ctx context.Context, userId UserId, params *ListUserMfaVerificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateUserMfaVerificationWithBody Create an MFA verification for a user
 	//
-	// Create a new MFA verification for a given user ID.
+	// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -4215,7 +4256,7 @@ type ClientInterface interface {
 
 	// CreateUserMfaVerification Create an MFA verification for a user
 	//
-	// Create a new MFA verification for a given user ID.
+	// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4238,7 +4279,7 @@ type ClientInterface interface {
 
 	// UpdateUserPasswordWithBody Update user password
 	//
-	// Update user password for the given ID.
+	// Update the password for the given user ID. The new password can be used to sign in as that user.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -4247,7 +4288,7 @@ type ClientInterface interface {
 
 	// UpdateUserPassword Update user password
 	//
-	// Update user password for the given ID.
+	// Update the password for the given user ID. The new password can be used to sign in as that user.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4274,7 +4315,7 @@ type ClientInterface interface {
 
 	// VerifyUserPasswordWithBody Verify user password
 	//
-	// Test if the given password matches the user's password.
+	// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -4283,7 +4324,7 @@ type ClientInterface interface {
 
 	// VerifyUserPassword Verify user password
 	//
-	// Test if the given password matches the user's password.
+	// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4785,7 +4826,7 @@ func (c *Client) GetAccountCenterSettings(ctx context.Context, reqEditors ...Req
 
 // UpdateAccountCenterSettingsWithBody Update account center settings
 //
-// Update the account center settings with the provided settings.
+// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4804,7 +4845,7 @@ func (c *Client) UpdateAccountCenterSettingsWithBody(ctx context.Context, conten
 
 // UpdateAccountCenterSettings Update account center settings
 //
-// Update the account center settings with the provided settings.
+// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5330,7 +5371,7 @@ func (c *Client) ListApplicationOrganizations(ctx context.Context, id Applicatio
 
 // ListApplicationProtectedAppMetadataCustomDomains Get application custom domains.
 //
-// Get custom domains of the specified application, the application type should be protected app.
+// Get custom domains of the specified protected application. Calling this endpoint triggers outbound domain-status synchronization with the remote edge provider, so avoid high-frequency polling.
 //
 // Corresponds with GET /api/applications/{id}/protected-app-metadata/custom-domains (the `ListApplicationProtectedAppMetadataCustomDomains` operationId).
 func (c *Client) ListApplicationProtectedAppMetadataCustomDomains(ctx context.Context, id ApplicationIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5869,7 +5910,7 @@ func (c *Client) DeleteCimdUserConsentScope(ctx context.Context, scopeType Delet
 
 // ListActions Get all actions
 //
-// Get all action configurations for the tenant.
+// Get all action configurations for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 //
 // Corresponds with GET /api/configs/actions (the `ListActions` operationId).
 func (c *Client) ListActions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6199,7 +6240,7 @@ func (c *Client) UpsertIdTokenConfig(ctx context.Context, body UpsertIdTokenConf
 
 // ListJwtCustomizers Get all JWT customizers
 //
-// Get all JWT customizers for the tenant.
+// Get all JWT customizers for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 //
 // Corresponds with GET /api/configs/jwt-customizer (the `ListJwtCustomizers` operationId).
 func (c *Client) ListJwtCustomizers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -7071,7 +7112,7 @@ func (c *Client) GetTotalUserCount(ctx context.Context, reqEditors ...RequestEdi
 
 // ListDomains Get domains
 //
-// Get all of your custom domains.
+// Get all of your custom domains. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider for each domain, so avoid high-frequency polling.
 //
 // Corresponds with GET /api/domains (the `ListDomains` operationId).
 func (c *Client) ListDomains(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -7181,7 +7222,7 @@ func (c *Client) DeleteDomain(ctx context.Context, id DomainIdRoot, reqEditors .
 
 // GetDomain Get domain
 //
-// Get domain details by ID, by calling this API, the domain status will be synced from remote provider.
+// Get domain details by ID. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider, so avoid high-frequency polling.
 //
 // Corresponds with GET /api/domains/{id} (the `GetDomain` operationId).
 func (c *Client) GetDomain(ctx context.Context, id DomainIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -7693,7 +7734,7 @@ func (c *Client) MarkMfaEnabled(ctx context.Context, reqEditors ...RequestEditor
 
 // SkipMfaBindingFlow Skip MFA binding flow
 //
-// Skip MFA verification binding flow. If the MFA is enabled in the sign-in experience settings and marked as `UserControlled`, the user can skip the MFA verification binding flow by calling this API.
+// Skip MFA verification binding flow. If MFA is enabled in the sign-in experience settings and can be skipped, the user can skip the MFA verification binding flow by calling this API.
 //
 // Corresponds with POST /api/experience/profile/mfa/mfa-skipped (the `SkipMfaBindingFlow` operationId).
 func (c *Client) SkipMfaBindingFlow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -8439,7 +8480,7 @@ func (c *Client) VerifyTotpVerification(ctx context.Context, body VerifyTotpVeri
 
 // CreateAndSendVerificationCodeWithBody Create and send verification code
 //
-// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8458,7 +8499,7 @@ func (c *Client) CreateAndSendVerificationCodeWithBody(ctx context.Context, cont
 
 // CreateAndSendVerificationCode Create and send verification code
 //
-// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8767,6 +8808,23 @@ func (c *Client) ListHookRecentLogs(ctx context.Context, id HookIdRoot, params *
 	return c.Client.Do(req)
 }
 
+// CreateHookRecentLogRedeliver Redeliver a failed webhook log
+//
+// Re-enqueue a permanently failed webhook delivery log entry for the specified hook. Reconstructs the request body from the stored log payload while keeping the original `deliveryId`, signs it with the hook's current signing key, and sends it to the hook's current endpoint. Because the request body is read from the sanitized audit log, fields redacted when the log was recorded (such as masked secrets or passwords replaced with `******` and omitted `script` keys) are sent in their sanitized form. A new log entry linked to the original via `redeliveredFrom` is created when the redelivery is queued and updated as attempts finish.
+//
+// Corresponds with POST /api/hooks/{id}/recent-logs/{logId}/redeliver (the `CreateHookRecentLogRedeliver` operationId).
+func (c *Client) CreateHookRecentLogRedeliver(ctx context.Context, id HookIdRoot, logId LogId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateHookRecentLogRedeliverRequest(c.Server, id, logId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // UpdateHookSigningKey Update signing key for a hook
 //
 // Update the signing key for the specified hook.
@@ -8786,7 +8844,7 @@ func (c *Client) UpdateHookSigningKey(ctx context.Context, id HookIdRoot, reqEdi
 
 // CreateHookTestWithBody Test hook
 //
-// Test the specified hook with the given events and config.
+// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8805,7 +8863,7 @@ func (c *Client) CreateHookTestWithBody(ctx context.Context, id HookIdRoot, cont
 
 // CreateHookTest Test hook
 //
-// Test the specified hook with the given events and config.
+// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8822,13 +8880,50 @@ func (c *Client) CreateHookTest(ctx context.Context, id HookIdRoot, body CreateH
 	return c.Client.Do(req)
 }
 
+// DeleteLogs Delete logs
+//
+// Delete log rows in bounded batches.
+//
+// `start_time` / `end_time` carry the same inclusive semantics as `GET /api/logs`: a row is deleted when its `createdAt` falls in `[start_time, end_time]`, at millisecond granularity. Note that this operation removes **every** log row in that window, while `GET /api/logs` returns audit logs only. Rows whose transactions commit after a read passes their position are also removed, so purge a window by time only after its data has stopped changing.
+//
+// Webhook delivery logs (`TriggerHook.*`) share the `logs` table but are not returned by `GET /api/logs`; `DELETE /api/logs` still removes them. `deletedCount` can therefore exceed the number of audit log rows a complete read returned. A window covering the last 24 hours also removes the deliveries counted by the execution stats on `GET /api/hooks`.
+//
+// `end_time` is required, so a bare `DELETE /api/logs` never means "delete everything". `end_time` must not be in the future and is rejected with `400` otherwise; a common cause is passing microseconds or nanoseconds instead of milliseconds, or a miscomputed timezone offset. Passing seconds instead yields a boundary in the past, which deletes nothing rather than deleting too much.
+//
+// This operation is irreversible and reachable by any Management API token. Each call deletes at most `limit` rows in a single statement and reports `hasMore`. Keep both bounds fixed across calls and repeat while `hasMore` is `true`; recomputing a boundary between calls would skip rows. Run one cleanup at a time: a concurrent purge can make `hasMore` under-report.
+//
+// ### Performance
+//
+// `DELETE` marks rows dead and leaves index cleanup to autovacuum, so writes are dominated by heap tuples and WAL. The statement is matched on `ctid`, so the outer side is a Tid Scan over exactly `limit` rows and the inner select reads those row ids from `logs__created_at_id`; expect the cost of a call to track `limit` rather than the size of the table. Measure with `EXPLAIN (ANALYZE, BUFFERS)` on your own data before running a large purge.
+//
+// Freed space is reused by later inserts but the table file does not shrink, so disk usage will not drop immediately after a purge.
+//
+// Corresponds with DELETE /api/logs (the `DeleteLogs` operationId).
+func (c *Client) DeleteLogs(ctx context.Context, params *DeleteLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteLogsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListLogs Get logs
 //
 // Get logs that match the given query with pagination.
 //
-// ### Pagination on large result sets
+// ### Page mode
 //
-// For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+// The default page-based mode uses `page` / `page_size`, returns `Total-Number` and `Link` headers, and includes audit logs only. For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+//
+// ### Cursor mode
+//
+// Pass `pagination=cursor` to opt into cursor-based reading. Cursor mode returns the same `LogResponse[]` body, reads audit logs only, and returns logs oldest first. `end_time` is required and must not be in the future; `start_time` is optional. The page size is controlled by `limit`, which defaults to `500` and is capped at `1000`, and the next page cursor is returned in the `Next-Cursor` response header. Omit `cursor` from the first request to start at the beginning. Keep `start_time` and `end_time` fixed while paging; for each subsequent request, set `cursor` to the `Next-Cursor` value from the preceding response. The header is omitted on the last or empty page.
+//
+// Cursor mode does not run the page-mode count query and does not emit `Total-Number` or `Link` headers. It rejects `page`, `page_size`, `enableCap`, `userId`, `applicationId`, and `logKey` with `400`. The pages are not a consistent snapshot and do not make deleting the same time window lossless: a row whose transaction commits after the cursor has passed its position is absent from the result but would still be removed by a later time-window `DELETE /api/logs`.
 //
 // Corresponds with GET /api/logs (the `ListLogs` operationId).
 func (c *Client) ListLogs(ctx context.Context, params *ListLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -8845,7 +8940,7 @@ func (c *Client) ListLogs(ctx context.Context, params *ListLogsParams, reqEditor
 
 // GetLog Get log
 //
-// Get log details by ID.
+// Get log details by ID. Unlike `GET /api/logs`, this endpoint does not filter out `TriggerHook.*` entries so callers can look up a webhook delivery by `deliveryId`. Callers who know a `deliveryId` can therefore read that webhook delivery's event payload and receiver response body (excluding webhook `config.headers` and `signingKey`).
 //
 // Corresponds with GET /api/logs/{id} (the `GetLog` operationId).
 func (c *Client) GetLog(ctx context.Context, id LogIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -9854,7 +9949,7 @@ func (c *Client) ListOneTimeTokens(ctx context.Context, params *ListOneTimeToken
 
 // AddOneTimeTokensWithBody Create one-time token
 //
-// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 //
 // Takes any type of body and a specified content type.
 //
@@ -9873,7 +9968,7 @@ func (c *Client) AddOneTimeTokensWithBody(ctx context.Context, contentType strin
 
 // AddOneTimeTokens Create one-time token
 //
-// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -10730,7 +10825,7 @@ func (c *Client) GetOrganization(ctx context.Context, id OrganizationIdRoot, req
 
 // UpdateOrganizationWithBody Update organization
 //
-// Update organization details by ID with the given data.
+// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 //
 // Takes any type of body and a specified content type.
 //
@@ -10749,7 +10844,7 @@ func (c *Client) UpdateOrganizationWithBody(ctx context.Context, id Organization
 
 // UpdateOrganization Update organization
 //
-// Update organization details by ID with the given data.
+// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -11631,7 +11726,7 @@ func (c *Client) ListOrganizationUserScopes(ctx context.Context, id Organization
 
 // ListResources Get API resources
 //
-// Get API resources in the current tenant with pagination.
+// Get API resources in the current tenant with optional search, filters, and pagination.
 //
 // Corresponds with GET /api/resources (the `ListResources` operationId).
 func (c *Client) ListResources(ctx context.Context, params *ListResourcesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -12653,7 +12748,7 @@ func (c *Client) GetSignInExp(ctx context.Context, reqEditors ...RequestEditorFn
 
 // UpdateSignInExpWithBody Update default sign-in experience settings
 //
-// Update the default sign-in experience settings with the provided data.
+// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -12672,7 +12767,7 @@ func (c *Client) UpdateSignInExpWithBody(ctx context.Context, params *UpdateSign
 
 // UpdateSignInExp Update default sign-in experience settings
 //
-// Update the default sign-in experience settings with the provided data.
+// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -12782,7 +12877,7 @@ func (c *Client) ListSsoConnectorProviders(ctx context.Context, reqEditors ...Re
 
 // ListSsoConnectors List SSO connectors
 //
-// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 //
 // Corresponds with GET /api/sso-connectors (the `ListSsoConnectors` operationId).
 func (c *Client) ListSsoConnectors(ctx context.Context, params *ListSsoConnectorsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -12854,7 +12949,7 @@ func (c *Client) DeleteSsoConnector(ctx context.Context, id SsoConnectorIdRoot, 
 
 // GetSsoConnector Get SSO connector
 //
-// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 //
 // Corresponds with GET /api/sso-connectors/{id} (the `GetSsoConnector` operationId).
 func (c *Client) GetSsoConnector(ctx context.Context, id SsoConnectorIdRoot, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13039,7 +13134,7 @@ func (c *Client) GetStatus(ctx context.Context, reqEditors ...RequestEditorFn) (
 
 // CreateSubjectTokenWithBody Create a new subject token.
 //
-// Create a new subject token for the use of impersonating the user.
+// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13058,7 +13153,7 @@ func (c *Client) CreateSubjectTokenWithBody(ctx context.Context, contentType str
 
 // CreateSubjectToken Create a new subject token.
 //
-// Create a new subject token for the use of impersonating the user.
+// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13162,6 +13257,23 @@ func (c *Client) InstallSystemLicense(ctx context.Context, body InstallSystemLic
 	return c.Client.Do(req)
 }
 
+// GetSystemLicenseUsageStatement Get the license usage statement.
+//
+// Get the monthly active users and access tokens of this self-hosted deployment for each of the last 12 full UTC calendar months, oldest first, across all tenants except the admin tenant. It is read from the deployment's own records and can be provided as the usage statement the self-hosted terms ask for. Returns 404 when no license is installed, and 501 on Logto Cloud.
+//
+// Corresponds with GET /api/systems/license/usage-statement (the `GetSystemLicenseUsageStatement` operationId).
+func (c *Client) GetSystemLicenseUsageStatement(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSystemLicenseUsageStatementRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CreateUserAssetWithBody Upload asset
 //
 // Upload a user asset.
@@ -13219,7 +13331,7 @@ func (c *Client) ListUsers(ctx context.Context, params *ListUsersParams, reqEdit
 
 // CreateUserWithBody Create user
 //
-// Create a new user with the given data.
+// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13238,7 +13350,7 @@ func (c *Client) CreateUserWithBody(ctx context.Context, contentType string, bod
 
 // CreateUser Create user
 //
-// Create a new user with the given data.
+// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13257,7 +13369,7 @@ func (c *Client) CreateUser(ctx context.Context, body CreateUserJSONRequestBody,
 
 // DeleteUser Delete user
 //
-// Delete user with the given ID. Note all associated data will be deleted cascadingly.
+// Delete the user with the given ID and cascade deletion of associated data. Logto also attempts to revoke the user's sessions, tokens, and authorization grants. If revocation times out, the user is still deleted and remaining OIDC records are left to expire.
 //
 // Corresponds with DELETE /api/users/{userId} (the `DeleteUser` operationId).
 func (c *Client) DeleteUser(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13291,7 +13403,7 @@ func (c *Client) GetUser(ctx context.Context, userId UserId, params *GetUserPara
 
 // UpdateUserWithBody Update user
 //
-// Update user data for the given ID. This method performs a partial update.
+// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13310,7 +13422,7 @@ func (c *Client) UpdateUserWithBody(ctx context.Context, userId UserId, contentT
 
 // UpdateUser Update user
 //
-// Update user data for the given ID. This method performs a partial update.
+// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13570,7 +13682,7 @@ func (c *Client) ReplaceUserIdentity(ctx context.Context, userId UserId, target 
 
 // UpdateUserIsSuspendedWithBody Update user suspension status
 //
-// Update user suspension status for the given ID.
+// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13589,7 +13701,7 @@ func (c *Client) UpdateUserIsSuspendedWithBody(ctx context.Context, userId UserI
 
 // UpdateUserIsSuspended Update user suspension status
 //
-// Update user suspension status for the given ID.
+// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13666,8 +13778,8 @@ func (c *Client) UpdateUserLogtoConfigs(ctx context.Context, userId UserId, body
 // Get a user's existing MFA verifications for a given user ID.
 //
 // Corresponds with GET /api/users/{userId}/mfa-verifications (the `ListUserMfaVerifications` operationId).
-func (c *Client) ListUserMfaVerifications(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListUserMfaVerificationsRequest(c.Server, userId)
+func (c *Client) ListUserMfaVerifications(ctx context.Context, userId UserId, params *ListUserMfaVerificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListUserMfaVerificationsRequest(c.Server, userId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -13680,7 +13792,7 @@ func (c *Client) ListUserMfaVerifications(ctx context.Context, userId UserId, re
 
 // CreateUserMfaVerificationWithBody Create an MFA verification for a user
 //
-// Create a new MFA verification for a given user ID.
+// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13699,7 +13811,7 @@ func (c *Client) CreateUserMfaVerificationWithBody(ctx context.Context, userId U
 
 // CreateUserMfaVerification Create an MFA verification for a user
 //
-// Create a new MFA verification for a given user ID.
+// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13752,7 +13864,7 @@ func (c *Client) ListUserOrganizations(ctx context.Context, userId UserId, reqEd
 
 // UpdateUserPasswordWithBody Update user password
 //
-// Update user password for the given ID.
+// Update the password for the given user ID. The new password can be used to sign in as that user.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13771,7 +13883,7 @@ func (c *Client) UpdateUserPasswordWithBody(ctx context.Context, userId UserId, 
 
 // UpdateUserPassword Update user password
 //
-// Update user password for the given ID.
+// Update the password for the given user ID. The new password can be used to sign in as that user.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13828,7 +13940,7 @@ func (c *Client) UpdateUserPasswordExpiration(ctx context.Context, userId UserId
 
 // VerifyUserPasswordWithBody Verify user password
 //
-// Test if the given password matches the user's password.
+// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13847,7 +13959,7 @@ func (c *Client) VerifyUserPasswordWithBody(ctx context.Context, userId UserId, 
 
 // VerifyUserPassword Verify user password
 //
-// Test if the given password matches the user's password.
+// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -20947,6 +21059,47 @@ func NewListHookRecentLogsRequest(server string, id HookIdRoot, params *ListHook
 	return req, nil
 }
 
+// NewCreateHookRecentLogRedeliverRequest constructs an http.Request for the CreateHookRecentLogRedeliver method
+func NewCreateHookRecentLogRedeliverRequest(server string, id HookIdRoot, logId LogId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "logId", logId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/hooks/%s/recent-logs/%s/redeliver", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewUpdateHookSigningKeyRequest constructs an http.Request for the UpdateHookSigningKey method
 func NewUpdateHookSigningKeyRequest(server string, id HookIdRoot) (*http.Request, error) {
 	var err error
@@ -21028,6 +21181,80 @@ func NewCreateHookTestRequestWithBody(server string, id HookIdRoot, contentType 
 	return req, nil
 }
 
+// NewDeleteLogsRequest constructs an http.Request for the DeleteLogs method
+func NewDeleteLogsRequest(server string, params *DeleteLogsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/logs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_time", params.EndTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.StartTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_time", *params.StartTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListLogsRequest constructs an http.Request for the ListLogs method
 func NewListLogsRequest(server string, params *ListLogsParams) (*http.Request, error) {
 	var err error
@@ -21095,6 +21322,42 @@ func NewListLogsRequest(server string, params *ListLogsParams) (*http.Request, e
 		if params.EnableCap != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "enableCap", *params.EnableCap, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Pagination != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pagination", *params.Pagination, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -25416,6 +25679,18 @@ func NewListOrganizationUsersRequest(server string, id OrganizationIdRoot, param
 
 		}
 
+		if params.RoleId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "roleId", *params.RoleId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Page != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -25965,6 +26240,30 @@ func NewListResourcesRequest(server string, params *ListResourcesParams) (*http.
 
 		}
 
+		if params.HasScopes != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hasScopes", *params.HasScopes, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ExcludeRoleId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "excludeRoleId", *params.ExcludeRoleId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Page != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -25980,6 +26279,18 @@ func NewListResourcesRequest(server string, params *ListResourcesParams) (*http.
 		if params.PageSize != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_size", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SearchParams != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search_params", *params.SearchParams, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "object", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -28744,6 +29055,33 @@ func NewInstallSystemLicenseRequestWithBody(server string, contentType string, b
 	return req, nil
 }
 
+// NewGetSystemLicenseUsageStatementRequest constructs an http.Request for the GetSystemLicenseUsageStatement method
+func NewGetSystemLicenseUsageStatementRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/systems/license/usage-statement")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewCreateUserAssetRequestWithBody constructs an http.Request for the CreateUserAsset method, with any body, and a specified content type
 func NewCreateUserAssetRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
@@ -28855,6 +29193,18 @@ func NewListUsersRequest(server string, params *ListUsersParams) (*http.Request,
 		if params.SearchParams != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search_params", *params.SearchParams, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "object", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.IncludePasswordHash != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includePasswordHash", *params.IncludePasswordHash, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -29737,7 +30087,7 @@ func NewUpdateUserLogtoConfigsRequestWithBody(server string, userId UserId, cont
 }
 
 // NewListUserMfaVerificationsRequest constructs an http.Request for the ListUserMfaVerifications method
-func NewListUserMfaVerificationsRequest(server string, userId UserId) (*http.Request, error) {
+func NewListUserMfaVerificationsRequest(server string, userId UserId, params *ListUserMfaVerificationsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -29760,6 +30110,33 @@ func NewListUserMfaVerificationsRequest(server string, userId UserId) (*http.Req
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.IncludeWebAuthnCredentials != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includeWebAuthnCredentials", *params.IncludeWebAuthnCredentials, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -31323,7 +31700,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAccountCenterSettingsWithBodyWithResponse Update account center settings
 	//
-	// Update the account center settings with the provided settings.
+	// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -31332,7 +31709,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAccountCenterSettingsWithResponse Update account center settings
 	//
-	// Update the account center settings with the provided settings.
+	// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -31597,7 +31974,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListApplicationProtectedAppMetadataCustomDomainsWithResponse Get application custom domains.
 	//
-	// Get custom domains of the specified application, the application type should be protected app.
+	// Get custom domains of the specified protected application. Calling this endpoint triggers outbound domain-status synchronization with the remote edge provider, so avoid high-frequency polling.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -31870,7 +32247,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListActionsWithResponse Get all actions
 	//
-	// Get all action configurations for the tenant.
+	// Get all action configurations for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -32032,7 +32409,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListJwtCustomizersWithResponse Get all JWT customizers
 	//
-	// Get all JWT customizers for the tenant.
+	// Get all JWT customizers for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -32464,7 +32841,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListDomainsWithResponse Get domains
 	//
-	// Get all of your custom domains.
+	// Get all of your custom domains. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider for each domain, so avoid high-frequency polling.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -32518,7 +32895,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetDomainWithResponse Get domain
 	//
-	// Get domain details by ID, by calling this API, the domain status will be synced from remote provider.
+	// Get domain details by ID. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider, so avoid high-frequency polling.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -32770,7 +33147,7 @@ type ClientWithResponsesInterface interface {
 
 	// SkipMfaBindingFlowWithResponse Skip MFA binding flow
 	//
-	// Skip MFA verification binding flow. If the MFA is enabled in the sign-in experience settings and marked as `UserControlled`, the user can skip the MFA verification binding flow by calling this API.
+	// Skip MFA verification binding flow. If MFA is enabled in the sign-in experience settings and can be skipped, the user can skip the MFA verification binding flow by calling this API.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -33130,7 +33507,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateAndSendVerificationCodeWithBodyWithResponse Create and send verification code
 	//
-	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -33139,7 +33516,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateAndSendVerificationCodeWithResponse Create and send verification code
 	//
-	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+	// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -33290,6 +33667,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/hooks/{id}/recent-logs (the `ListHookRecentLogs` operationId).
 	ListHookRecentLogsWithResponse(ctx context.Context, id HookIdRoot, params *ListHookRecentLogsParams, reqEditors ...RequestEditorFn) (*ListHookRecentLogsResponse, error)
 
+	// CreateHookRecentLogRedeliverWithResponse Redeliver a failed webhook log
+	//
+	// Re-enqueue a permanently failed webhook delivery log entry for the specified hook. Reconstructs the request body from the stored log payload while keeping the original `deliveryId`, signs it with the hook's current signing key, and sends it to the hook's current endpoint. Because the request body is read from the sanitized audit log, fields redacted when the log was recorded (such as masked secrets or passwords replaced with `******` and omitted `script` keys) are sent in their sanitized form. A new log entry linked to the original via `redeliveredFrom` is created when the redelivery is queued and updated as attempts finish.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/hooks/{id}/recent-logs/{logId}/redeliver (the `CreateHookRecentLogRedeliver` operationId).
+	CreateHookRecentLogRedeliverWithResponse(ctx context.Context, id HookIdRoot, logId LogId, reqEditors ...RequestEditorFn) (*CreateHookRecentLogRedeliverResponse, error)
+
 	// UpdateHookSigningKeyWithResponse Update signing key for a hook
 	//
 	// Update the signing key for the specified hook.
@@ -33301,7 +33687,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateHookTestWithBodyWithResponse Test hook
 	//
-	// Test the specified hook with the given events and config.
+	// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -33310,20 +33696,49 @@ type ClientWithResponsesInterface interface {
 
 	// CreateHookTestWithResponse Test hook
 	//
-	// Test the specified hook with the given events and config.
+	// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/hooks/{id}/test (the `CreateHookTest` operationId).
 	CreateHookTestWithResponse(ctx context.Context, id HookIdRoot, body CreateHookTestJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateHookTestResponse, error)
 
+	// DeleteLogsWithResponse Delete logs
+	//
+	// Delete log rows in bounded batches.
+	//
+	// `start_time` / `end_time` carry the same inclusive semantics as `GET /api/logs`: a row is deleted when its `createdAt` falls in `[start_time, end_time]`, at millisecond granularity. Note that this operation removes **every** log row in that window, while `GET /api/logs` returns audit logs only. Rows whose transactions commit after a read passes their position are also removed, so purge a window by time only after its data has stopped changing.
+	//
+	// Webhook delivery logs (`TriggerHook.*`) share the `logs` table but are not returned by `GET /api/logs`; `DELETE /api/logs` still removes them. `deletedCount` can therefore exceed the number of audit log rows a complete read returned. A window covering the last 24 hours also removes the deliveries counted by the execution stats on `GET /api/hooks`.
+	//
+	// `end_time` is required, so a bare `DELETE /api/logs` never means "delete everything". `end_time` must not be in the future and is rejected with `400` otherwise; a common cause is passing microseconds or nanoseconds instead of milliseconds, or a miscomputed timezone offset. Passing seconds instead yields a boundary in the past, which deletes nothing rather than deleting too much.
+	//
+	// This operation is irreversible and reachable by any Management API token. Each call deletes at most `limit` rows in a single statement and reports `hasMore`. Keep both bounds fixed across calls and repeat while `hasMore` is `true`; recomputing a boundary between calls would skip rows. Run one cleanup at a time: a concurrent purge can make `hasMore` under-report.
+	//
+	// ### Performance
+	//
+	// `DELETE` marks rows dead and leaves index cleanup to autovacuum, so writes are dominated by heap tuples and WAL. The statement is matched on `ctid`, so the outer side is a Tid Scan over exactly `limit` rows and the inner select reads those row ids from `logs__created_at_id`; expect the cost of a call to track `limit` rather than the size of the table. Measure with `EXPLAIN (ANALYZE, BUFFERS)` on your own data before running a large purge.
+	//
+	// Freed space is reused by later inserts but the table file does not shrink, so disk usage will not drop immediately after a purge.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/logs (the `DeleteLogs` operationId).
+	DeleteLogsWithResponse(ctx context.Context, params *DeleteLogsParams, reqEditors ...RequestEditorFn) (*DeleteLogsResponse, error)
+
 	// ListLogsWithResponse Get logs
 	//
 	// Get logs that match the given query with pagination.
 	//
-	// ### Pagination on large result sets
+	// ### Page mode
 	//
-	// For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+	// The default page-based mode uses `page` / `page_size`, returns `Total-Number` and `Link` headers, and includes audit logs only. For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+	//
+	// ### Cursor mode
+	//
+	// Pass `pagination=cursor` to opt into cursor-based reading. Cursor mode returns the same `LogResponse[]` body, reads audit logs only, and returns logs oldest first. `end_time` is required and must not be in the future; `start_time` is optional. The page size is controlled by `limit`, which defaults to `500` and is capped at `1000`, and the next page cursor is returned in the `Next-Cursor` response header. Omit `cursor` from the first request to start at the beginning. Keep `start_time` and `end_time` fixed while paging; for each subsequent request, set `cursor` to the `Next-Cursor` value from the preceding response. The header is omitted on the last or empty page.
+	//
+	// Cursor mode does not run the page-mode count query and does not emit `Total-Number` or `Link` headers. It rejects `page`, `page_size`, `enableCap`, `userId`, `applicationId`, and `logKey` with `400`. The pages are not a consistent snapshot and do not make deleting the same time window lossless: a row whose transaction commits after the cursor has passed its position is absent from the result but would still be removed by a later time-window `DELETE /api/logs`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -33332,7 +33747,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetLogWithResponse Get log
 	//
-	// Get log details by ID.
+	// Get log details by ID. Unlike `GET /api/logs`, this endpoint does not filter out `TriggerHook.*` entries so callers can look up a webhook delivery by `deliveryId`. Callers who know a `deliveryId` can therefore read that webhook delivery's event payload and receiver response body (excluding webhook `config.headers` and `signingKey`).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -33835,7 +34250,7 @@ type ClientWithResponsesInterface interface {
 
 	// AddOneTimeTokensWithBodyWithResponse Create one-time token
 	//
-	// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+	// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -33844,7 +34259,7 @@ type ClientWithResponsesInterface interface {
 
 	// AddOneTimeTokensWithResponse Create one-time token
 	//
-	// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+	// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -34267,7 +34682,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateOrganizationWithBodyWithResponse Update organization
 	//
-	// Update organization details by ID with the given data.
+	// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -34276,7 +34691,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateOrganizationWithResponse Update organization
 	//
-	// Update organization details by ID with the given data.
+	// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -34708,7 +35123,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListResourcesWithResponse Get API resources
 	//
-	// Get API resources in the current tenant with pagination.
+	// Get API resources in the current tenant with optional search, filters, and pagination.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -35216,7 +35631,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateSignInExpWithBodyWithResponse Update default sign-in experience settings
 	//
-	// Update the default sign-in experience settings with the provided data.
+	// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35225,7 +35640,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateSignInExpWithResponse Update default sign-in experience settings
 	//
-	// Update the default sign-in experience settings with the provided data.
+	// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35279,7 +35694,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListSsoConnectorsWithResponse List SSO connectors
 	//
-	// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+	// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -35315,7 +35730,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetSsoConnectorWithResponse Get SSO connector
 	//
-	// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+	// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -35408,7 +35823,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateSubjectTokenWithBodyWithResponse Create a new subject token.
 	//
-	// Create a new subject token for the use of impersonating the user.
+	// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35417,7 +35832,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateSubjectTokenWithResponse Create a new subject token.
 	//
-	// Create a new subject token for the use of impersonating the user.
+	// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35467,6 +35882,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/systems/license (the `InstallSystemLicense` operationId).
 	InstallSystemLicenseWithResponse(ctx context.Context, body InstallSystemLicenseJSONRequestBody, reqEditors ...RequestEditorFn) (*InstallSystemLicenseResponse, error)
 
+	// GetSystemLicenseUsageStatementWithResponse Get the license usage statement.
+	//
+	// Get the monthly active users and access tokens of this self-hosted deployment for each of the last 12 full UTC calendar months, oldest first, across all tenants except the admin tenant. It is read from the deployment's own records and can be provided as the usage statement the self-hosted terms ask for. Returns 404 when no license is installed, and 501 on Logto Cloud.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/systems/license/usage-statement (the `GetSystemLicenseUsageStatement` operationId).
+	GetSystemLicenseUsageStatementWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSystemLicenseUsageStatementResponse, error)
+
 	// CreateUserAssetWithBodyWithResponse Upload asset
 	//
 	// Upload a user asset.
@@ -35498,7 +35922,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateUserWithBodyWithResponse Create user
 	//
-	// Create a new user with the given data.
+	// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35507,7 +35931,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateUserWithResponse Create user
 	//
-	// Create a new user with the given data.
+	// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35516,7 +35940,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteUserWithResponse Delete user
 	//
-	// Delete user with the given ID. Note all associated data will be deleted cascadingly.
+	// Delete the user with the given ID and cascade deletion of associated data. Logto also attempts to revoke the user's sessions, tokens, and authorization grants. If revocation times out, the user is still deleted and remaining OIDC records are left to expire.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -35534,7 +35958,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateUserWithBodyWithResponse Update user
 	//
-	// Update user data for the given ID. This method performs a partial update.
+	// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35543,7 +35967,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateUserWithResponse Update user
 	//
-	// Update user data for the given ID. This method performs a partial update.
+	// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35677,7 +36101,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateUserIsSuspendedWithBodyWithResponse Update user suspension status
 	//
-	// Update user suspension status for the given ID.
+	// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35686,7 +36110,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateUserIsSuspendedWithResponse Update user suspension status
 	//
-	// Update user suspension status for the given ID.
+	// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35727,11 +36151,11 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/users/{userId}/mfa-verifications (the `ListUserMfaVerifications` operationId).
-	ListUserMfaVerificationsWithResponse(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*ListUserMfaVerificationsResponse, error)
+	ListUserMfaVerificationsWithResponse(ctx context.Context, userId UserId, params *ListUserMfaVerificationsParams, reqEditors ...RequestEditorFn) (*ListUserMfaVerificationsResponse, error)
 
 	// CreateUserMfaVerificationWithBodyWithResponse Create an MFA verification for a user
 	//
-	// Create a new MFA verification for a given user ID.
+	// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35740,7 +36164,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateUserMfaVerificationWithResponse Create an MFA verification for a user
 	//
-	// Create a new MFA verification for a given user ID.
+	// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35767,7 +36191,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateUserPasswordWithBodyWithResponse Update user password
 	//
-	// Update user password for the given ID.
+	// Update the password for the given user ID. The new password can be used to sign in as that user.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35776,7 +36200,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateUserPasswordWithResponse Update user password
 	//
-	// Update user password for the given ID.
+	// Update the password for the given user ID. The new password can be used to sign in as that user.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35803,7 +36227,7 @@ type ClientWithResponsesInterface interface {
 
 	// VerifyUserPasswordWithBodyWithResponse Verify user password
 	//
-	// Test if the given password matches the user's password.
+	// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35812,7 +36236,7 @@ type ClientWithResponsesInterface interface {
 
 	// VerifyUserPasswordWithResponse Verify user password
 	//
-	// Test if the given password matches the user's password.
+	// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -36308,11 +36732,12 @@ type GetWellKnownExperienceResponse struct {
 			LogoUrl     *string `json:"logoUrl,omitempty"`
 		} `json:"branding"`
 		CaptchaConfig *struct {
-			Domain   *string                                                     `json:"domain,omitempty"`
-			Endpoint *string                                                     `json:"endpoint,omitempty"`
-			Mode     *GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode `json:"mode,omitempty"`
-			SiteKey  string                                                      `json:"siteKey"`
-			Type     GetWellKnownExperience200JSONResponseBodyCaptchaConfigType  `json:"type"`
+			ApiEndpoint *GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint `json:"apiEndpoint,omitempty"`
+			Domain      *string                                                            `json:"domain,omitempty"`
+			Endpoint    *string                                                            `json:"endpoint,omitempty"`
+			Mode        *GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode        `json:"mode,omitempty"`
+			SiteKey     string                                                             `json:"siteKey"`
+			Type        GetWellKnownExperience200JSONResponseBodyCaptchaConfigType         `json:"type"`
 		} `json:"captchaConfig,omitempty"`
 		CaptchaPolicy struct {
 			Enabled *bool `json:"enabled,omitempty"`
@@ -36446,9 +36871,13 @@ type GetWellKnownExperienceResponse struct {
 			FallbackLanguage GetWellKnownExperience200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 		} `json:"languageInfo"`
 		Mfa struct {
-			Factors                       []GetWellKnownExperience200JSONResponseBodyMfaFactors                      `json:"factors"`
-			OrganizationRequiredMfaPolicy *GetWellKnownExperience200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-			Policy                        GetWellKnownExperience200JSONResponseBodyMfaPolicy                         `json:"policy"`
+			Factors                         []GetWellKnownExperience200JSONResponseBodyMfaFactors                      `json:"factors"`
+			OrganizationRequiredMfaPolicy   *GetWellKnownExperience200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+			Policy                          GetWellKnownExperience200JSONResponseBodyMfaPolicy                         `json:"policy"`
+			SkipAdditionalBindingSuggestion *bool                                                                      `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+			// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+			VerificationCodeEnrollment *GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 		} `json:"mfa"`
 		PasskeySignIn struct {
 			AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -36554,11 +36983,12 @@ func (r GetWellKnownExperienceResponse) GetJSON200() *struct {
 		LogoUrl     *string `json:"logoUrl,omitempty"`
 	} `json:"branding"`
 	CaptchaConfig *struct {
-		Domain   *string                                                     `json:"domain,omitempty"`
-		Endpoint *string                                                     `json:"endpoint,omitempty"`
-		Mode     *GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode `json:"mode,omitempty"`
-		SiteKey  string                                                      `json:"siteKey"`
-		Type     GetWellKnownExperience200JSONResponseBodyCaptchaConfigType  `json:"type"`
+		ApiEndpoint *GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint `json:"apiEndpoint,omitempty"`
+		Domain      *string                                                            `json:"domain,omitempty"`
+		Endpoint    *string                                                            `json:"endpoint,omitempty"`
+		Mode        *GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode        `json:"mode,omitempty"`
+		SiteKey     string                                                             `json:"siteKey"`
+		Type        GetWellKnownExperience200JSONResponseBodyCaptchaConfigType         `json:"type"`
 	} `json:"captchaConfig,omitempty"`
 	CaptchaPolicy struct {
 		Enabled *bool `json:"enabled,omitempty"`
@@ -36692,9 +37122,13 @@ func (r GetWellKnownExperienceResponse) GetJSON200() *struct {
 		FallbackLanguage GetWellKnownExperience200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 	} `json:"languageInfo"`
 	Mfa struct {
-		Factors                       []GetWellKnownExperience200JSONResponseBodyMfaFactors                      `json:"factors"`
-		OrganizationRequiredMfaPolicy *GetWellKnownExperience200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-		Policy                        GetWellKnownExperience200JSONResponseBodyMfaPolicy                         `json:"policy"`
+		Factors                         []GetWellKnownExperience200JSONResponseBodyMfaFactors                      `json:"factors"`
+		OrganizationRequiredMfaPolicy   *GetWellKnownExperience200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+		Policy                          GetWellKnownExperience200JSONResponseBodyMfaPolicy                         `json:"policy"`
+		SkipAdditionalBindingSuggestion *bool                                                                      `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+		// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+		VerificationCodeEnrollment *GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 	} `json:"mfa"`
 	PasskeySignIn struct {
 		AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -36942,11 +37376,12 @@ type GetSignInExperienceConfigResponse struct {
 			LogoUrl     *string `json:"logoUrl,omitempty"`
 		} `json:"branding"`
 		CaptchaConfig *struct {
-			Domain   *string                                                        `json:"domain,omitempty"`
-			Endpoint *string                                                        `json:"endpoint,omitempty"`
-			Mode     *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode `json:"mode,omitempty"`
-			SiteKey  string                                                         `json:"siteKey"`
-			Type     GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType  `json:"type"`
+			ApiEndpoint *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint `json:"apiEndpoint,omitempty"`
+			Domain      *string                                                               `json:"domain,omitempty"`
+			Endpoint    *string                                                               `json:"endpoint,omitempty"`
+			Mode        *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode        `json:"mode,omitempty"`
+			SiteKey     string                                                                `json:"siteKey"`
+			Type        GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType         `json:"type"`
 		} `json:"captchaConfig,omitempty"`
 		CaptchaPolicy struct {
 			Enabled *bool `json:"enabled,omitempty"`
@@ -37080,9 +37515,13 @@ type GetSignInExperienceConfigResponse struct {
 			FallbackLanguage GetSignInExperienceConfig200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 		} `json:"languageInfo"`
 		Mfa struct {
-			Factors                       []GetSignInExperienceConfig200JSONResponseBodyMfaFactors                      `json:"factors"`
-			OrganizationRequiredMfaPolicy *GetSignInExperienceConfig200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-			Policy                        GetSignInExperienceConfig200JSONResponseBodyMfaPolicy                         `json:"policy"`
+			Factors                         []GetSignInExperienceConfig200JSONResponseBodyMfaFactors                      `json:"factors"`
+			OrganizationRequiredMfaPolicy   *GetSignInExperienceConfig200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+			Policy                          GetSignInExperienceConfig200JSONResponseBodyMfaPolicy                         `json:"policy"`
+			SkipAdditionalBindingSuggestion *bool                                                                         `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+			// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+			VerificationCodeEnrollment *GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 		} `json:"mfa"`
 		PasskeySignIn struct {
 			AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -37188,11 +37627,12 @@ func (r GetSignInExperienceConfigResponse) GetJSON200() *struct {
 		LogoUrl     *string `json:"logoUrl,omitempty"`
 	} `json:"branding"`
 	CaptchaConfig *struct {
-		Domain   *string                                                        `json:"domain,omitempty"`
-		Endpoint *string                                                        `json:"endpoint,omitempty"`
-		Mode     *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode `json:"mode,omitempty"`
-		SiteKey  string                                                         `json:"siteKey"`
-		Type     GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType  `json:"type"`
+		ApiEndpoint *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint `json:"apiEndpoint,omitempty"`
+		Domain      *string                                                               `json:"domain,omitempty"`
+		Endpoint    *string                                                               `json:"endpoint,omitempty"`
+		Mode        *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode        `json:"mode,omitempty"`
+		SiteKey     string                                                                `json:"siteKey"`
+		Type        GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType         `json:"type"`
 	} `json:"captchaConfig,omitempty"`
 	CaptchaPolicy struct {
 		Enabled *bool `json:"enabled,omitempty"`
@@ -37326,9 +37766,13 @@ func (r GetSignInExperienceConfigResponse) GetJSON200() *struct {
 		FallbackLanguage GetSignInExperienceConfig200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 	} `json:"languageInfo"`
 	Mfa struct {
-		Factors                       []GetSignInExperienceConfig200JSONResponseBodyMfaFactors                      `json:"factors"`
-		OrganizationRequiredMfaPolicy *GetSignInExperienceConfig200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-		Policy                        GetSignInExperienceConfig200JSONResponseBodyMfaPolicy                         `json:"policy"`
+		Factors                         []GetSignInExperienceConfig200JSONResponseBodyMfaFactors                      `json:"factors"`
+		OrganizationRequiredMfaPolicy   *GetSignInExperienceConfig200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+		Policy                          GetSignInExperienceConfig200JSONResponseBodyMfaPolicy                         `json:"policy"`
+		SkipAdditionalBindingSuggestion *bool                                                                         `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+		// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+		VerificationCodeEnrollment *GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 	} `json:"mfa"`
 	PasskeySignIn struct {
 		AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -40795,6 +41239,9 @@ type GetCimdConfigResponse struct {
 		// AddConsentPromptForOfflineAccess Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`.
 		AddConsentPromptForOfflineAccess *bool `json:"addConsentPromptForOfflineAccess,omitempty"`
 		Enabled                          bool  `json:"enabled"`
+
+		// RefreshTokenTtlInDays The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days.
+		RefreshTokenTtlInDays *float32 `json:"refreshTokenTtlInDays,omitempty"`
 	}
 }
 
@@ -40803,6 +41250,9 @@ func (r GetCimdConfigResponse) GetJSON200() *struct {
 	// AddConsentPromptForOfflineAccess Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`.
 	AddConsentPromptForOfflineAccess *bool `json:"addConsentPromptForOfflineAccess,omitempty"`
 	Enabled                          bool  `json:"enabled"`
+
+	// RefreshTokenTtlInDays The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days.
+	RefreshTokenTtlInDays *float32 `json:"refreshTokenTtlInDays,omitempty"`
 } {
 	return r.JSON200
 }
@@ -40844,6 +41294,9 @@ type UpdateCimdConfigResponse struct {
 		// AddConsentPromptForOfflineAccess Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`.
 		AddConsentPromptForOfflineAccess *bool `json:"addConsentPromptForOfflineAccess,omitempty"`
 		Enabled                          bool  `json:"enabled"`
+
+		// RefreshTokenTtlInDays The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days.
+		RefreshTokenTtlInDays *float32 `json:"refreshTokenTtlInDays,omitempty"`
 	}
 }
 
@@ -40852,6 +41305,9 @@ func (r UpdateCimdConfigResponse) GetJSON200() *struct {
 	// AddConsentPromptForOfflineAccess Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`.
 	AddConsentPromptForOfflineAccess *bool `json:"addConsentPromptForOfflineAccess,omitempty"`
 	Enabled                          bool  `json:"enabled"`
+
+	// RefreshTokenTtlInDays The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days.
+	RefreshTokenTtlInDays *float32 `json:"refreshTokenTtlInDays,omitempty"`
 } {
 	return r.JSON200
 }
@@ -44287,11 +44743,15 @@ type GetInteractionResponse struct {
 				Issuer         string                 `json:"issuer"`
 				SsoConnectorId string                 `json:"ssoConnectorId"`
 			} `json:"enterpriseSsoIdentity,omitempty"`
-			JitOrganizationIds *[]string `json:"jitOrganizationIds,omitempty"`
-			Name               *string   `json:"name,omitempty"`
-			PrimaryEmail       *string   `json:"primaryEmail,omitempty"`
-			PrimaryPhone       *string   `json:"primaryPhone,omitempty"`
-			Profile            *struct {
+			JitOrganizationIds   *[]string `json:"jitOrganizationIds,omitempty"`
+			JitOrganizationRoles *[]struct {
+				OrganizationId      string   `json:"organizationId"`
+				OrganizationRoleIds []string `json:"organizationRoleIds"`
+			} `json:"jitOrganizationRoles,omitempty"`
+			Name         *string `json:"name,omitempty"`
+			PrimaryEmail *string `json:"primaryEmail,omitempty"`
+			PrimaryPhone *string `json:"primaryPhone,omitempty"`
+			Profile      *struct {
 				Address *struct {
 					Country       *string `json:"country,omitempty"`
 					Formatted     *string `json:"formatted,omitempty"`
@@ -44395,11 +44855,15 @@ func (r GetInteractionResponse) GetJSON200() *struct {
 			Issuer         string                 `json:"issuer"`
 			SsoConnectorId string                 `json:"ssoConnectorId"`
 		} `json:"enterpriseSsoIdentity,omitempty"`
-		JitOrganizationIds *[]string `json:"jitOrganizationIds,omitempty"`
-		Name               *string   `json:"name,omitempty"`
-		PrimaryEmail       *string   `json:"primaryEmail,omitempty"`
-		PrimaryPhone       *string   `json:"primaryPhone,omitempty"`
-		Profile            *struct {
+		JitOrganizationIds   *[]string `json:"jitOrganizationIds,omitempty"`
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
+		Name         *string `json:"name,omitempty"`
+		PrimaryEmail *string `json:"primaryEmail,omitempty"`
+		PrimaryPhone *string `json:"primaryPhone,omitempty"`
+		Profile      *struct {
 			Address *struct {
 				Country       *string `json:"country,omitempty"`
 				Formatted     *string `json:"formatted,omitempty"`
@@ -46608,15 +47072,24 @@ type ListHookRecentLogsResponse struct {
 		Id        string  `json:"id"`
 		Key       string  `json:"key"`
 		Payload   struct {
-			ApplicationId   *string                                              `json:"applicationId,omitempty"`
-			CimdClientId    *string                                              `json:"cimdClientId,omitempty"`
-			Error           *ListHookRecentLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-			Ip              *string                                              `json:"ip,omitempty"`
-			Key             string                                               `json:"key"`
-			Params          *map[string]interface{}                              `json:"params,omitempty"`
-			Result          ListHookRecentLogs200JSONResponseBodyPayloadResult   `json:"result"`
-			SessionId       *string                                              `json:"sessionId,omitempty"`
-			UserAgent       *string                                              `json:"userAgent,omitempty"`
+			ApplicationId *string `json:"applicationId,omitempty"`
+
+			// Attempts The number of delivery attempts made for this webhook event.
+			Attempts     *float32                                             `json:"attempts,omitempty"`
+			CimdClientId *string                                              `json:"cimdClientId,omitempty"`
+			Error        *ListHookRecentLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+			Ip           *string                                              `json:"ip,omitempty"`
+			Key          string                                               `json:"key"`
+
+			// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+			NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+			Params        *map[string]interface{} `json:"params,omitempty"`
+
+			// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+			RedeliveredFrom *string                                            `json:"redeliveredFrom,omitempty"`
+			Result          ListHookRecentLogs200JSONResponseBodyPayloadResult `json:"result"`
+			SessionId       *string                                            `json:"sessionId,omitempty"`
+			UserAgent       *string                                            `json:"userAgent,omitempty"`
 			UserAgentParsed *struct {
 				Browser *struct {
 					Major   *string `json:"major,omitempty"`
@@ -46655,15 +47128,24 @@ func (r ListHookRecentLogsResponse) GetJSON200() *[]struct {
 	Id        string  `json:"id"`
 	Key       string  `json:"key"`
 	Payload   struct {
-		ApplicationId   *string                                              `json:"applicationId,omitempty"`
-		CimdClientId    *string                                              `json:"cimdClientId,omitempty"`
-		Error           *ListHookRecentLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-		Ip              *string                                              `json:"ip,omitempty"`
-		Key             string                                               `json:"key"`
-		Params          *map[string]interface{}                              `json:"params,omitempty"`
-		Result          ListHookRecentLogs200JSONResponseBodyPayloadResult   `json:"result"`
-		SessionId       *string                                              `json:"sessionId,omitempty"`
-		UserAgent       *string                                              `json:"userAgent,omitempty"`
+		ApplicationId *string `json:"applicationId,omitempty"`
+
+		// Attempts The number of delivery attempts made for this webhook event.
+		Attempts     *float32                                             `json:"attempts,omitempty"`
+		CimdClientId *string                                              `json:"cimdClientId,omitempty"`
+		Error        *ListHookRecentLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+		Ip           *string                                              `json:"ip,omitempty"`
+		Key          string                                               `json:"key"`
+
+		// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+		NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+		Params        *map[string]interface{} `json:"params,omitempty"`
+
+		// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+		RedeliveredFrom *string                                            `json:"redeliveredFrom,omitempty"`
+		Result          ListHookRecentLogs200JSONResponseBodyPayloadResult `json:"result"`
+		SessionId       *string                                            `json:"sessionId,omitempty"`
+		UserAgent       *string                                            `json:"userAgent,omitempty"`
 		UserAgentParsed *struct {
 			Browser *struct {
 				Major   *string `json:"major,omitempty"`
@@ -46718,6 +47200,53 @@ func (r ListHookRecentLogsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListHookRecentLogsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateHookRecentLogRedeliverResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		// LogId The ID of the new redelivery log entry. It can be retrieved immediately and has zero attempts until the first attempt finishes.
+		LogId string `json:"logId"`
+	}
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r CreateHookRecentLogRedeliverResponse) GetJSON202() *struct {
+	// LogId The ID of the new redelivery log entry. It can be retrieved immediately and has zero attempts until the first attempt finishes.
+	LogId string `json:"logId"`
+} {
+	return r.JSON202
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateHookRecentLogRedeliverResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateHookRecentLogRedeliverResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateHookRecentLogRedeliverResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateHookRecentLogRedeliverResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46827,9 +47356,65 @@ func (r CreateHookTestResponse) ContentType() string {
 	return ""
 }
 
+type DeleteLogsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		DeletedCount float32 `json:"deletedCount"`
+		DeletedRange *struct {
+			Newest float32 `json:"newest"`
+			Oldest float32 `json:"oldest"`
+		} `json:"deletedRange,omitempty"`
+		HasMore bool `json:"hasMore"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteLogsResponse) GetJSON200() *struct {
+	DeletedCount float32 `json:"deletedCount"`
+	DeletedRange *struct {
+		Newest float32 `json:"newest"`
+		Oldest float32 `json:"oldest"`
+	} `json:"deletedRange,omitempty"`
+	HasMore bool `json:"hasMore"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteLogsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteLogsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteLogsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteLogsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // ListLogsResponse200Headers the declared response headers of an HTTP 200 response for ListLogs
 type ListLogsResponse200Headers struct {
 	Link                *string
+	NextCursor          *string
 	TotalNumber         *int
 	TotalNumberIsCapped *string
 }
@@ -46843,15 +47428,24 @@ type ListLogsResponse struct {
 		Id        string  `json:"id"`
 		Key       string  `json:"key"`
 		Payload   struct {
-			ApplicationId   *string                                    `json:"applicationId,omitempty"`
-			CimdClientId    *string                                    `json:"cimdClientId,omitempty"`
-			Error           *ListLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-			Ip              *string                                    `json:"ip,omitempty"`
-			Key             string                                     `json:"key"`
-			Params          *map[string]interface{}                    `json:"params,omitempty"`
-			Result          ListLogs200JSONResponseBodyPayloadResult   `json:"result"`
-			SessionId       *string                                    `json:"sessionId,omitempty"`
-			UserAgent       *string                                    `json:"userAgent,omitempty"`
+			ApplicationId *string `json:"applicationId,omitempty"`
+
+			// Attempts The number of delivery attempts made for this webhook event.
+			Attempts     *float32                                   `json:"attempts,omitempty"`
+			CimdClientId *string                                    `json:"cimdClientId,omitempty"`
+			Error        *ListLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+			Ip           *string                                    `json:"ip,omitempty"`
+			Key          string                                     `json:"key"`
+
+			// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+			NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+			Params        *map[string]interface{} `json:"params,omitempty"`
+
+			// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+			RedeliveredFrom *string                                  `json:"redeliveredFrom,omitempty"`
+			Result          ListLogs200JSONResponseBodyPayloadResult `json:"result"`
+			SessionId       *string                                  `json:"sessionId,omitempty"`
+			UserAgent       *string                                  `json:"userAgent,omitempty"`
 			UserAgentParsed *struct {
 				Browser *struct {
 					Major   *string `json:"major,omitempty"`
@@ -46891,15 +47485,24 @@ func (r ListLogsResponse) GetJSON200() *[]struct {
 	Id        string  `json:"id"`
 	Key       string  `json:"key"`
 	Payload   struct {
-		ApplicationId   *string                                    `json:"applicationId,omitempty"`
-		CimdClientId    *string                                    `json:"cimdClientId,omitempty"`
-		Error           *ListLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-		Ip              *string                                    `json:"ip,omitempty"`
-		Key             string                                     `json:"key"`
-		Params          *map[string]interface{}                    `json:"params,omitempty"`
-		Result          ListLogs200JSONResponseBodyPayloadResult   `json:"result"`
-		SessionId       *string                                    `json:"sessionId,omitempty"`
-		UserAgent       *string                                    `json:"userAgent,omitempty"`
+		ApplicationId *string `json:"applicationId,omitempty"`
+
+		// Attempts The number of delivery attempts made for this webhook event.
+		Attempts     *float32                                   `json:"attempts,omitempty"`
+		CimdClientId *string                                    `json:"cimdClientId,omitempty"`
+		Error        *ListLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+		Ip           *string                                    `json:"ip,omitempty"`
+		Key          string                                     `json:"key"`
+
+		// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+		NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+		Params        *map[string]interface{} `json:"params,omitempty"`
+
+		// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+		RedeliveredFrom *string                                  `json:"redeliveredFrom,omitempty"`
+		Result          ListLogs200JSONResponseBodyPayloadResult `json:"result"`
+		SessionId       *string                                  `json:"sessionId,omitempty"`
+		UserAgent       *string                                  `json:"userAgent,omitempty"`
 		UserAgentParsed *struct {
 			Browser *struct {
 				Major   *string `json:"major,omitempty"`
@@ -46970,15 +47573,24 @@ type GetLogResponse struct {
 		Id        string  `json:"id"`
 		Key       string  `json:"key"`
 		Payload   struct {
-			ApplicationId   *string                                  `json:"applicationId,omitempty"`
-			CimdClientId    *string                                  `json:"cimdClientId,omitempty"`
-			Error           *GetLog200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-			Ip              *string                                  `json:"ip,omitempty"`
-			Key             string                                   `json:"key"`
-			Params          *map[string]interface{}                  `json:"params,omitempty"`
-			Result          GetLog200JSONResponseBodyPayloadResult   `json:"result"`
-			SessionId       *string                                  `json:"sessionId,omitempty"`
-			UserAgent       *string                                  `json:"userAgent,omitempty"`
+			ApplicationId *string `json:"applicationId,omitempty"`
+
+			// Attempts The number of delivery attempts made for this webhook event.
+			Attempts     *float32                                 `json:"attempts,omitempty"`
+			CimdClientId *string                                  `json:"cimdClientId,omitempty"`
+			Error        *GetLog200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+			Ip           *string                                  `json:"ip,omitempty"`
+			Key          string                                   `json:"key"`
+
+			// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+			NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+			Params        *map[string]interface{} `json:"params,omitempty"`
+
+			// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+			RedeliveredFrom *string                                `json:"redeliveredFrom,omitempty"`
+			Result          GetLog200JSONResponseBodyPayloadResult `json:"result"`
+			SessionId       *string                                `json:"sessionId,omitempty"`
+			UserAgent       *string                                `json:"userAgent,omitempty"`
 			UserAgentParsed *struct {
 				Browser *struct {
 					Major   *string `json:"major,omitempty"`
@@ -47016,15 +47628,24 @@ func (r GetLogResponse) GetJSON200() *struct {
 	Id        string  `json:"id"`
 	Key       string  `json:"key"`
 	Payload   struct {
-		ApplicationId   *string                                  `json:"applicationId,omitempty"`
-		CimdClientId    *string                                  `json:"cimdClientId,omitempty"`
-		Error           *GetLog200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-		Ip              *string                                  `json:"ip,omitempty"`
-		Key             string                                   `json:"key"`
-		Params          *map[string]interface{}                  `json:"params,omitempty"`
-		Result          GetLog200JSONResponseBodyPayloadResult   `json:"result"`
-		SessionId       *string                                  `json:"sessionId,omitempty"`
-		UserAgent       *string                                  `json:"userAgent,omitempty"`
+		ApplicationId *string `json:"applicationId,omitempty"`
+
+		// Attempts The number of delivery attempts made for this webhook event.
+		Attempts     *float32                                 `json:"attempts,omitempty"`
+		CimdClientId *string                                  `json:"cimdClientId,omitempty"`
+		Error        *GetLog200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+		Ip           *string                                  `json:"ip,omitempty"`
+		Key          string                                   `json:"key"`
+
+		// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+		NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+		Params        *map[string]interface{} `json:"params,omitempty"`
+
+		// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+		RedeliveredFrom *string                                `json:"redeliveredFrom,omitempty"`
+		Result          GetLog200JSONResponseBodyPayloadResult `json:"result"`
+		SessionId       *string                                `json:"sessionId,omitempty"`
+		UserAgent       *string                                `json:"userAgent,omitempty"`
 		UserAgentParsed *struct {
 			Browser *struct {
 				Major   *string `json:"major,omitempty"`
@@ -47864,15 +48485,21 @@ type GetMfaSettingsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Enabled         *bool `json:"enabled,omitempty"`
-		SkipMfaOnSignIn bool  `json:"skipMfaOnSignIn"`
+		Enabled *bool `json:"enabled,omitempty"`
+
+		// Required Whether MFA verification on sign-in is required for the user by the MFA policy, a per-user requirement, or an organization. When `true`, `skipMfaOnSignIn` and `enabled` do not turn off MFA verification.
+		Required        bool `json:"required"`
+		SkipMfaOnSignIn bool `json:"skipMfaOnSignIn"`
 	}
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetMfaSettingsResponse) GetJSON200() *struct {
-	Enabled         *bool `json:"enabled,omitempty"`
-	SkipMfaOnSignIn bool  `json:"skipMfaOnSignIn"`
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Required Whether MFA verification on sign-in is required for the user by the MFA policy, a per-user requirement, or an organization. When `true`, `skipMfaOnSignIn` and `enabled` do not turn off MFA verification.
+	Required        bool `json:"required"`
+	SkipMfaOnSignIn bool `json:"skipMfaOnSignIn"`
 } {
 	return r.JSON200
 }
@@ -47911,15 +48538,21 @@ type UpdateMfaSettingsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Enabled         *bool `json:"enabled,omitempty"`
-		SkipMfaOnSignIn bool  `json:"skipMfaOnSignIn"`
+		Enabled *bool `json:"enabled,omitempty"`
+
+		// Required Whether MFA verification on sign-in is required for the user by the MFA policy, a per-user requirement, or an organization. When `true`, `skipMfaOnSignIn` and `enabled` do not turn off MFA verification.
+		Required        bool `json:"required"`
+		SkipMfaOnSignIn bool `json:"skipMfaOnSignIn"`
 	}
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r UpdateMfaSettingsResponse) GetJSON200() *struct {
-	Enabled         *bool `json:"enabled,omitempty"`
-	SkipMfaOnSignIn bool  `json:"skipMfaOnSignIn"`
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Required Whether MFA verification on sign-in is required for the user by the MFA policy, a per-user requirement, or an organization. When `true`, `skipMfaOnSignIn` and `enabled` do not turn off MFA verification.
+	Required        bool `json:"required"`
+	SkipMfaOnSignIn bool `json:"skipMfaOnSignIn"`
 } {
 	return r.JSON200
 }
@@ -49008,6 +49641,12 @@ type ListOneTimeTokensResponse struct {
 		Context struct {
 			InteractionEvent   *ListOneTimeTokens200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 			JitOrganizationIds *[]string                                                    `json:"jitOrganizationIds,omitempty"`
+
+			// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+			JitOrganizationRoles *[]struct {
+				OrganizationId      string   `json:"organizationId"`
+				OrganizationRoleIds []string `json:"organizationRoleIds"`
+			} `json:"jitOrganizationRoles,omitempty"`
 		} `json:"context"`
 		CreatedAt float32                                    `json:"createdAt"`
 		Email     string                                     `json:"email"`
@@ -49024,6 +49663,12 @@ func (r ListOneTimeTokensResponse) GetJSON200() *[]struct {
 	Context struct {
 		InteractionEvent   *ListOneTimeTokens200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 		JitOrganizationIds *[]string                                                    `json:"jitOrganizationIds,omitempty"`
+
+		// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"context"`
 	CreatedAt float32                                    `json:"createdAt"`
 	Email     string                                     `json:"email"`
@@ -49073,6 +49718,12 @@ type AddOneTimeTokensResponse struct {
 		Context struct {
 			InteractionEvent   *AddOneTimeTokens201JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 			JitOrganizationIds *[]string                                                   `json:"jitOrganizationIds,omitempty"`
+
+			// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+			JitOrganizationRoles *[]struct {
+				OrganizationId      string   `json:"organizationId"`
+				OrganizationRoleIds []string `json:"organizationRoleIds"`
+			} `json:"jitOrganizationRoles,omitempty"`
 		} `json:"context"`
 		CreatedAt float32                                   `json:"createdAt"`
 		Email     string                                    `json:"email"`
@@ -49089,6 +49740,12 @@ func (r AddOneTimeTokensResponse) GetJSON201() *struct {
 	Context struct {
 		InteractionEvent   *AddOneTimeTokens201JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 		JitOrganizationIds *[]string                                                   `json:"jitOrganizationIds,omitempty"`
+
+		// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"context"`
 	CreatedAt float32                                   `json:"createdAt"`
 	Email     string                                    `json:"email"`
@@ -49138,6 +49795,12 @@ type VerifyOneTimeTokenResponse struct {
 		Context struct {
 			InteractionEvent   *VerifyOneTimeToken200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 			JitOrganizationIds *[]string                                                     `json:"jitOrganizationIds,omitempty"`
+
+			// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+			JitOrganizationRoles *[]struct {
+				OrganizationId      string   `json:"organizationId"`
+				OrganizationRoleIds []string `json:"organizationRoleIds"`
+			} `json:"jitOrganizationRoles,omitempty"`
 		} `json:"context"`
 		CreatedAt float32                                     `json:"createdAt"`
 		Email     string                                      `json:"email"`
@@ -49154,6 +49817,12 @@ func (r VerifyOneTimeTokenResponse) GetJSON200() *struct {
 	Context struct {
 		InteractionEvent   *VerifyOneTimeToken200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 		JitOrganizationIds *[]string                                                     `json:"jitOrganizationIds,omitempty"`
+
+		// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"context"`
 	CreatedAt float32                                     `json:"createdAt"`
 	Email     string                                      `json:"email"`
@@ -49237,6 +49906,12 @@ type GetOneTimeTokenResponse struct {
 		Context struct {
 			InteractionEvent   *GetOneTimeToken200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 			JitOrganizationIds *[]string                                                  `json:"jitOrganizationIds,omitempty"`
+
+			// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+			JitOrganizationRoles *[]struct {
+				OrganizationId      string   `json:"organizationId"`
+				OrganizationRoleIds []string `json:"organizationRoleIds"`
+			} `json:"jitOrganizationRoles,omitempty"`
 		} `json:"context"`
 		CreatedAt float32                                  `json:"createdAt"`
 		Email     string                                   `json:"email"`
@@ -49253,6 +49928,12 @@ func (r GetOneTimeTokenResponse) GetJSON200() *struct {
 	Context struct {
 		InteractionEvent   *GetOneTimeToken200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 		JitOrganizationIds *[]string                                                  `json:"jitOrganizationIds,omitempty"`
+
+		// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"context"`
 	CreatedAt float32                                  `json:"createdAt"`
 	Email     string                                   `json:"email"`
@@ -49302,6 +49983,12 @@ type ReplaceOneTimeTokenStatusResponse struct {
 		Context struct {
 			InteractionEvent   *ReplaceOneTimeTokenStatus200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 			JitOrganizationIds *[]string                                                            `json:"jitOrganizationIds,omitempty"`
+
+			// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+			JitOrganizationRoles *[]struct {
+				OrganizationId      string   `json:"organizationId"`
+				OrganizationRoleIds []string `json:"organizationRoleIds"`
+			} `json:"jitOrganizationRoles,omitempty"`
 		} `json:"context"`
 		CreatedAt float32                                            `json:"createdAt"`
 		Email     string                                             `json:"email"`
@@ -49318,6 +50005,12 @@ func (r ReplaceOneTimeTokenStatusResponse) GetJSON200() *struct {
 	Context struct {
 		InteractionEvent   *ReplaceOneTimeTokenStatus200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 		JitOrganizationIds *[]string                                                            `json:"jitOrganizationIds,omitempty"`
+
+		// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+		JitOrganizationRoles *[]struct {
+			OrganizationId      string   `json:"organizationId"`
+			OrganizationRoleIds []string `json:"organizationRoleIds"`
+		} `json:"jitOrganizationRoles,omitempty"`
 	} `json:"context"`
 	CreatedAt float32                                            `json:"createdAt"`
 	Email     string                                             `json:"email"`
@@ -54886,6 +55579,12 @@ type GetSignInExpResponse struct {
 			Factors                       []GetSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
 			OrganizationRequiredMfaPolicy *GetSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
 			Policy                        GetSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+
+			// SkipAdditionalBindingSuggestion Whether to skip suggesting another MFA factor to a user whose only MFA factor is the email, phone number, or passkey they can also sign in with. Defaults to `false`. Required MFA set-up is not affected.
+			SkipAdditionalBindingSuggestion *bool `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+			// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+			VerificationCodeEnrollment *GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 		} `json:"mfa"`
 		PasskeySignIn struct {
 			AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -55062,6 +55761,12 @@ func (r GetSignInExpResponse) GetJSON200() *struct {
 		Factors                       []GetSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
 		OrganizationRequiredMfaPolicy *GetSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
 		Policy                        GetSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+
+		// SkipAdditionalBindingSuggestion Whether to skip suggesting another MFA factor to a user whose only MFA factor is the email, phone number, or passkey they can also sign in with. Defaults to `false`. Required MFA set-up is not affected.
+		SkipAdditionalBindingSuggestion *bool `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+		// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+		VerificationCodeEnrollment *GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 	} `json:"mfa"`
 	PasskeySignIn struct {
 		AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -55241,9 +55946,13 @@ type UpdateSignInExpResponse struct {
 			FallbackLanguage UpdateSignInExp200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 		} `json:"languageInfo"`
 		Mfa struct {
-			Factors                       []UpdateSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
-			OrganizationRequiredMfaPolicy *UpdateSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-			Policy                        UpdateSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+			Factors                         []UpdateSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
+			OrganizationRequiredMfaPolicy   *UpdateSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+			Policy                          UpdateSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+			SkipAdditionalBindingSuggestion *bool                                                               `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+			// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+			VerificationCodeEnrollment *UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 		} `json:"mfa"`
 		PasskeySignIn struct {
 			AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -55363,9 +56072,13 @@ func (r UpdateSignInExpResponse) GetJSON200() *struct {
 		FallbackLanguage UpdateSignInExp200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 	} `json:"languageInfo"`
 	Mfa struct {
-		Factors                       []UpdateSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
-		OrganizationRequiredMfaPolicy *UpdateSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-		Policy                        UpdateSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+		Factors                         []UpdateSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
+		OrganizationRequiredMfaPolicy   *UpdateSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+		Policy                          UpdateSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+		SkipAdditionalBindingSuggestion *bool                                                               `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+		// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+		VerificationCodeEnrollment *UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 	} `json:"mfa"`
 	PasskeySignIn struct {
 		AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -56442,6 +57155,37 @@ type GetSystemLicenseResponse struct {
 			SamlApplicationsLimit *float32 `json:"samlApplicationsLimit"`
 		} `json:"quota"`
 		RefusalReason *string `json:"refusalReason,omitempty"`
+
+		// Usage The usage of this deployment across all tenants except the admin tenant, in UTC calendar months: the last full month and the current month so far. Absent when the usage could not be collected.
+		Usage *struct {
+			Mau struct {
+				LastMonth   float32 `json:"lastMonth"`
+				MonthToDate float32 `json:"monthToDate"`
+			} `json:"mau"`
+			Month               string `json:"month"`
+			MonthlyAccessTokens struct {
+				LastMonth   float32 `json:"lastMonth"`
+				MonthToDate float32 `json:"monthToDate"`
+			} `json:"monthlyAccessTokens"`
+			Tenants float32 `json:"tenants"`
+		} `json:"usage,omitempty"`
+
+		// UsageLimits The advisory usage limits signed into the license key. Exceeding one only raises a usage warning and never blocks anything. An absent or `null` limit means the metric is only reported.
+		UsageLimits *struct {
+			Mau                   *float32 `json:"mau,omitempty"`
+			MonthlyAccessTokens   *float32 `json:"monthlyAccessTokens,omitempty"`
+			ProductionDeployments *float32 `json:"productionDeployments,omitempty"`
+		} `json:"usageLimits,omitempty"`
+
+		// UsageReportingEnabled Whether the license refresh sends the usage of this deployment to Logto. Read-only: set the `SELF_HOSTED_LICENSE_USAGE_REPORTING_DISABLED` environment variable on every instance to disable it.
+		UsageReportingEnabled *bool `json:"usageReportingEnabled,omitempty"`
+
+		// UsageWarnings The usage metrics above their limits. MAU and access tokens are evaluated locally from the larger of the last full month and the month to date, so they also work offline and with usage reporting disabled. Notices returned by the license service with the last refresh, such as too many production deployments, are included for the other metrics.
+		UsageWarnings *[]struct {
+			Limit  float32 `json:"limit"`
+			Metric string  `json:"metric"`
+			Value  float32 `json:"value"`
+		} `json:"usageWarnings,omitempty"`
 	}
 }
 
@@ -56463,6 +57207,37 @@ func (r GetSystemLicenseResponse) GetJSON200() *struct {
 		SamlApplicationsLimit *float32 `json:"samlApplicationsLimit"`
 	} `json:"quota"`
 	RefusalReason *string `json:"refusalReason,omitempty"`
+
+	// Usage The usage of this deployment across all tenants except the admin tenant, in UTC calendar months: the last full month and the current month so far. Absent when the usage could not be collected.
+	Usage *struct {
+		Mau struct {
+			LastMonth   float32 `json:"lastMonth"`
+			MonthToDate float32 `json:"monthToDate"`
+		} `json:"mau"`
+		Month               string `json:"month"`
+		MonthlyAccessTokens struct {
+			LastMonth   float32 `json:"lastMonth"`
+			MonthToDate float32 `json:"monthToDate"`
+		} `json:"monthlyAccessTokens"`
+		Tenants float32 `json:"tenants"`
+	} `json:"usage,omitempty"`
+
+	// UsageLimits The advisory usage limits signed into the license key. Exceeding one only raises a usage warning and never blocks anything. An absent or `null` limit means the metric is only reported.
+	UsageLimits *struct {
+		Mau                   *float32 `json:"mau,omitempty"`
+		MonthlyAccessTokens   *float32 `json:"monthlyAccessTokens,omitempty"`
+		ProductionDeployments *float32 `json:"productionDeployments,omitempty"`
+	} `json:"usageLimits,omitempty"`
+
+	// UsageReportingEnabled Whether the license refresh sends the usage of this deployment to Logto. Read-only: set the `SELF_HOSTED_LICENSE_USAGE_REPORTING_DISABLED` environment variable on every instance to disable it.
+	UsageReportingEnabled *bool `json:"usageReportingEnabled,omitempty"`
+
+	// UsageWarnings The usage metrics above their limits. MAU and access tokens are evaluated locally from the larger of the last full month and the month to date, so they also work offline and with usage reporting disabled. Notices returned by the license service with the last refresh, such as too many production deployments, are included for the other metrics.
+	UsageWarnings *[]struct {
+		Limit  float32 `json:"limit"`
+		Metric string  `json:"metric"`
+		Value  float32 `json:"value"`
+	} `json:"usageWarnings,omitempty"`
 } {
 	return r.JSON200
 }
@@ -56524,6 +57299,59 @@ func (r InstallSystemLicenseResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r InstallSystemLicenseResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetSystemLicenseUsageStatementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Months []struct {
+			Mau                 float32 `json:"mau"`
+			Month               string  `json:"month"`
+			MonthlyAccessTokens float32 `json:"monthlyAccessTokens"`
+		} `json:"months"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSystemLicenseUsageStatementResponse) GetJSON200() *struct {
+	Months []struct {
+		Mau                 float32 `json:"mau"`
+		Month               string  `json:"month"`
+		MonthlyAccessTokens float32 `json:"monthlyAccessTokens"`
+	} `json:"months"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSystemLicenseUsageStatementResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSystemLicenseUsageStatementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSystemLicenseUsageStatementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSystemLicenseUsageStatementResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -56650,14 +57478,18 @@ type ListUsersResponse struct {
 			Details *map[string]interface{} `json:"details,omitempty"`
 			UserId  string                  `json:"userId"`
 		} `json:"identities"`
-		IsSuspended       bool                                           `json:"isSuspended"`
-		LastSignInAt      *float32                                       `json:"lastSignInAt"`
-		Name              *string                                        `json:"name"`
+		IsSuspended  bool     `json:"isSuspended"`
+		LastSignInAt *float32 `json:"lastSignInAt"`
+		Name         *string  `json:"name"`
+
+		// PasswordAlgorithm The algorithm used to hash the password. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set.
 		PasswordAlgorithm *ListUsers200JSONResponseBodyPasswordAlgorithm `json:"passwordAlgorithm,omitempty"`
-		PasswordDigest    *string                                        `json:"passwordDigest,omitempty"`
-		PrimaryEmail      *string                                        `json:"primaryEmail"`
-		PrimaryPhone      *string                                        `json:"primaryPhone"`
-		Profile           struct {
+
+		// PasswordDigest The hashed password of the user. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set.
+		PasswordDigest *string `json:"passwordDigest,omitempty"`
+		PrimaryEmail   *string `json:"primaryEmail"`
+		PrimaryPhone   *string `json:"primaryPhone"`
+		Profile        struct {
 			Address *struct {
 				Country       *string `json:"country,omitempty"`
 				Formatted     *string `json:"formatted,omitempty"`
@@ -56717,14 +57549,18 @@ func (r ListUsersResponse) GetJSON200() *[]struct {
 		Details *map[string]interface{} `json:"details,omitempty"`
 		UserId  string                  `json:"userId"`
 	} `json:"identities"`
-	IsSuspended       bool                                           `json:"isSuspended"`
-	LastSignInAt      *float32                                       `json:"lastSignInAt"`
-	Name              *string                                        `json:"name"`
+	IsSuspended  bool     `json:"isSuspended"`
+	LastSignInAt *float32 `json:"lastSignInAt"`
+	Name         *string  `json:"name"`
+
+	// PasswordAlgorithm The algorithm used to hash the password. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set.
 	PasswordAlgorithm *ListUsers200JSONResponseBodyPasswordAlgorithm `json:"passwordAlgorithm,omitempty"`
-	PasswordDigest    *string                                        `json:"passwordDigest,omitempty"`
-	PrimaryEmail      *string                                        `json:"primaryEmail"`
-	PrimaryPhone      *string                                        `json:"primaryPhone"`
-	Profile           struct {
+
+	// PasswordDigest The hashed password of the user. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set.
+	PasswordDigest *string `json:"passwordDigest,omitempty"`
+	PrimaryEmail   *string `json:"primaryEmail"`
+	PrimaryPhone   *string `json:"primaryPhone"`
+	Profile        struct {
 		Address *struct {
 			Country       *string `json:"country,omitempty"`
 			Formatted     *string `json:"formatted,omitempty"`
@@ -57022,10 +57858,10 @@ type GetUserResponse struct {
 		LastSignInAt *float32 `json:"lastSignInAt"`
 		Name         *string  `json:"name"`
 
-		// PasswordAlgorithm The algorithm used to hash the password. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set.
+		// PasswordAlgorithm The algorithm used to hash the password. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set.
 		PasswordAlgorithm *GetUser200JSONResponseBodyPasswordAlgorithm `json:"passwordAlgorithm,omitempty"`
 
-		// PasswordDigest The hashed password of the user. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set.
+		// PasswordDigest The hashed password of the user. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set.
 		PasswordDigest *string `json:"passwordDigest,omitempty"`
 		PrimaryEmail   *string `json:"primaryEmail"`
 		PrimaryPhone   *string `json:"primaryPhone"`
@@ -57095,10 +57931,10 @@ func (r GetUserResponse) GetJSON200() *struct {
 	LastSignInAt *float32 `json:"lastSignInAt"`
 	Name         *string  `json:"name"`
 
-	// PasswordAlgorithm The algorithm used to hash the password. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set.
+	// PasswordAlgorithm The algorithm used to hash the password. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set.
 	PasswordAlgorithm *GetUser200JSONResponseBodyPasswordAlgorithm `json:"passwordAlgorithm,omitempty"`
 
-	// PasswordDigest The hashed password of the user. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set.
+	// PasswordDigest The hashed password of the user. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set.
 	PasswordDigest *string `json:"passwordDigest,omitempty"`
 	PrimaryEmail   *string `json:"primaryEmail"`
 	PrimaryPhone   *string `json:"primaryPhone"`
@@ -58406,25 +59242,55 @@ type ListUserMfaVerificationsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]struct {
-		Agent       *string                                         `json:"agent,omitempty"`
-		CreatedAt   string                                          `json:"createdAt"`
-		Id          string                                          `json:"id"`
-		LastUsedAt  *string                                         `json:"lastUsedAt,omitempty"`
-		Name        *string                                         `json:"name,omitempty"`
-		RemainCodes *float32                                        `json:"remainCodes,omitempty"`
-		Type        ListUserMfaVerifications200JSONResponseBodyType `json:"type"`
+		Agent *string `json:"agent,omitempty"`
+
+		// Counter The last WebAuthn signature counter (`signCount`) seen for the credential. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+		Counter   *float32 `json:"counter,omitempty"`
+		CreatedAt string   `json:"createdAt"`
+
+		// CredentialId The base64url-encoded WebAuthn credential ID. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope. The credential's `userHandle` is the UTF-8 bytes of the path `userId`.
+		CredentialId *string `json:"credentialId,omitempty"`
+		Id           string  `json:"id"`
+		LastUsedAt   *string `json:"lastUsedAt,omitempty"`
+		Name         *string `json:"name,omitempty"`
+
+		// PublicKey The base64url-encoded COSE public key of the WebAuthn credential. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+		PublicKey   *string  `json:"publicKey,omitempty"`
+		RemainCodes *float32 `json:"remainCodes,omitempty"`
+
+		// RpId The relying party ID the WebAuthn credential was registered for. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope. Absent for credentials registered before it was recorded and not used to sign in since; such a credential is bound to the domain that served the sign-in page at registration, which may not be the current custom domain.
+		RpId *string `json:"rpId,omitempty"`
+
+		// Transports The transports the authenticator reported at registration. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+		Transports *[]ListUserMfaVerifications200JSONResponseBodyTransports `json:"transports,omitempty"`
+		Type       ListUserMfaVerifications200JSONResponseBodyType          `json:"type"`
 	}
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ListUserMfaVerificationsResponse) GetJSON200() *[]struct {
-	Agent       *string                                         `json:"agent,omitempty"`
-	CreatedAt   string                                          `json:"createdAt"`
-	Id          string                                          `json:"id"`
-	LastUsedAt  *string                                         `json:"lastUsedAt,omitempty"`
-	Name        *string                                         `json:"name,omitempty"`
-	RemainCodes *float32                                        `json:"remainCodes,omitempty"`
-	Type        ListUserMfaVerifications200JSONResponseBodyType `json:"type"`
+	Agent *string `json:"agent,omitempty"`
+
+	// Counter The last WebAuthn signature counter (`signCount`) seen for the credential. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+	Counter   *float32 `json:"counter,omitempty"`
+	CreatedAt string   `json:"createdAt"`
+
+	// CredentialId The base64url-encoded WebAuthn credential ID. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope. The credential's `userHandle` is the UTF-8 bytes of the path `userId`.
+	CredentialId *string `json:"credentialId,omitempty"`
+	Id           string  `json:"id"`
+	LastUsedAt   *string `json:"lastUsedAt,omitempty"`
+	Name         *string `json:"name,omitempty"`
+
+	// PublicKey The base64url-encoded COSE public key of the WebAuthn credential. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+	PublicKey   *string  `json:"publicKey,omitempty"`
+	RemainCodes *float32 `json:"remainCodes,omitempty"`
+
+	// RpId The relying party ID the WebAuthn credential was registered for. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope. Absent for credentials registered before it was recorded and not used to sign in since; such a credential is bound to the domain that served the sign-in page at registration, which may not be the current custom domain.
+	RpId *string `json:"rpId,omitempty"`
+
+	// Transports The transports the authenticator reported at registration. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+	Transports *[]ListUserMfaVerifications200JSONResponseBodyTransports `json:"transports,omitempty"`
+	Type       ListUserMfaVerifications200JSONResponseBodyType          `json:"type"`
 } {
 	return r.JSON200
 }
@@ -60567,7 +61433,7 @@ func (c *ClientWithResponses) GetAccountCenterSettingsWithResponse(ctx context.C
 
 // UpdateAccountCenterSettingsWithBodyWithResponse Update account center settings
 //
-// Update the account center settings with the provided settings.
+// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -60582,7 +61448,7 @@ func (c *ClientWithResponses) UpdateAccountCenterSettingsWithBodyWithResponse(ct
 
 // UpdateAccountCenterSettingsWithResponse Update account center settings
 //
-// Update the account center settings with the provided settings.
+// Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -61018,7 +61884,7 @@ func (c *ClientWithResponses) ListApplicationOrganizationsWithResponse(ctx conte
 
 // ListApplicationProtectedAppMetadataCustomDomainsWithResponse Get application custom domains.
 //
-// Get custom domains of the specified application, the application type should be protected app.
+// Get custom domains of the specified protected application. Calling this endpoint triggers outbound domain-status synchronization with the remote edge provider, so avoid high-frequency polling.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -61464,7 +62330,7 @@ func (c *ClientWithResponses) DeleteCimdUserConsentScopeWithResponse(ctx context
 
 // ListActionsWithResponse Get all actions
 //
-// Get all action configurations for the tenant.
+// Get all action configurations for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -61734,7 +62600,7 @@ func (c *ClientWithResponses) UpsertIdTokenConfigWithResponse(ctx context.Contex
 
 // ListJwtCustomizersWithResponse Get all JWT customizers
 //
-// Get all JWT customizers for the tenant.
+// Get all JWT customizers for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -62454,7 +63320,7 @@ func (c *ClientWithResponses) GetTotalUserCountWithResponse(ctx context.Context,
 
 // ListDomainsWithResponse Get domains
 //
-// Get all of your custom domains.
+// Get all of your custom domains. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider for each domain, so avoid high-frequency polling.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -62544,7 +63410,7 @@ func (c *ClientWithResponses) DeleteDomainWithResponse(ctx context.Context, id D
 
 // GetDomainWithResponse Get domain
 //
-// Get domain details by ID, by calling this API, the domain status will be synced from remote provider.
+// Get domain details by ID. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider, so avoid high-frequency polling.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -62964,7 +63830,7 @@ func (c *ClientWithResponses) MarkMfaEnabledWithResponse(ctx context.Context, re
 
 // SkipMfaBindingFlowWithResponse Skip MFA binding flow
 //
-// Skip MFA verification binding flow. If the MFA is enabled in the sign-in experience settings and marked as `UserControlled`, the user can skip the MFA verification binding flow by calling this API.
+// Skip MFA verification binding flow. If MFA is enabled in the sign-in experience settings and can be skipped, the user can skip the MFA verification binding flow by calling this API.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -63564,7 +64430,7 @@ func (c *ClientWithResponses) VerifyTotpVerificationWithResponse(ctx context.Con
 
 // CreateAndSendVerificationCodeWithBodyWithResponse Create and send verification code
 //
-// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -63579,7 +64445,7 @@ func (c *ClientWithResponses) CreateAndSendVerificationCodeWithBodyWithResponse(
 
 // CreateAndSendVerificationCodeWithResponse Create and send verification code
 //
-// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
+// Create a new `CodeVerification` record and sends the code to the specified identifier. The code verification can be used to verify the given identifier. Once the interaction already carries a subject (the subject pinned by a step-up authentication, or an identified user), the identifier may carry only its `type`: the code is then sent to that user's primary email or phone with the `SignIn` template by default, the subject is read from the interaction storage, and the request never carries a raw identifier. This variant is only accepted with the `SignIn` interaction event.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -63832,6 +64698,21 @@ func (c *ClientWithResponses) ListHookRecentLogsWithResponse(ctx context.Context
 	return ParseListHookRecentLogsResponse(rsp)
 }
 
+// CreateHookRecentLogRedeliverWithResponse Redeliver a failed webhook log
+//
+// Re-enqueue a permanently failed webhook delivery log entry for the specified hook. Reconstructs the request body from the stored log payload while keeping the original `deliveryId`, signs it with the hook's current signing key, and sends it to the hook's current endpoint. Because the request body is read from the sanitized audit log, fields redacted when the log was recorded (such as masked secrets or passwords replaced with `******` and omitted `script` keys) are sent in their sanitized form. A new log entry linked to the original via `redeliveredFrom` is created when the redelivery is queued and updated as attempts finish.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/hooks/{id}/recent-logs/{logId}/redeliver (the `CreateHookRecentLogRedeliver` operationId).
+func (c *ClientWithResponses) CreateHookRecentLogRedeliverWithResponse(ctx context.Context, id HookIdRoot, logId LogId, reqEditors ...RequestEditorFn) (*CreateHookRecentLogRedeliverResponse, error) {
+	rsp, err := c.CreateHookRecentLogRedeliver(ctx, id, logId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateHookRecentLogRedeliverResponse(rsp)
+}
+
 // UpdateHookSigningKeyWithResponse Update signing key for a hook
 //
 // Update the signing key for the specified hook.
@@ -63849,7 +64730,7 @@ func (c *ClientWithResponses) UpdateHookSigningKeyWithResponse(ctx context.Conte
 
 // CreateHookTestWithBodyWithResponse Test hook
 //
-// Test the specified hook with the given events and config.
+// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -63864,7 +64745,7 @@ func (c *ClientWithResponses) CreateHookTestWithBodyWithResponse(ctx context.Con
 
 // CreateHookTestWithResponse Test hook
 //
-// Test the specified hook with the given events and config.
+// Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -63877,13 +64758,48 @@ func (c *ClientWithResponses) CreateHookTestWithResponse(ctx context.Context, id
 	return ParseCreateHookTestResponse(rsp)
 }
 
+// DeleteLogsWithResponse Delete logs
+//
+// Delete log rows in bounded batches.
+//
+// `start_time` / `end_time` carry the same inclusive semantics as `GET /api/logs`: a row is deleted when its `createdAt` falls in `[start_time, end_time]`, at millisecond granularity. Note that this operation removes **every** log row in that window, while `GET /api/logs` returns audit logs only. Rows whose transactions commit after a read passes their position are also removed, so purge a window by time only after its data has stopped changing.
+//
+// Webhook delivery logs (`TriggerHook.*`) share the `logs` table but are not returned by `GET /api/logs`; `DELETE /api/logs` still removes them. `deletedCount` can therefore exceed the number of audit log rows a complete read returned. A window covering the last 24 hours also removes the deliveries counted by the execution stats on `GET /api/hooks`.
+//
+// `end_time` is required, so a bare `DELETE /api/logs` never means "delete everything". `end_time` must not be in the future and is rejected with `400` otherwise; a common cause is passing microseconds or nanoseconds instead of milliseconds, or a miscomputed timezone offset. Passing seconds instead yields a boundary in the past, which deletes nothing rather than deleting too much.
+//
+// This operation is irreversible and reachable by any Management API token. Each call deletes at most `limit` rows in a single statement and reports `hasMore`. Keep both bounds fixed across calls and repeat while `hasMore` is `true`; recomputing a boundary between calls would skip rows. Run one cleanup at a time: a concurrent purge can make `hasMore` under-report.
+//
+// ### Performance
+//
+// `DELETE` marks rows dead and leaves index cleanup to autovacuum, so writes are dominated by heap tuples and WAL. The statement is matched on `ctid`, so the outer side is a Tid Scan over exactly `limit` rows and the inner select reads those row ids from `logs__created_at_id`; expect the cost of a call to track `limit` rather than the size of the table. Measure with `EXPLAIN (ANALYZE, BUFFERS)` on your own data before running a large purge.
+//
+// Freed space is reused by later inserts but the table file does not shrink, so disk usage will not drop immediately after a purge.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/logs (the `DeleteLogs` operationId).
+func (c *ClientWithResponses) DeleteLogsWithResponse(ctx context.Context, params *DeleteLogsParams, reqEditors ...RequestEditorFn) (*DeleteLogsResponse, error) {
+	rsp, err := c.DeleteLogs(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteLogsResponse(rsp)
+}
+
 // ListLogsWithResponse Get logs
 //
 // Get logs that match the given query with pagination.
 //
-// ### Pagination on large result sets
+// ### Page mode
 //
-// For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+// The default page-based mode uses `page` / `page_size`, returns `Total-Number` and `Link` headers, and includes audit logs only. For tenants with very large log volumes, the default exact `count(*)` may exceed Postgres `statement_timeout`. Pass `enableCap=true` to short-circuit the count query: any tenant with more than 10,000 matching logs saturates `Total-Number` at the sentinel value `10001` and the response includes `Total-Number-Is-Capped: true`. In capped responses the `Link` header omits `rel="last"` and `rel="next"`; walk forward by incrementing `page` and stop on an empty response.
+//
+// ### Cursor mode
+//
+// Pass `pagination=cursor` to opt into cursor-based reading. Cursor mode returns the same `LogResponse[]` body, reads audit logs only, and returns logs oldest first. `end_time` is required and must not be in the future; `start_time` is optional. The page size is controlled by `limit`, which defaults to `500` and is capped at `1000`, and the next page cursor is returned in the `Next-Cursor` response header. Omit `cursor` from the first request to start at the beginning. Keep `start_time` and `end_time` fixed while paging; for each subsequent request, set `cursor` to the `Next-Cursor` value from the preceding response. The header is omitted on the last or empty page.
+//
+// Cursor mode does not run the page-mode count query and does not emit `Total-Number` or `Link` headers. It rejects `page`, `page_size`, `enableCap`, `userId`, `applicationId`, and `logKey` with `400`. The pages are not a consistent snapshot and do not make deleting the same time window lossless: a row whose transaction commits after the cursor has passed its position is absent from the result but would still be removed by a later time-window `DELETE /api/logs`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -63898,7 +64814,7 @@ func (c *ClientWithResponses) ListLogsWithResponse(ctx context.Context, params *
 
 // GetLogWithResponse Get log
 //
-// Get log details by ID.
+// Get log details by ID. Unlike `GET /api/logs`, this endpoint does not filter out `TriggerHook.*` entries so callers can look up a webhook delivery by `deliveryId`. Callers who know a `deliveryId` can therefore read that webhook delivery's event payload and receiver response body (excluding webhook `config.headers` and `signingKey`).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -64731,7 +65647,7 @@ func (c *ClientWithResponses) ListOneTimeTokensWithResponse(ctx context.Context,
 
 // AddOneTimeTokensWithBodyWithResponse Create one-time token
 //
-// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -64746,7 +65662,7 @@ func (c *ClientWithResponses) AddOneTimeTokensWithBodyWithResponse(ctx context.C
 
 // AddOneTimeTokensWithResponse Create one-time token
 //
-// Create a new one-time token associated with an email address. The token can be used for verification purposes and has an expiration time.
+// Create a new one-time token associated with an email address. Minting a magic-link one-time token for an email address can enable user impersonation. Providing non-empty `context.jitOrganizationIds` or `context.jitOrganizationRoles` requires the `all` scope.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -65451,7 +66367,7 @@ func (c *ClientWithResponses) GetOrganizationWithResponse(ctx context.Context, i
 
 // UpdateOrganizationWithBodyWithResponse Update organization
 //
-// Update organization details by ID with the given data.
+// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -65466,7 +66382,7 @@ func (c *ClientWithResponses) UpdateOrganizationWithBodyWithResponse(ctx context
 
 // UpdateOrganizationWithResponse Update organization
 //
-// Update organization details by ID with the given data.
+// Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -66186,7 +67102,7 @@ func (c *ClientWithResponses) ListOrganizationUserScopesWithResponse(ctx context
 
 // ListResourcesWithResponse Get API resources
 //
-// Get API resources in the current tenant with pagination.
+// Get API resources in the current tenant with optional search, filters, and pagination.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -67030,7 +67946,7 @@ func (c *ClientWithResponses) GetSignInExpWithResponse(ctx context.Context, reqE
 
 // UpdateSignInExpWithBodyWithResponse Update default sign-in experience settings
 //
-// Update the default sign-in experience settings with the provided data.
+// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67045,7 +67961,7 @@ func (c *ClientWithResponses) UpdateSignInExpWithBodyWithResponse(ctx context.Co
 
 // UpdateSignInExpWithResponse Update default sign-in experience settings
 //
-// Update the default sign-in experience settings with the provided data.
+// Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67135,7 +68051,7 @@ func (c *ClientWithResponses) ListSsoConnectorProvidersWithResponse(ctx context.
 
 // ListSsoConnectorsWithResponse List SSO connectors
 //
-// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+// Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -67195,7 +68111,7 @@ func (c *ClientWithResponses) DeleteSsoConnectorWithResponse(ctx context.Context
 
 // GetSsoConnectorWithResponse Get SSO connector
 //
-// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.
+// Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -67348,7 +68264,7 @@ func (c *ClientWithResponses) GetStatusWithResponse(ctx context.Context, reqEdit
 
 // CreateSubjectTokenWithBodyWithResponse Create a new subject token.
 //
-// Create a new subject token for the use of impersonating the user.
+// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67363,7 +68279,7 @@ func (c *ClientWithResponses) CreateSubjectTokenWithBodyWithResponse(ctx context
 
 // CreateSubjectTokenWithResponse Create a new subject token.
 //
-// Create a new subject token for the use of impersonating the user.
+// Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67449,6 +68365,21 @@ func (c *ClientWithResponses) InstallSystemLicenseWithResponse(ctx context.Conte
 	return ParseInstallSystemLicenseResponse(rsp)
 }
 
+// GetSystemLicenseUsageStatementWithResponse Get the license usage statement.
+//
+// Get the monthly active users and access tokens of this self-hosted deployment for each of the last 12 full UTC calendar months, oldest first, across all tenants except the admin tenant. It is read from the deployment's own records and can be provided as the usage statement the self-hosted terms ask for. Returns 404 when no license is installed, and 501 on Logto Cloud.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/systems/license/usage-statement (the `GetSystemLicenseUsageStatement` operationId).
+func (c *ClientWithResponses) GetSystemLicenseUsageStatementWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSystemLicenseUsageStatementResponse, error) {
+	rsp, err := c.GetSystemLicenseUsageStatement(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSystemLicenseUsageStatementResponse(rsp)
+}
+
 // CreateUserAssetWithBodyWithResponse Upload asset
 //
 // Upload a user asset.
@@ -67498,7 +68429,7 @@ func (c *ClientWithResponses) ListUsersWithResponse(ctx context.Context, params 
 
 // CreateUserWithBodyWithResponse Create user
 //
-// Create a new user with the given data.
+// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67513,7 +68444,7 @@ func (c *ClientWithResponses) CreateUserWithBodyWithResponse(ctx context.Context
 
 // CreateUserWithResponse Create user
 //
-// Create a new user with the given data.
+// Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67528,7 +68459,7 @@ func (c *ClientWithResponses) CreateUserWithResponse(ctx context.Context, body C
 
 // DeleteUserWithResponse Delete user
 //
-// Delete user with the given ID. Note all associated data will be deleted cascadingly.
+// Delete the user with the given ID and cascade deletion of associated data. Logto also attempts to revoke the user's sessions, tokens, and authorization grants. If revocation times out, the user is still deleted and remaining OIDC records are left to expire.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -67558,7 +68489,7 @@ func (c *ClientWithResponses) GetUserWithResponse(ctx context.Context, userId Us
 
 // UpdateUserWithBodyWithResponse Update user
 //
-// Update user data for the given ID. This method performs a partial update.
+// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67573,7 +68504,7 @@ func (c *ClientWithResponses) UpdateUserWithBodyWithResponse(ctx context.Context
 
 // UpdateUserWithResponse Update user
 //
-// Update user data for the given ID. This method performs a partial update.
+// Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67791,7 +68722,7 @@ func (c *ClientWithResponses) ReplaceUserIdentityWithResponse(ctx context.Contex
 
 // UpdateUserIsSuspendedWithBodyWithResponse Update user suspension status
 //
-// Update user suspension status for the given ID.
+// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67806,7 +68737,7 @@ func (c *ClientWithResponses) UpdateUserIsSuspendedWithBodyWithResponse(ctx cont
 
 // UpdateUserIsSuspendedWithResponse Update user suspension status
 //
-// Update user suspension status for the given ID.
+// Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67871,8 +68802,8 @@ func (c *ClientWithResponses) UpdateUserLogtoConfigsWithResponse(ctx context.Con
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/users/{userId}/mfa-verifications (the `ListUserMfaVerifications` operationId).
-func (c *ClientWithResponses) ListUserMfaVerificationsWithResponse(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*ListUserMfaVerificationsResponse, error) {
-	rsp, err := c.ListUserMfaVerifications(ctx, userId, reqEditors...)
+func (c *ClientWithResponses) ListUserMfaVerificationsWithResponse(ctx context.Context, userId UserId, params *ListUserMfaVerificationsParams, reqEditors ...RequestEditorFn) (*ListUserMfaVerificationsResponse, error) {
+	rsp, err := c.ListUserMfaVerifications(ctx, userId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -67881,7 +68812,7 @@ func (c *ClientWithResponses) ListUserMfaVerificationsWithResponse(ctx context.C
 
 // CreateUserMfaVerificationWithBodyWithResponse Create an MFA verification for a user
 //
-// Create a new MFA verification for a given user ID.
+// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67896,7 +68827,7 @@ func (c *ClientWithResponses) CreateUserMfaVerificationWithBodyWithResponse(ctx 
 
 // CreateUserMfaVerificationWithResponse Create an MFA verification for a user
 //
-// Create a new MFA verification for a given user ID.
+// Create a new MFA verification for a given user ID. `EmailVerificationCode` and `PhoneVerificationCode` enroll the user's primary email or phone number in verification code MFA; the user must have the matching primary identifier, and can enroll each only once.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67941,7 +68872,7 @@ func (c *ClientWithResponses) ListUserOrganizationsWithResponse(ctx context.Cont
 
 // UpdateUserPasswordWithBodyWithResponse Update user password
 //
-// Update user password for the given ID.
+// Update the password for the given user ID. The new password can be used to sign in as that user.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67956,7 +68887,7 @@ func (c *ClientWithResponses) UpdateUserPasswordWithBodyWithResponse(ctx context
 
 // UpdateUserPasswordWithResponse Update user password
 //
-// Update user password for the given ID.
+// Update the password for the given user ID. The new password can be used to sign in as that user.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -68001,7 +68932,7 @@ func (c *ClientWithResponses) UpdateUserPasswordExpirationWithResponse(ctx conte
 
 // VerifyUserPasswordWithBodyWithResponse Verify user password
 //
-// Test if the given password matches the user's password.
+// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -68016,7 +68947,7 @@ func (c *ClientWithResponses) VerifyUserPasswordWithBodyWithResponse(ctx context
 
 // VerifyUserPasswordWithResponse Verify user password
 //
-// Test if the given password matches the user's password.
+// Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -68732,11 +69663,12 @@ func ParseGetWellKnownExperienceResponse(rsp *http.Response) (*GetWellKnownExper
 				LogoUrl     *string `json:"logoUrl,omitempty"`
 			} `json:"branding"`
 			CaptchaConfig *struct {
-				Domain   *string                                                     `json:"domain,omitempty"`
-				Endpoint *string                                                     `json:"endpoint,omitempty"`
-				Mode     *GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode `json:"mode,omitempty"`
-				SiteKey  string                                                      `json:"siteKey"`
-				Type     GetWellKnownExperience200JSONResponseBodyCaptchaConfigType  `json:"type"`
+				ApiEndpoint *GetWellKnownExperience200JSONResponseBodyCaptchaConfigApiEndpoint `json:"apiEndpoint,omitempty"`
+				Domain      *string                                                            `json:"domain,omitempty"`
+				Endpoint    *string                                                            `json:"endpoint,omitempty"`
+				Mode        *GetWellKnownExperience200JSONResponseBodyCaptchaConfigMode        `json:"mode,omitempty"`
+				SiteKey     string                                                             `json:"siteKey"`
+				Type        GetWellKnownExperience200JSONResponseBodyCaptchaConfigType         `json:"type"`
 			} `json:"captchaConfig,omitempty"`
 			CaptchaPolicy struct {
 				Enabled *bool `json:"enabled,omitempty"`
@@ -68870,9 +69802,13 @@ func ParseGetWellKnownExperienceResponse(rsp *http.Response) (*GetWellKnownExper
 				FallbackLanguage GetWellKnownExperience200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 			} `json:"languageInfo"`
 			Mfa struct {
-				Factors                       []GetWellKnownExperience200JSONResponseBodyMfaFactors                      `json:"factors"`
-				OrganizationRequiredMfaPolicy *GetWellKnownExperience200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-				Policy                        GetWellKnownExperience200JSONResponseBodyMfaPolicy                         `json:"policy"`
+				Factors                         []GetWellKnownExperience200JSONResponseBodyMfaFactors                      `json:"factors"`
+				OrganizationRequiredMfaPolicy   *GetWellKnownExperience200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+				Policy                          GetWellKnownExperience200JSONResponseBodyMfaPolicy                         `json:"policy"`
+				SkipAdditionalBindingSuggestion *bool                                                                      `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+				// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+				VerificationCodeEnrollment *GetWellKnownExperience200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 			} `json:"mfa"`
 			PasskeySignIn struct {
 				AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -69064,11 +70000,12 @@ func ParseGetSignInExperienceConfigResponse(rsp *http.Response) (*GetSignInExper
 				LogoUrl     *string `json:"logoUrl,omitempty"`
 			} `json:"branding"`
 			CaptchaConfig *struct {
-				Domain   *string                                                        `json:"domain,omitempty"`
-				Endpoint *string                                                        `json:"endpoint,omitempty"`
-				Mode     *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode `json:"mode,omitempty"`
-				SiteKey  string                                                         `json:"siteKey"`
-				Type     GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType  `json:"type"`
+				ApiEndpoint *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigApiEndpoint `json:"apiEndpoint,omitempty"`
+				Domain      *string                                                               `json:"domain,omitempty"`
+				Endpoint    *string                                                               `json:"endpoint,omitempty"`
+				Mode        *GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigMode        `json:"mode,omitempty"`
+				SiteKey     string                                                                `json:"siteKey"`
+				Type        GetSignInExperienceConfig200JSONResponseBodyCaptchaConfigType         `json:"type"`
 			} `json:"captchaConfig,omitempty"`
 			CaptchaPolicy struct {
 				Enabled *bool `json:"enabled,omitempty"`
@@ -69202,9 +70139,13 @@ func ParseGetSignInExperienceConfigResponse(rsp *http.Response) (*GetSignInExper
 				FallbackLanguage GetSignInExperienceConfig200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 			} `json:"languageInfo"`
 			Mfa struct {
-				Factors                       []GetSignInExperienceConfig200JSONResponseBodyMfaFactors                      `json:"factors"`
-				OrganizationRequiredMfaPolicy *GetSignInExperienceConfig200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-				Policy                        GetSignInExperienceConfig200JSONResponseBodyMfaPolicy                         `json:"policy"`
+				Factors                         []GetSignInExperienceConfig200JSONResponseBodyMfaFactors                      `json:"factors"`
+				OrganizationRequiredMfaPolicy   *GetSignInExperienceConfig200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+				Policy                          GetSignInExperienceConfig200JSONResponseBodyMfaPolicy                         `json:"policy"`
+				SkipAdditionalBindingSuggestion *bool                                                                         `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+				// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+				VerificationCodeEnrollment *GetSignInExperienceConfig200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 			} `json:"mfa"`
 			PasskeySignIn struct {
 				AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -71538,6 +72479,9 @@ func ParseGetCimdConfigResponse(rsp *http.Response) (*GetCimdConfigResponse, err
 			// AddConsentPromptForOfflineAccess Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`.
 			AddConsentPromptForOfflineAccess *bool `json:"addConsentPromptForOfflineAccess,omitempty"`
 			Enabled                          bool  `json:"enabled"`
+
+			// RefreshTokenTtlInDays The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days.
+			RefreshTokenTtlInDays *float32 `json:"refreshTokenTtlInDays,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -71574,6 +72518,9 @@ func ParseUpdateCimdConfigResponse(rsp *http.Response) (*UpdateCimdConfigRespons
 			// AddConsentPromptForOfflineAccess Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`.
 			AddConsentPromptForOfflineAccess *bool `json:"addConsentPromptForOfflineAccess,omitempty"`
 			Enabled                          bool  `json:"enabled"`
+
+			// RefreshTokenTtlInDays The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days.
+			RefreshTokenTtlInDays *float32 `json:"refreshTokenTtlInDays,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -73996,11 +74943,15 @@ func ParseGetInteractionResponse(rsp *http.Response) (*GetInteractionResponse, e
 					Issuer         string                 `json:"issuer"`
 					SsoConnectorId string                 `json:"ssoConnectorId"`
 				} `json:"enterpriseSsoIdentity,omitempty"`
-				JitOrganizationIds *[]string `json:"jitOrganizationIds,omitempty"`
-				Name               *string   `json:"name,omitempty"`
-				PrimaryEmail       *string   `json:"primaryEmail,omitempty"`
-				PrimaryPhone       *string   `json:"primaryPhone,omitempty"`
-				Profile            *struct {
+				JitOrganizationIds   *[]string `json:"jitOrganizationIds,omitempty"`
+				JitOrganizationRoles *[]struct {
+					OrganizationId      string   `json:"organizationId"`
+					OrganizationRoleIds []string `json:"organizationRoleIds"`
+				} `json:"jitOrganizationRoles,omitempty"`
+				Name         *string `json:"name,omitempty"`
+				PrimaryEmail *string `json:"primaryEmail,omitempty"`
+				PrimaryPhone *string `json:"primaryPhone,omitempty"`
+				Profile      *struct {
 					Address *struct {
 						Country       *string `json:"country,omitempty"`
 						Formatted     *string `json:"formatted,omitempty"`
@@ -75569,15 +76520,24 @@ func ParseListHookRecentLogsResponse(rsp *http.Response) (*ListHookRecentLogsRes
 			Id        string  `json:"id"`
 			Key       string  `json:"key"`
 			Payload   struct {
-				ApplicationId   *string                                              `json:"applicationId,omitempty"`
-				CimdClientId    *string                                              `json:"cimdClientId,omitempty"`
-				Error           *ListHookRecentLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-				Ip              *string                                              `json:"ip,omitempty"`
-				Key             string                                               `json:"key"`
-				Params          *map[string]interface{}                              `json:"params,omitempty"`
-				Result          ListHookRecentLogs200JSONResponseBodyPayloadResult   `json:"result"`
-				SessionId       *string                                              `json:"sessionId,omitempty"`
-				UserAgent       *string                                              `json:"userAgent,omitempty"`
+				ApplicationId *string `json:"applicationId,omitempty"`
+
+				// Attempts The number of delivery attempts made for this webhook event.
+				Attempts     *float32                                             `json:"attempts,omitempty"`
+				CimdClientId *string                                              `json:"cimdClientId,omitempty"`
+				Error        *ListHookRecentLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+				Ip           *string                                              `json:"ip,omitempty"`
+				Key          string                                               `json:"key"`
+
+				// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+				NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+				Params        *map[string]interface{} `json:"params,omitempty"`
+
+				// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+				RedeliveredFrom *string                                            `json:"redeliveredFrom,omitempty"`
+				Result          ListHookRecentLogs200JSONResponseBodyPayloadResult `json:"result"`
+				SessionId       *string                                            `json:"sessionId,omitempty"`
+				UserAgent       *string                                            `json:"userAgent,omitempty"`
 				UserAgentParsed *struct {
 					Browser *struct {
 						Major   *string `json:"major,omitempty"`
@@ -75652,6 +76612,56 @@ func ParseListHookRecentLogsResponse(rsp *http.Response) (*ListHookRecentLogsRes
 	return response, nil
 }
 
+// ParseCreateHookRecentLogRedeliverResponse parses an HTTP response from a CreateHookRecentLogRedeliverWithResponse call
+func ParseCreateHookRecentLogRedeliverResponse(rsp *http.Response) (*CreateHookRecentLogRedeliverResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateHookRecentLogRedeliverResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			// LogId The ID of the new redelivery log entry. It can be retrieved immediately and has zero attempts until the first attempt finishes.
+			LogId string `json:"logId"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 409:
+		break // No content-type
+
+	case rsp.StatusCode == 422:
+		break // No content-type
+
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParseUpdateHookSigningKeyResponse parses an HTTP response from a UpdateHookSigningKeyWithResponse call
 func ParseUpdateHookSigningKeyResponse(rsp *http.Response) (*UpdateHookSigningKeyResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -75720,6 +76730,48 @@ func ParseCreateHookTestResponse(rsp *http.Response) (*CreateHookTestResponse, e
 	return response, nil
 }
 
+// ParseDeleteLogsResponse parses an HTTP response from a DeleteLogsWithResponse call
+func ParseDeleteLogsResponse(rsp *http.Response) (*DeleteLogsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteLogsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			DeletedCount float32 `json:"deletedCount"`
+			DeletedRange *struct {
+				Newest float32 `json:"newest"`
+				Oldest float32 `json:"oldest"`
+			} `json:"deletedRange,omitempty"`
+			HasMore bool `json:"hasMore"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParseListLogsResponse parses an HTTP response from a ListLogsWithResponse call
 func ParseListLogsResponse(rsp *http.Response) (*ListLogsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -75740,15 +76792,24 @@ func ParseListLogsResponse(rsp *http.Response) (*ListLogsResponse, error) {
 			Id        string  `json:"id"`
 			Key       string  `json:"key"`
 			Payload   struct {
-				ApplicationId   *string                                    `json:"applicationId,omitempty"`
-				CimdClientId    *string                                    `json:"cimdClientId,omitempty"`
-				Error           *ListLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-				Ip              *string                                    `json:"ip,omitempty"`
-				Key             string                                     `json:"key"`
-				Params          *map[string]interface{}                    `json:"params,omitempty"`
-				Result          ListLogs200JSONResponseBodyPayloadResult   `json:"result"`
-				SessionId       *string                                    `json:"sessionId,omitempty"`
-				UserAgent       *string                                    `json:"userAgent,omitempty"`
+				ApplicationId *string `json:"applicationId,omitempty"`
+
+				// Attempts The number of delivery attempts made for this webhook event.
+				Attempts     *float32                                   `json:"attempts,omitempty"`
+				CimdClientId *string                                    `json:"cimdClientId,omitempty"`
+				Error        *ListLogs200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+				Ip           *string                                    `json:"ip,omitempty"`
+				Key          string                                     `json:"key"`
+
+				// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+				NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+				Params        *map[string]interface{} `json:"params,omitempty"`
+
+				// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+				RedeliveredFrom *string                                  `json:"redeliveredFrom,omitempty"`
+				Result          ListLogs200JSONResponseBodyPayloadResult `json:"result"`
+				SessionId       *string                                  `json:"sessionId,omitempty"`
+				UserAgent       *string                                  `json:"userAgent,omitempty"`
 				UserAgentParsed *struct {
 					Browser *struct {
 						Major   *string `json:"major,omitempty"`
@@ -75804,6 +76865,13 @@ func ParseListLogsResponse(rsp *http.Response) (*ListLogsResponse, error) {
 			}
 			headers.Link = &value
 		}
+		if values := rsp.Header.Values("Next-Cursor"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Next-Cursor", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.NextCursor = &value
+		}
 		if values := rsp.Header.Values("Total-Number"); len(values) > 0 {
 			var value int
 			if err := runtime.BindStyledParameterWithOptions("simple", "Total-Number", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
@@ -75844,15 +76912,24 @@ func ParseGetLogResponse(rsp *http.Response) (*GetLogResponse, error) {
 			Id        string  `json:"id"`
 			Key       string  `json:"key"`
 			Payload   struct {
-				ApplicationId   *string                                  `json:"applicationId,omitempty"`
-				CimdClientId    *string                                  `json:"cimdClientId,omitempty"`
-				Error           *GetLog200JSONResponseBody_Payload_Error `json:"error,omitempty"`
-				Ip              *string                                  `json:"ip,omitempty"`
-				Key             string                                   `json:"key"`
-				Params          *map[string]interface{}                  `json:"params,omitempty"`
-				Result          GetLog200JSONResponseBodyPayloadResult   `json:"result"`
-				SessionId       *string                                  `json:"sessionId,omitempty"`
-				UserAgent       *string                                  `json:"userAgent,omitempty"`
+				ApplicationId *string `json:"applicationId,omitempty"`
+
+				// Attempts The number of delivery attempts made for this webhook event.
+				Attempts     *float32                                 `json:"attempts,omitempty"`
+				CimdClientId *string                                  `json:"cimdClientId,omitempty"`
+				Error        *GetLog200JSONResponseBody_Payload_Error `json:"error,omitempty"`
+				Ip           *string                                  `json:"ip,omitempty"`
+				Key          string                                   `json:"key"`
+
+				// NextAttemptAt The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.
+				NextAttemptAt *float32                `json:"nextAttemptAt,omitempty"`
+				Params        *map[string]interface{} `json:"params,omitempty"`
+
+				// RedeliveredFrom The ID of the failed webhook log entry that this manual redelivery was triggered from.
+				RedeliveredFrom *string                                `json:"redeliveredFrom,omitempty"`
+				Result          GetLog200JSONResponseBodyPayloadResult `json:"result"`
+				SessionId       *string                                `json:"sessionId,omitempty"`
+				UserAgent       *string                                `json:"userAgent,omitempty"`
 				UserAgentParsed *struct {
 					Browser *struct {
 						Major   *string `json:"major,omitempty"`
@@ -76419,8 +77496,11 @@ func ParseGetMfaSettingsResponse(rsp *http.Response) (*GetMfaSettingsResponse, e
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Enabled         *bool `json:"enabled,omitempty"`
-			SkipMfaOnSignIn bool  `json:"skipMfaOnSignIn"`
+			Enabled *bool `json:"enabled,omitempty"`
+
+			// Required Whether MFA verification on sign-in is required for the user by the MFA policy, a per-user requirement, or an organization. When `true`, `skipMfaOnSignIn` and `enabled` do not turn off MFA verification.
+			Required        bool `json:"required"`
+			SkipMfaOnSignIn bool `json:"skipMfaOnSignIn"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -76457,8 +77537,11 @@ func ParseUpdateMfaSettingsResponse(rsp *http.Response) (*UpdateMfaSettingsRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Enabled         *bool `json:"enabled,omitempty"`
-			SkipMfaOnSignIn bool  `json:"skipMfaOnSignIn"`
+			Enabled *bool `json:"enabled,omitempty"`
+
+			// Required Whether MFA verification on sign-in is required for the user by the MFA policy, a per-user requirement, or an organization. When `true`, `skipMfaOnSignIn` and `enabled` do not turn off MFA verification.
+			Required        bool `json:"required"`
+			SkipMfaOnSignIn bool `json:"skipMfaOnSignIn"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -77158,6 +78241,12 @@ func ParseListOneTimeTokensResponse(rsp *http.Response) (*ListOneTimeTokensRespo
 			Context struct {
 				InteractionEvent   *ListOneTimeTokens200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 				JitOrganizationIds *[]string                                                    `json:"jitOrganizationIds,omitempty"`
+
+				// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+				JitOrganizationRoles *[]struct {
+					OrganizationId      string   `json:"organizationId"`
+					OrganizationRoleIds []string `json:"organizationRoleIds"`
+				} `json:"jitOrganizationRoles,omitempty"`
 			} `json:"context"`
 			CreatedAt float32                                    `json:"createdAt"`
 			Email     string                                     `json:"email"`
@@ -77205,6 +78294,12 @@ func ParseAddOneTimeTokensResponse(rsp *http.Response) (*AddOneTimeTokensRespons
 			Context struct {
 				InteractionEvent   *AddOneTimeTokens201JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 				JitOrganizationIds *[]string                                                   `json:"jitOrganizationIds,omitempty"`
+
+				// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+				JitOrganizationRoles *[]struct {
+					OrganizationId      string   `json:"organizationId"`
+					OrganizationRoleIds []string `json:"organizationRoleIds"`
+				} `json:"jitOrganizationRoles,omitempty"`
 			} `json:"context"`
 			CreatedAt float32                                   `json:"createdAt"`
 			Email     string                                    `json:"email"`
@@ -77252,6 +78347,12 @@ func ParseVerifyOneTimeTokenResponse(rsp *http.Response) (*VerifyOneTimeTokenRes
 			Context struct {
 				InteractionEvent   *VerifyOneTimeToken200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 				JitOrganizationIds *[]string                                                     `json:"jitOrganizationIds,omitempty"`
+
+				// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+				JitOrganizationRoles *[]struct {
+					OrganizationId      string   `json:"organizationId"`
+					OrganizationRoleIds []string `json:"organizationRoleIds"`
+				} `json:"jitOrganizationRoles,omitempty"`
 			} `json:"context"`
 			CreatedAt float32                                     `json:"createdAt"`
 			Email     string                                      `json:"email"`
@@ -77318,6 +78419,12 @@ func ParseGetOneTimeTokenResponse(rsp *http.Response) (*GetOneTimeTokenResponse,
 			Context struct {
 				InteractionEvent   *GetOneTimeToken200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 				JitOrganizationIds *[]string                                                  `json:"jitOrganizationIds,omitempty"`
+
+				// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+				JitOrganizationRoles *[]struct {
+					OrganizationId      string   `json:"organizationId"`
+					OrganizationRoleIds []string `json:"organizationRoleIds"`
+				} `json:"jitOrganizationRoles,omitempty"`
 			} `json:"context"`
 			CreatedAt float32                                  `json:"createdAt"`
 			Email     string                                   `json:"email"`
@@ -77368,6 +78475,12 @@ func ParseReplaceOneTimeTokenStatusResponse(rsp *http.Response) (*ReplaceOneTime
 			Context struct {
 				InteractionEvent   *ReplaceOneTimeTokenStatus200JSONResponseBodyContextInteractionEvent `json:"interactionEvent,omitempty"`
 				JitOrganizationIds *[]string                                                            `json:"jitOrganizationIds,omitempty"`
+
+				// JitOrganizationRoles The organization roles to assign to the user when the token is used, instead of the default JIT roles of the given organizations.
+				JitOrganizationRoles *[]struct {
+					OrganizationId      string   `json:"organizationId"`
+					OrganizationRoleIds []string `json:"organizationRoleIds"`
+				} `json:"jitOrganizationRoles,omitempty"`
 			} `json:"context"`
 			CreatedAt float32                                            `json:"createdAt"`
 			Email     string                                             `json:"email"`
@@ -81092,6 +82205,12 @@ func ParseGetSignInExpResponse(rsp *http.Response) (*GetSignInExpResponse, error
 				Factors                       []GetSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
 				OrganizationRequiredMfaPolicy *GetSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
 				Policy                        GetSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+
+				// SkipAdditionalBindingSuggestion Whether to skip suggesting another MFA factor to a user whose only MFA factor is the email, phone number, or passkey they can also sign in with. Defaults to `false`. Required MFA set-up is not affected.
+				SkipAdditionalBindingSuggestion *bool `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+				// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+				VerificationCodeEnrollment *GetSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 			} `json:"mfa"`
 			PasskeySignIn struct {
 				AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -81269,9 +82388,13 @@ func ParseUpdateSignInExpResponse(rsp *http.Response) (*UpdateSignInExpResponse,
 				FallbackLanguage UpdateSignInExp200JSONResponseBodyLanguageInfoFallbackLanguage `json:"fallbackLanguage"`
 			} `json:"languageInfo"`
 			Mfa struct {
-				Factors                       []UpdateSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
-				OrganizationRequiredMfaPolicy *UpdateSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
-				Policy                        UpdateSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+				Factors                         []UpdateSignInExp200JSONResponseBodyMfaFactors                      `json:"factors"`
+				OrganizationRequiredMfaPolicy   *UpdateSignInExp200JSONResponseBodyMfaOrganizationRequiredMfaPolicy `json:"organizationRequiredMfaPolicy,omitempty"`
+				Policy                          UpdateSignInExp200JSONResponseBodyMfaPolicy                         `json:"policy"`
+				SkipAdditionalBindingSuggestion *bool                                                               `json:"skipAdditionalBindingSuggestion,omitempty"`
+
+				// VerificationCodeEnrollment Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone.
+				VerificationCodeEnrollment *UpdateSignInExp200JSONResponseBodyMfaVerificationCodeEnrollment `json:"verificationCodeEnrollment,omitempty"`
 			} `json:"mfa"`
 			PasskeySignIn struct {
 				AllowAutofill     *bool `json:"allowAutofill,omitempty"`
@@ -82091,6 +83214,37 @@ func ParseGetSystemLicenseResponse(rsp *http.Response) (*GetSystemLicenseRespons
 				SamlApplicationsLimit *float32 `json:"samlApplicationsLimit"`
 			} `json:"quota"`
 			RefusalReason *string `json:"refusalReason,omitempty"`
+
+			// Usage The usage of this deployment across all tenants except the admin tenant, in UTC calendar months: the last full month and the current month so far. Absent when the usage could not be collected.
+			Usage *struct {
+				Mau struct {
+					LastMonth   float32 `json:"lastMonth"`
+					MonthToDate float32 `json:"monthToDate"`
+				} `json:"mau"`
+				Month               string `json:"month"`
+				MonthlyAccessTokens struct {
+					LastMonth   float32 `json:"lastMonth"`
+					MonthToDate float32 `json:"monthToDate"`
+				} `json:"monthlyAccessTokens"`
+				Tenants float32 `json:"tenants"`
+			} `json:"usage,omitempty"`
+
+			// UsageLimits The advisory usage limits signed into the license key. Exceeding one only raises a usage warning and never blocks anything. An absent or `null` limit means the metric is only reported.
+			UsageLimits *struct {
+				Mau                   *float32 `json:"mau,omitempty"`
+				MonthlyAccessTokens   *float32 `json:"monthlyAccessTokens,omitempty"`
+				ProductionDeployments *float32 `json:"productionDeployments,omitempty"`
+			} `json:"usageLimits,omitempty"`
+
+			// UsageReportingEnabled Whether the license refresh sends the usage of this deployment to Logto. Read-only: set the `SELF_HOSTED_LICENSE_USAGE_REPORTING_DISABLED` environment variable on every instance to disable it.
+			UsageReportingEnabled *bool `json:"usageReportingEnabled,omitempty"`
+
+			// UsageWarnings The usage metrics above their limits. MAU and access tokens are evaluated locally from the larger of the last full month and the month to date, so they also work offline and with usage reporting disabled. Notices returned by the license service with the last refresh, such as too many production deployments, are included for the other metrics.
+			UsageWarnings *[]struct {
+				Limit  float32 `json:"limit"`
+				Metric string  `json:"metric"`
+				Value  float32 `json:"value"`
+			} `json:"usageWarnings,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -82125,6 +83279,50 @@ func ParseInstallSystemLicenseResponse(rsp *http.Response) (*InstallSystemLicens
 	response := &InstallSystemLicenseResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
+	}
+
+	return response, nil
+}
+
+// ParseGetSystemLicenseUsageStatementResponse parses an HTTP response from a GetSystemLicenseUsageStatementWithResponse call
+func ParseGetSystemLicenseUsageStatementResponse(rsp *http.Response) (*GetSystemLicenseUsageStatementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSystemLicenseUsageStatementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Months []struct {
+				Mau                 float32 `json:"mau"`
+				Month               string  `json:"month"`
+				MonthlyAccessTokens float32 `json:"monthlyAccessTokens"`
+			} `json:"months"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	case rsp.StatusCode == 501:
+		break // No content-type
+
 	}
 
 	return response, nil
@@ -82236,14 +83434,18 @@ func ParseListUsersResponse(rsp *http.Response) (*ListUsersResponse, error) {
 				Details *map[string]interface{} `json:"details,omitempty"`
 				UserId  string                  `json:"userId"`
 			} `json:"identities"`
-			IsSuspended       bool                                           `json:"isSuspended"`
-			LastSignInAt      *float32                                       `json:"lastSignInAt"`
-			Name              *string                                        `json:"name"`
+			IsSuspended  bool     `json:"isSuspended"`
+			LastSignInAt *float32 `json:"lastSignInAt"`
+			Name         *string  `json:"name"`
+
+			// PasswordAlgorithm The algorithm used to hash the password. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set.
 			PasswordAlgorithm *ListUsers200JSONResponseBodyPasswordAlgorithm `json:"passwordAlgorithm,omitempty"`
-			PasswordDigest    *string                                        `json:"passwordDigest,omitempty"`
-			PrimaryEmail      *string                                        `json:"primaryEmail"`
-			PrimaryPhone      *string                                        `json:"primaryPhone"`
-			Profile           struct {
+
+			// PasswordDigest The hashed password of the user. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set.
+			PasswordDigest *string `json:"passwordDigest,omitempty"`
+			PrimaryEmail   *string `json:"primaryEmail"`
+			PrimaryPhone   *string `json:"primaryPhone"`
+			Profile        struct {
 				Address *struct {
 					Country       *string `json:"country,omitempty"`
 					Formatted     *string `json:"formatted,omitempty"`
@@ -82461,10 +83663,10 @@ func ParseGetUserResponse(rsp *http.Response) (*GetUserResponse, error) {
 			LastSignInAt *float32 `json:"lastSignInAt"`
 			Name         *string  `json:"name"`
 
-			// PasswordAlgorithm The algorithm used to hash the password. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set.
+			// PasswordAlgorithm The algorithm used to hash the password. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set.
 			PasswordAlgorithm *GetUser200JSONResponseBodyPasswordAlgorithm `json:"passwordAlgorithm,omitempty"`
 
-			// PasswordDigest The hashed password of the user. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set.
+			// PasswordDigest The hashed password of the user. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set.
 			PasswordDigest *string `json:"passwordDigest,omitempty"`
 			PrimaryEmail   *string `json:"primaryEmail"`
 			PrimaryPhone   *string `json:"primaryPhone"`
@@ -83395,13 +84597,28 @@ func ParseListUserMfaVerificationsResponse(rsp *http.Response) (*ListUserMfaVeri
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest []struct {
-			Agent       *string                                         `json:"agent,omitempty"`
-			CreatedAt   string                                          `json:"createdAt"`
-			Id          string                                          `json:"id"`
-			LastUsedAt  *string                                         `json:"lastUsedAt,omitempty"`
-			Name        *string                                         `json:"name,omitempty"`
-			RemainCodes *float32                                        `json:"remainCodes,omitempty"`
-			Type        ListUserMfaVerifications200JSONResponseBodyType `json:"type"`
+			Agent *string `json:"agent,omitempty"`
+
+			// Counter The last WebAuthn signature counter (`signCount`) seen for the credential. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+			Counter   *float32 `json:"counter,omitempty"`
+			CreatedAt string   `json:"createdAt"`
+
+			// CredentialId The base64url-encoded WebAuthn credential ID. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope. The credential's `userHandle` is the UTF-8 bytes of the path `userId`.
+			CredentialId *string `json:"credentialId,omitempty"`
+			Id           string  `json:"id"`
+			LastUsedAt   *string `json:"lastUsedAt,omitempty"`
+			Name         *string `json:"name,omitempty"`
+
+			// PublicKey The base64url-encoded COSE public key of the WebAuthn credential. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+			PublicKey   *string  `json:"publicKey,omitempty"`
+			RemainCodes *float32 `json:"remainCodes,omitempty"`
+
+			// RpId The relying party ID the WebAuthn credential was registered for. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope. Absent for credentials registered before it was recorded and not used to sign in since; such a credential is bound to the domain that served the sign-in page at registration, which may not be the current custom domain.
+			RpId *string `json:"rpId,omitempty"`
+
+			// Transports The transports the authenticator reported at registration. Present for WebAuthn verifications when `includeWebAuthnCredentials` is truthy and the caller has the `all` scope.
+			Transports *[]ListUserMfaVerifications200JSONResponseBodyTransports `json:"transports,omitempty"`
+			Type       ListUserMfaVerifications200JSONResponseBodyType          `json:"type"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err

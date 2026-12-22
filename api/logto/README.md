@@ -1,6 +1,6 @@
 # Logto Management API — vendored OpenAPI documents
 
-One file per Logto OSS version of the **support window**: the latest minor and the two before it, listed newest first
+One file per Logto OSS version of the **support window**: the latest minor and at least the two before it, listed newest first
 in [`versions.txt`](versions.txt). Each `<version>.openapi.json` is the document that version serves at
 `GET /api/swagger.json`, sorted and compacted with `jq -Sc`, dumped from a throwaway local Logto started with
 `ENDPOINT=http://localhost:3001`. Never edit one by hand: a hand-edited spec is a second source of truth.
@@ -37,7 +37,8 @@ carries no spec, only those fingerprints.
    task spec:diff FROM=1.46.0 TO=1.47.0
    ```
 
-3. Put the new version first in `versions.txt`, remove the oldest line and its file, run `task generate`, fix what
+3. Put the new version first in `versions.txt`, remove the oldest line and its files once no Logto you manage still
+   runs it (the operator is upgraded before its Logto, so both versions must be in the window), run `task generate`, fix what
    no longer compiles, then `task check` and the integration tests on every version of the window.
 4. One commit, and a release note naming the new window.
 

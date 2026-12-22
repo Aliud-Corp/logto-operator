@@ -79,3 +79,21 @@ func TestAThirdPartyApplicationOnARealLogto(t *testing.T) {
 	}
 	kindtest.Unchanged(t, p)
 }
+
+// On a real Logto: the rule then the switch, a replay plans nothing, and both are undone.
+func TestAnApplicationIsRestrictedOnARealLogto(t *testing.T) {
+	c := kindtest.Real(t)
+	u := kindtest.Unique(t)
+	doc := strings.NewReplacer("platform_admin", "it_admin_"+u, "Example Admin", "IT Admin "+u).Replace(restricted)
+	open := strings.Replace(doc, "{enabled: true, roles: [{name: it_admin_"+u+"}]}", "{enabled: false, roles: []}", 1)
+	for _, d := range []string{doc, open} {
+		if p := kindtest.Apply(t, c, kindtest.Spec(t, d), withRoles...); !p.Changed() {
+			t.Fatal("nothing was applied")
+		}
+		p, err := kindtest.Plan(c, kindtest.Spec(t, d), withRoles...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		kindtest.Unchanged(t, p)
+	}
+}

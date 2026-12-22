@@ -22,6 +22,145 @@
     "spec": {
       "description": "LogtoConfigSpec declares what the tool owns in one Logto tenant. Objects that reference each other are maps keyed\nby a local key (stable, ours), distinct from the Logto name (theirs, shown in the console).",
       "properties": {
+        "accountCenter": {
+          "description": "AccountCenter is what a person may change on their own account, through Logto's account API and pages.",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "fields": {
+              "description": "Fields a person may see or change; an omitted one is left as Logto has it.",
+              "properties": {
+                "avatar": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "customData": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "email": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "mfa": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "passkey": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "password": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "phone": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "profile": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "session": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "social": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "trustedDevice": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                },
+                "username": {
+                  "description": "AccountControl is what a person may do with a field of their account.",
+                  "enum": [
+                    "Off",
+                    "ReadOnly",
+                    "Edit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "webauthnRelatedOrigins": {
+              "description": "WebAuthnRelatedOrigins are the origins, besides Logto's own, that may register a passkey; exactly these.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
         "allowUntestedLogto": {
           "description": "AllowUntestedLogto lets the operator run against a Logto whose spec is none of the supported versions\n(logtoctl's --allow-untested-logto).",
           "type": "boolean"
@@ -30,6 +169,35 @@
           "additionalProperties": {
             "description": "Application is matched by its Logto name and never deleted or recreated.",
             "properties": {
+              "accessControl": {
+                "description": "AccessControl says who may sign in to a Native, SPA or Traditional application; when omitted, left as Logto has\nit.",
+                "properties": {
+                  "enabled": {
+                    "description": "Enabled restricts the application to the people a rule lets in; Logto needs at least one rule.",
+                    "type": "boolean"
+                  },
+                  "roles": {
+                    "description": "Roles are the global User roles whose holders may sign in, by Logto name; exactly these. When omitted, left\nas Logto has them.",
+                    "items": {
+                      "description": "RoleRef names an existing Logto global role by name.",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ],
+                "type": "object"
+              },
               "consentScopes": {
                 "description": "ConsentScopes are the scopes the consent screen of a third-party application may grant.",
                 "properties": {
@@ -951,6 +1119,118 @@
           "pattern": "^https?://",
           "type": "string"
         },
+        "idToken": {
+          "description": "IDToken is what an ID token carries beyond its standard claims.",
+          "properties": {
+            "extendedClaims": {
+              "description": "ExtendedClaims are the claims added to ID tokens, exactly these; an empty list adds none.",
+              "items": {
+                "description": "IDTokenClaim is an extended claim of an ID token.",
+                "enum": [
+                  "custom_data",
+                  "identities",
+                  "sso_identities",
+                  "roles",
+                  "organizations",
+                  "organization_data",
+                  "organization_roles"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "extendedClaims"
+          ],
+          "type": "object"
+        },
+        "jwtCustomizer": {
+          "description": "JWTCustomizer are the scripts that add claims to the tokens Logto issues.",
+          "properties": {
+            "accessToken": {
+              "description": "AccessToken is run for the tokens of people.",
+              "properties": {
+                "blockIssuanceOnError": {
+                  "description": "BlockIssuanceOnError refuses the token when the script fails; when omitted, left as Logto has it.",
+                  "type": "boolean"
+                },
+                "environmentVariables": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "EnvironmentVariables the script reads; not secrets, they are readable in Logto's console. Only the declared ones\nare owned: a variable an application writes at run time is left alone.",
+                  "type": "object"
+                },
+                "script": {
+                  "description": "TextSource is text written in the document, or read from a file relative to the document.",
+                  "properties": {
+                    "as": {
+                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "enum": [
+                        "text",
+                        "dataUri"
+                      ],
+                      "type": "string"
+                    },
+                    "fromFile": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "required": [
+                "script"
+              ],
+              "type": "object"
+            },
+            "clientCredentials": {
+              "description": "ClientCredentials is run for the tokens of machine-to-machine applications.",
+              "properties": {
+                "blockIssuanceOnError": {
+                  "description": "BlockIssuanceOnError refuses the token when the script fails; when omitted, left as Logto has it.",
+                  "type": "boolean"
+                },
+                "environmentVariables": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "EnvironmentVariables the script reads; not secrets, they are readable in Logto's console. Only the declared ones\nare owned: a variable an application writes at run time is left alone.",
+                  "type": "object"
+                },
+                "script": {
+                  "description": "TextSource is text written in the document, or read from a file relative to the document.",
+                  "properties": {
+                    "as": {
+                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "enum": [
+                        "text",
+                        "dataUri"
+                      ],
+                      "type": "string"
+                    },
+                    "fromFile": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "required": [
+                "script"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
         "mode": {
           "default": "Observe",
           "description": "Mode is what the operator does on each reconcile: Observe plans and reports drift (status Drifted), Apply\nreconciles Logto. logtoctl ignores it: its verb decides. Every environment starts in Observe.",
@@ -1075,7 +1355,7 @@
               "type": "boolean"
             },
             "keep": {
-              "description": "Keep lists objects never pruned, whatever the switches say: by name (organization scope and role, global role,\ncustom profile field), by name or indicator (resource), by id (connector, which has no name of its own).",
+              "description": "Keep lists objects never pruned, whatever the switches say: by name (organization scope and role, global role,\ncustom profile field, webhook), by name or indicator (resource), by id (connector, which has no name of its own).",
               "items": {
                 "type": "string"
               },
@@ -1092,6 +1372,9 @@
             },
             "roles": {
               "description": "Roles prunes global roles; a role holding a scope of Logto's Management API is never pruned.",
+              "type": "boolean"
+            },
+            "webhooks": {
               "type": "boolean"
             }
           },
@@ -1642,6 +1925,88 @@
             "type": "string"
           },
           "description": "Variables usable as ${name} in string fields of this spec.",
+          "type": "object"
+        },
+        "webhooks": {
+          "additionalProperties": {
+            "description": "Webhook is a URL Logto calls, signed with a key Logto generates. Its custom headers are not managed: they are left\nas Logto has them.",
+            "properties": {
+              "enabled": {
+                "description": "Enabled is true when omitted.",
+                "type": "boolean"
+              },
+              "events": {
+                "description": "Events the webhook is called on; the webhook listens to exactly these.",
+                "items": {
+                  "description": "WebhookEvent is an event of Logto.",
+                  "enum": [
+                    "PostRegister",
+                    "PostSignIn",
+                    "PostSignInAdaptiveMfaTriggered",
+                    "PostResetPassword",
+                    "User.Created",
+                    "User.Deleted",
+                    "User.Data.Updated",
+                    "User.SuspensionStatus.Updated",
+                    "TrustedDevice.Created",
+                    "TrustedDevice.Deleted",
+                    "Role.Created",
+                    "Role.Deleted",
+                    "Role.Data.Updated",
+                    "Role.Scopes.Updated",
+                    "Scope.Created",
+                    "Scope.Deleted",
+                    "Scope.Data.Updated",
+                    "Organization.Created",
+                    "Organization.Deleted",
+                    "Organization.Data.Updated",
+                    "Organization.Membership.Updated",
+                    "OrganizationRole.Created",
+                    "OrganizationRole.Deleted",
+                    "OrganizationRole.Data.Updated",
+                    "OrganizationRole.Scopes.Updated",
+                    "OrganizationScope.Created",
+                    "OrganizationScope.Deleted",
+                    "OrganizationScope.Data.Updated",
+                    "Identifier.Lockout",
+                    "Message.RateLimited",
+                    "Grant.LimitExceeded"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "name": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "signingKey": {
+                "description": "SigningKey publishes the key the receiver verifies the calls with; it is never rotated.",
+                "properties": {
+                  "publish": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "publish"
+                ],
+                "type": "object"
+              },
+              "url": {
+                "pattern": "^https?://",
+                "type": "string"
+              }
+            },
+            "required": [
+              "events",
+              "name",
+              "url"
+            ],
+            "type": "object"
+          },
+          "description": "Webhooks Logto calls on its events, matched by name.",
           "type": "object"
         }
       },

@@ -29,6 +29,36 @@ func TestEverySchemaRuleIsEnforced(t *testing.T) {
 		name, body, want string
 	}{
 		{
+			"access control of a machine",
+			"  applications:\n    a: {name: A, type: MachineToMachine, accessControl: {enabled: false}}\n",
+			"spec.applications.a.accessControl: applies to an application people sign in to",
+		},
+		{
+			"an access control that lets nobody in",
+			"  applications:\n    a: {name: A, type: SPA, accessControl: {enabled: true, roles: []}}\n",
+			"spec.applications.a.accessControl.roles: an enabled access control needs a rule",
+		},
+		{
+			"an access control by a machine role",
+			"  roles:\n    r: {name: R, description: d, type: MachineToMachine}\n  applications:\n    a: {name: A, type: SPA, accessControl: {enabled: true, roles: [{name: R}]}}\n",
+			`spec.applications.a.accessControl.roles[0]: "R" is a MachineToMachine role`,
+		},
+		{
+			"two webhooks of one name",
+			"  webhooks:\n    a: {name: H, url: https://a.example.test, events: [PostSignIn]}\n    b: {name: H, url: https://b.example.test, events: [PostSignIn]}\n",
+			`spec.webhooks.b: name "H" is already declared by spec.webhooks.a`,
+		},
+		{
+			"an unknown webhook event",
+			"  webhooks:\n    a: {name: H, url: https://a.example.test, events: [PostLunch]}\n",
+			"spec.webhooks.a.events.0: value is not one of the allowed values",
+		},
+		{
+			"an empty token script",
+			"  jwtCustomizer: {accessToken: {script: {value: \" \"}}}\n",
+			"spec.jwtCustomizer.accessToken.script: is empty",
+		},
+		{
 			"a connector of two kinds",
 			strings.Replace(smtpOK, "      smtp:\n", "      google: {clientId: {value: c}, clientSecret: {valueFrom: {env: S}}}\n      smtp:\n", 1),
 			"spec.connectors.smtp: must declare exactly one of smtp, google",

@@ -144,12 +144,17 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 	}.Plan(observed)
 }
 
-// grantedNames are the roles the document grants to applications, by Logto name.
+// grantedNames are the roles the document grants to applications or lets into one, by Logto name.
 func grantedNames(spec *v1alpha1.LogtoConfigSpec) map[string]bool {
 	out := map[string]bool{}
 	for _, a := range spec.Applications {
 		for _, r := range a.Roles {
 			out[r.Name] = true
+		}
+		if ac := a.AccessControl; ac != nil && ac.Roles != nil {
+			for _, r := range *ac.Roles {
+				out[r.Name] = true
+			}
 		}
 	}
 	return out

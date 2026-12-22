@@ -24,7 +24,7 @@ func TestEveryWriteAKindMakesIsInItsNeeds(t *testing.T) {
 	}
 	spec := &doc.Config.Spec
 	p := &spec.Prune
-	p.Connectors, p.CustomProfileFields, p.Resources, p.OrganizationScopes, p.OrganizationRoles, p.Roles = true, true, true, true, true, true
+	p.Connectors, p.CustomProfileFields, p.Resources, p.OrganizationScopes, p.OrganizationRoles, p.Roles, p.Webhooks = true, true, true, true, true, true, true
 	env := &engine.Env{Spec: spec}
 
 	needs := map[string]map[string]bool{} // package dir -> operations
@@ -41,7 +41,7 @@ func TestEveryWriteAKindMakesIsInItsNeeds(t *testing.T) {
 			needs[dir][n.OperationID] = true
 		}
 	}
-	write := regexp.MustCompile(`mgmt\.New((?:Create|Update|Delete|Replace|Assign)[A-Za-z]*?)Request(?:WithBody)?\(`)
+	write := regexp.MustCompile(`mgmt\.New((?:Create|Update|Upsert|Delete|Replace|Assign)[A-Za-z]*?)Request(?:WithBody)?\(`)
 	for dir, have := range needs {
 		files, _ := filepath.Glob(filepath.Join(dir, "*.go"))
 		for _, f := range files {

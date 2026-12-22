@@ -54,3 +54,16 @@ UpdateCimdConfig
 ListCimdUserConsentScopes
 AssignCimdUserConsentScopes
 DeleteCimdUserConsentScope
+ListHooks
+CreateHook
+UpdateHook
+DeleteHook
+GetJwtCustomizer
+UpsertJwtCustomizer
+UpdateJwtCustomizer
+GetIdTokenConfig
+UpsertIdTokenConfig
+GetAccountCenterSettings
+UpdateAccountCenterSettings
+GetApplicationAccessControl
+ReplaceApplicationAccessControl

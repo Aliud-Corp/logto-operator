@@ -40,7 +40,7 @@ func TestARouteTheFakeDoesNotModelAnswers501(t *testing.T) {
 	srv := httptest.NewServer(fake.Handler())
 	t.Cleanup(srv.Close)
 
-	res, err := clientFor(t, srv.URL, "boot", "boot-secret").ListHooksWithResponse(context.Background(), &mgmt.ListHooksParams{})
+	res, err := clientFor(t, srv.URL, "boot", "boot-secret").ListDomainsWithResponse(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}

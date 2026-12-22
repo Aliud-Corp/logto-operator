@@ -13,6 +13,7 @@ type wireApp struct {
 	IsThirdParty bool           `json:"isThirdParty"`
 	OIDC         map[string]any `json:"oidcClientMetadata"`
 	Custom       map[string]any `json:"customClientMetadata"`
+	Restricted   bool           `json:"appLevelAccessControlEnabled"`
 }
 
 type createApp struct {

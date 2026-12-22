@@ -142,6 +142,14 @@ spec:
       customClientMetadata:
         corsAllowedOrigins: ["https://app.${zone}"]
         alwaysIssueRefreshToken: true
+    admin:
+      name: Example Admin
+      type: SPA
+      description: The administration of the example platform
+      oidcClientMetadata:
+        redirectUris: ["https://admin.${zone}/callback"]
+      # Only the holders of the role may sign in.
+      accessControl: {enabled: true, roles: [{name: platform_admin}]}
     connector:
       # A third-party application: its users go through a consent screen, and its tokens are capped to the
       # consent scopes below. isThirdParty is set at creation and cannot change afterwards.
@@ -174,3 +182,22 @@ spec:
       resources:
         - {resource: app, scope: "event:read"}
       user: [profile, email]
+
+  webhooks:
+    app:
+      name: Example App
+      url: https://app.${zone}/hooks/logto
+      events: [PostResetPassword, User.Data.Updated]
+      signingKey: {publish: true}
+
+  jwtCustomizer:
+    accessToken:
+      script: {fromFile: reference/access-token.js}
+
+  idToken:
+    extendedClaims: [roles, organizations, organization_roles]
+
+  accountCenter:
+    enabled: true
+    fields: {name: Edit, email: Edit, password: Edit, mfa: Edit, session: Edit}
+    webauthnRelatedOrigins: ["https://app.${zone}"]

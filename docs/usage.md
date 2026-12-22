@@ -45,7 +45,8 @@ spec:
     tokenEndpoint: https://console.example.test # only for the m-default route (see below)
   variables: {zone: example.test}              # usable as ${zone} in string fields
   # connectors, customProfileFields, captchaProvider, signInExperience, resources, organizationScopes,
-  # organizationRoles, roles, applications, cimd: see examples/reference.yaml
+  # organizationRoles, roles, applications, cimd, webhooks, jwtCustomizer, idToken, accountCenter:
+  # see examples/reference.yaml
 ```
 
 - **Strict.** An unknown key fails with its path, and `${name}` only reads `spec.variables`. Every rule is checked
@@ -172,6 +173,48 @@ An apply that stops on an error says what it did: how many changes were applied,
 were never run. Nothing is rolled back: run `apply` again once the cause is fixed, it starts from what Logto holds.
 When the failure is transient (Logto overloaded, failing or unreachable), the message says a later apply may
 succeed.
+
+## Webhooks, tokens and the account center
+
+```yaml
+spec:
+  webhooks:
+    app:
+      name: Example App                       # what a webhook is matched by
+      url: https://app.example.test/hooks/logto
+      events: [PostResetPassword, User.Data.Updated]
+      signingKey: {publish: true}             # secret output webhooks.app.signingKey
+  jwtCustomizer:
+    accessToken:                              # the tokens of people; clientCredentials: those of machines
+      script: {fromFile: access-token.js}
+      environmentVariables: {MODE: strict}    # not secrets: the console shows them
+  idToken:
+    extendedClaims: [roles, organizations]    # exactly these
+  accountCenter:
+    enabled: true
+    fields: {name: Edit, email: ReadOnly}     # an omitted field is left as Logto has it
+    webauthnRelatedOrigins: ["https://app.example.test"]
+```
+
+- **Webhooks.** Logto generates the signing key; it is published like an M2M secret and never rotated, an adopted
+  webhook keeps its own. Custom headers are not managed: they stay as Logto has them. An undeclared webhook is deleted
+  only with `spec.prune.webhooks`.
+- **Token scripts.** An application may keep data of its own in a script's environment variables: the document owns
+  only the ones it declares. A document that declares none never sends any, so nothing written meanwhile can be lost.
+- An absent block is not managed at all.
+
+An application people sign in to can be restricted to the holders of global User roles:
+
+```yaml
+  applications:
+    admin:
+      name: Example Admin
+      type: SPA
+      accessControl: {enabled: true, roles: [{name: platform_admin}]}
+```
+
+`roles` is exact; omitted, the roles are left as Logto has them, like the rules by user or by organization, which
+the document cannot declare. A role that lets people in is never pruned.
 
 ## Third-party applications
 

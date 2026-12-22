@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.3.1...v0.4.0) (2026-12-22)
+
+
+### Features
+
+* **connectors:** add requireTLS and tls options to the SMTP connector ([#32](https://github.com/Aliud-Corp/logto-operator/issues/32)) ([18507cc](https://github.com/Aliud-Corp/logto-operator/commit/18507cc00ec8e63d3e910454ca70f451106d0c82))
+
 ## [0.3.1](https://github.com/Aliud-Corp/logto-operator/compare/v0.3.0...v0.3.1) (2026-12-18)
 
 

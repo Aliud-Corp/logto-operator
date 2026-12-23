@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* **sign-in:** add the remaining sign-in settings, the Google connector and the captcha provider ([#36](https://github.com/Aliud-Corp/logto-operator/issues/36)) ([a26c896](https://github.com/Aliud-Corp/logto-operator/commit/a26c8962d9900771ccc06f7a028e61755a0f0285))
+* **texts:** add e-mail templates and phrases by language ([#38](https://github.com/Aliud-Corp/logto-operator/issues/38)) ([6bcb270](https://github.com/Aliud-Corp/logto-operator/commit/6bcb270fac7c3879f6b941e19354fd6c7c3b765d))
+* **tokens:** add webhooks, token scripts, ID token claims, account center and application access control ([#37](https://github.com/Aliud-Corp/logto-operator/issues/37)) ([66ae883](https://github.com/Aliud-Corp/logto-operator/commit/66ae883345fd470710a2d33828e806c031af9494))
+
 ## [0.5.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.4.0...v0.5.0) (2026-12-22)
 
 

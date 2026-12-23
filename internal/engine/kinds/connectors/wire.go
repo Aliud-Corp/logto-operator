@@ -6,6 +6,7 @@ package connectors
 type wireConnector struct {
 	ID          string         `json:"id"`
 	ConnectorID string         `json:"connectorId"`
+	Type        string         `json:"type"` // Email, Sms or Social
 	Config      map[string]any `json:"config"`
 }
 
@@ -38,6 +39,13 @@ type smtpConfig struct {
 type smtpTLS struct {
 	CA         string `json:"ca,omitempty"`
 	Servername string `json:"servername,omitempty"`
+}
+
+// httpEmailConfig is the config of the HTTP e-mail connector; an empty authorization is removed from what Logto holds
+// (body).
+type httpEmailConfig struct {
+	Endpoint      string `json:"endpoint"`
+	Authorization string `json:"authorization,omitempty"`
 }
 
 type createConnector struct {

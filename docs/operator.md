@@ -26,7 +26,7 @@ a real Logto in a k3d cluster (`task e2e`).
 - A value that is not a secret (`credentials.clientId`, an SMTP `auth.user`, an SMTP `tls.ca`) may also be read with
   `configMapKeyRef` from a ConfigMap of the object's namespace, uncached, without annotation: whoever may create a
   LogtoConfig may send a ConfigMap of its namespace to Logto, so a ConfigMap holds nothing confidential. A secret
-  field (`clientSecret`, `auth.pass`) refuses it. A ConfigMap that cannot be read is `SecretNotReadable` like a Secret.
+  field (`clientSecret`, `auth.pass`, `authorization`) refuses it. A ConfigMap that cannot be read is `SecretNotReadable` like a Secret.
 
   ```yaml
   tls:

@@ -121,3 +121,36 @@ func TestOnARealLogtoTheGoogleConnector(t *testing.T) {
 		kindtest.Unchanged(t, p)
 	}
 }
+
+// On a real Logto: an HTTP e-mail connector takes the place of the SMTP one in one write, prune on, and back; its
+// authorization comes back in clear, so a changed one is drift, and one taken out of the document leaves Logto.
+func TestOnARealLogtoTheHTTPConnectorReplacesTheSMTPOne(t *testing.T) {
+	t.Setenv("TEST_SMTP_PASS", "first-password")
+	t.Setenv("TEST_MAIL_AUTHORIZATION", "Bearer first-token")
+	c := kindtest.Real(t)
+	u := kindtest.Unique(t)
+	smtp := strings.Replace(declared, "id: example-smtp", "id: it-smtp-"+u, 1)
+	http := strings.Replace(httpEmail, "id: example-http", "id: it-http-"+u, 1)
+	const prune = "  prune: {connectors: true}\n"
+	settle := func(doc string) {
+		t.Helper()
+		kindtest.Apply(t, c, kindtest.Spec(t, prune+doc), connectors.Kind{})
+		p, err := kindtest.Plan(c, kindtest.Spec(t, prune+doc), connectors.Kind{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		kindtest.Unchanged(t, p)
+	}
+	settle(smtp)
+	settle(http)
+	t.Setenv("TEST_MAIL_AUTHORIZATION", "Bearer second-token")
+	settle(http)
+	if got := realConfig(t, c, "it-http-"+u)["authorization"]; got != "Bearer second-token" {
+		t.Fatal("Logto did not store the declared authorization")
+	}
+	settle(strings.Replace(http, ", authorization: {valueFrom: {env: TEST_MAIL_AUTHORIZATION}}", "", 1))
+	if _, has := realConfig(t, c, "it-http-"+u)["authorization"]; has {
+		t.Fatal("Logto kept the authorization the document no longer declares")
+	}
+	settle(smtp)
+}

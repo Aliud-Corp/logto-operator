@@ -8,8 +8,9 @@ import (
 
 // The factory ids of the connectors the fake models.
 const (
-	SMTPFactory   = "simple-mail-transfer-protocol"
-	GoogleFactory = "google-universal"
+	SMTPFactory      = "simple-mail-transfer-protocol"
+	HTTPEmailFactory = "http-email"
+	GoogleFactory    = "google-universal"
 )
 
 // configIssues validates a config as its connector does.
@@ -17,6 +18,10 @@ func configIssues(factory string, config map[string]any) []object {
 	switch factory {
 	case SMTPFactory:
 		return smtpIssues(config)
+	case HTTPEmailFactory:
+		if str(config, "endpoint") == "" {
+			return []object{{"message": "Required", "path": []any{"endpoint"}}}
+		}
 	case GoogleFactory:
 		var issues []object
 		for _, k := range []string{"clientId", "clientSecret"} {
@@ -87,9 +92,16 @@ func invalidConfig(w http.ResponseWriter, issues []object) {
 
 func connectorView(o object) object {
 	v := copyObject(o)
-	if str(o, "connectorId") == GoogleFactory {
+	switch factory := str(o, "connectorId"); factory {
+	case GoogleFactory:
 		v["target"], v["type"], v["platform"] = "google", "Social", "Universal"
 		v["name"], v["description"] = object{"en": "Google"}, object{"en": "Google"}
+	case HTTPEmailFactory:
+		v["target"] = HTTPEmailFactory
+		v["name"], v["description"] = object{"en": "HTTP Email"}, object{"en": "HTTP Email"}
+	case SMTPFactory:
+	default:
+		v["target"], v["type"] = factory, "Social"
 	}
 	for k, d := range map[string]any{
 		"syncProfile": false, "enableTokenStorage": false, "metadata": object{}, "target": "smtp",
@@ -115,7 +127,8 @@ func (s *Server) ListConnectors(w http.ResponseWriter, _ *http.Request, _ mgmt.L
 	writeJSON(w, http.StatusOK, out)
 }
 
-// CreateConnector is POST /api/connectors; Logto accepts a declared id.
+// CreateConnector is POST /api/connectors; Logto accepts a declared id. A new e-mail connector takes the place of the
+// one Logto holds, whatever its factory (measured).
 func (s *Server) CreateConnector(w http.ResponseWriter, r *http.Request) {
 	body, ok := decode(w, r)
 	if !ok {
@@ -138,6 +151,13 @@ func (s *Server) CreateConnector(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	o := object{"id": id, "connectorId": str(body, "connectorId"), "config": config}
+	if connectorView(o)["type"] == "Email" {
+		for other, c := range s.connectors {
+			if connectorView(c)["type"] == "Email" {
+				delete(s.connectors, other)
+			}
+		}
+	}
 	s.connectors[id] = o
 	writeJSON(w, http.StatusOK, connectorView(o))
 }

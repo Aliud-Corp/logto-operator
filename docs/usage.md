@@ -87,6 +87,30 @@ spec:
 - `tls.ca` is a value source like `auth.user`: written in the document (`value`), or read from `env`, `file`, a
   Secret or, with the operator, a ConfigMap. A rotated CA is drift.
 
+## E-mails written by your own service
+
+With the `http-email` connector, Logto writes no e-mail: it posts each one to a service, which writes it and sends it.
+
+```yaml
+spec:
+  connectors:
+    mail:
+      id: example-http                               # not the id of the connector it replaces
+      connectorId: http-email
+      http:
+        endpoint: http://mailer.mail.svc/emails
+        authorization: {valueFrom: {env: MAILER_AUTHORIZATION}}   # operator: {secretKeyRef: {name: mailer, key: authorization}}
+```
+
+- Logto posts `{"to", "type", "payload"}` as JSON, plus `ip` when it knows it. `type` is a usage type (`SignIn`,
+  `Register`, ...) and `payload` holds the `code` or the `link`. An answer that is not a success is an error for the
+  person who asked for the code.
+- `authorization` is the **whole** value of the header, `Bearer ` included, sent as it is. It is a secret: masked in
+  plans, never read from a ConfigMap. Taken out of the document, it is removed from Logto.
+- **Logto holds one e-mail connector.** Creating one deletes the other, whatever its factory, in the same transaction:
+  going from SMTP to HTTP, or back, leaves no moment without a connector. The plan shows a `replaces` line, and
+  `prune.keep` does not prevent it. A document that declares two e-mail connectors is refused.
+
 ## Sign-in settings, Google and CAPTCHA
 
 `spec.signInExperience` owns only the keys it declares. Besides the look (`color`, `branding`, `customCss`,

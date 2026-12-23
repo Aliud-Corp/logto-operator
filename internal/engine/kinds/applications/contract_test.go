@@ -66,3 +66,13 @@ func TestTheDecodedFieldsExistInEveryVersion(t *testing.T) {
 		requireValid(t, c.op+" response fields", p, err)
 	}
 }
+
+func TestTheAccessControlBodiesAreValidForTheWholeWindow(t *testing.T) {
+	rules := accessRules{UserIDs: []string{}, UserRoleIDs: []string{"r"}, OrganizationIDs: []string{}, OrganizationRoleRules: []any{}}
+	p, err := contract.Request("ReplaceApplicationAccessControl", rules)
+	requireValid(t, "ReplaceApplicationAccessControl", p, err)
+	p, err = contract.ResponseFields("GetApplicationAccessControl", 200, rules)
+	requireValid(t, "GetApplicationAccessControl response fields", p, err)
+	p, err = contract.Request("UpdateApplication", accessSwitch{Enabled: true})
+	requireValid(t, "UpdateApplication (access control)", p, err)
+}

@@ -16,6 +16,10 @@
 - `PATCH /api/sign-in-exp` replaces a sub-object whole, drops an unknown social target or profile field without an
   error, turns a CAPTCHA on with no provider, and stores `mfa.policy: UserControlled` as `PromptAtSignInAndSignUp`
   (measured on 1.47.0). The plan refuses the references to nothing; the schema does not accept `UserControlled`.
+- `PATCH /api/configs/jwt-customizer/{type}` needs `script` and keeps the keys it does not carry (environment variables
+  included); its PUT replaces all. A self-hosted Logto runs the script at issuance (measured on 1.44.0 and 1.47.0).
+- `PATCH /api/account-center` replaces `fields` whole; `PATCH /api/hooks/{id}` replaces `config` whole and keeps the key.
+- An application's access control: rules before the switch when turning it on, the switch before the rules when off.
 - `GET /api/captcha-provider` answers 404 while there is none, and returns `secretKey` in clear; its PUT replaces all.
 - Logto generates application ids, organization ids and M2M secret values; none can be chosen through the API.
 - An e-mail sign-up identifier with `verify: true` is refused while no e-mail connector exists.

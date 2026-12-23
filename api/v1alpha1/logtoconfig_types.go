@@ -98,6 +98,127 @@ type LogtoConfigSpec struct {
 	// managed at all.
 	// +optional
 	CIMD *CIMD `json:"cimd,omitempty"`
+	// Webhooks Logto calls on its events, matched by name.
+	// +optional
+	Webhooks map[string]Webhook `json:"webhooks,omitempty"`
+	// JWTCustomizer are the scripts that add claims to the tokens Logto issues.
+	// +optional
+	JWTCustomizer *JWTCustomizer `json:"jwtCustomizer,omitempty"`
+	// IDToken is what an ID token carries beyond its standard claims.
+	// +optional
+	IDToken *IDToken `json:"idToken,omitempty"`
+	// AccountCenter is what a person may change on their own account, through Logto's account API and pages.
+	// +optional
+	AccountCenter *AccountCenter `json:"accountCenter,omitempty"`
+}
+
+// Webhook is a URL Logto calls, signed with a key Logto generates. Its custom headers are not managed: they are left
+// as Logto has them.
+type Webhook struct {
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=256
+	Name string `json:"name"`
+	// +kubebuilder:validation:Pattern=`^https?://`
+	URL string `json:"url"`
+	// Events the webhook is called on; the webhook listens to exactly these.
+	// +kubebuilder:validation:MinItems=1
+	Events []WebhookEvent `json:"events"`
+	// Enabled is true when omitted.
+	// +optional
+	Enabled *bool `json:"enabled,omitempty"`
+	// SigningKey publishes the key the receiver verifies the calls with; it is never rotated.
+	// +optional
+	SigningKey *WebhookSigningKey `json:"signingKey,omitempty"`
+}
+
+// WebhookSigningKey of a webhook.
+type WebhookSigningKey struct {
+	Publish bool `json:"publish"`
+}
+
+// WebhookEvent is an event of Logto.
+//
+// +kubebuilder:validation:Enum=PostRegister;PostSignIn;PostSignInAdaptiveMfaTriggered;PostResetPassword;User.Created;User.Deleted;User.Data.Updated;User.SuspensionStatus.Updated;TrustedDevice.Created;TrustedDevice.Deleted;Role.Created;Role.Deleted;Role.Data.Updated;Role.Scopes.Updated;Scope.Created;Scope.Deleted;Scope.Data.Updated;Organization.Created;Organization.Deleted;Organization.Data.Updated;Organization.Membership.Updated;OrganizationRole.Created;OrganizationRole.Deleted;OrganizationRole.Data.Updated;OrganizationRole.Scopes.Updated;OrganizationScope.Created;OrganizationScope.Deleted;OrganizationScope.Data.Updated;Identifier.Lockout;Message.RateLimited;Grant.LimitExceeded
+type WebhookEvent string
+
+// JWTCustomizer has one script per kind of token.
+type JWTCustomizer struct {
+	// AccessToken is run for the tokens of people.
+	// +optional
+	AccessToken *JWTScript `json:"accessToken,omitempty"`
+	// ClientCredentials is run for the tokens of machine-to-machine applications.
+	// +optional
+	ClientCredentials *JWTScript `json:"clientCredentials,omitempty"`
+}
+
+// JWTScript is a token script.
+type JWTScript struct {
+	Script TextSource `json:"script"`
+	// EnvironmentVariables the script reads; not secrets, they are readable in Logto's console. Only the declared ones
+	// are owned: a variable an application writes at run time is left alone.
+	// +optional
+	EnvironmentVariables map[string]string `json:"environmentVariables,omitempty"`
+	// BlockIssuanceOnError refuses the token when the script fails; when omitted, left as Logto has it.
+	// +optional
+	BlockIssuanceOnError *bool `json:"blockIssuanceOnError,omitempty"`
+}
+
+// IDToken settings.
+type IDToken struct {
+	// ExtendedClaims are the claims added to ID tokens, exactly these; an empty list adds none.
+	ExtendedClaims []IDTokenClaim `json:"extendedClaims"`
+}
+
+// IDTokenClaim is an extended claim of an ID token.
+//
+// +kubebuilder:validation:Enum=custom_data;identities;sso_identities;roles;organizations;organization_data;organization_roles
+type IDTokenClaim string
+
+// AccountCenter settings; an omitted one is left as Logto has it.
+type AccountCenter struct {
+	// +optional
+	Enabled *bool `json:"enabled,omitempty"`
+	// Fields a person may see or change; an omitted one is left as Logto has it.
+	// +optional
+	Fields *AccountCenterFields `json:"fields,omitempty"`
+	// WebAuthnRelatedOrigins are the origins, besides Logto's own, that may register a passkey; exactly these.
+	// +optional
+	WebAuthnRelatedOrigins *[]string `json:"webauthnRelatedOrigins,omitempty"`
+}
+
+// AccountControl is what a person may do with a field of their account.
+//
+// +kubebuilder:validation:Enum=Off;ReadOnly;Edit
+type AccountControl string
+
+// AccountCenterFields are the fields of an account.
+type AccountCenterFields struct {
+	// +optional
+	Name AccountControl `json:"name,omitempty"`
+	// +optional
+	Avatar AccountControl `json:"avatar,omitempty"`
+	// +optional
+	Profile AccountControl `json:"profile,omitempty"`
+	// +optional
+	Username AccountControl `json:"username,omitempty"`
+	// +optional
+	Email AccountControl `json:"email,omitempty"`
+	// +optional
+	Phone AccountControl `json:"phone,omitempty"`
+	// +optional
+	Password AccountControl `json:"password,omitempty"`
+	// +optional
+	MFA AccountControl `json:"mfa,omitempty"`
+	// +optional
+	Passkey AccountControl `json:"passkey,omitempty"`
+	// +optional
+	TrustedDevice AccountControl `json:"trustedDevice,omitempty"`
+	// +optional
+	Social AccountControl `json:"social,omitempty"`
+	// +optional
+	Session AccountControl `json:"session,omitempty"`
+	// +optional
+	CustomData AccountControl `json:"customData,omitempty"`
 }
 
 // Credentials of the Management API client.
@@ -178,8 +299,10 @@ type Prune struct {
 	// Roles prunes global roles; a role holding a scope of Logto's Management API is never pruned.
 	// +optional
 	Roles bool `json:"roles,omitempty"`
+	// +optional
+	Webhooks bool `json:"webhooks,omitempty"`
 	// Keep lists objects never pruned, whatever the switches say: by name (organization scope and role, global role,
-	// custom profile field), by name or indicator (resource), by id (connector, which has no name of its own).
+	// custom profile field, webhook), by name or indicator (resource), by id (connector, which has no name of its own).
 	// +optional
 	Keep []string `json:"keep,omitempty"`
 }
@@ -601,6 +724,20 @@ type Application struct {
 	// Secret of a MachineToMachine application: one usable secret is ensured and published, never rotated.
 	// +optional
 	Secret *ApplicationSecret `json:"secret,omitempty"`
+	// AccessControl says who may sign in to a Native, SPA or Traditional application; when omitted, left as Logto has
+	// it.
+	// +optional
+	AccessControl *AccessControl `json:"accessControl,omitempty"`
+}
+
+// AccessControl of an application. Rules by user or by organization are not managed: they are left as Logto has them.
+type AccessControl struct {
+	// Enabled restricts the application to the people a rule lets in; Logto needs at least one rule.
+	Enabled bool `json:"enabled"`
+	// Roles are the global User roles whose holders may sign in, by Logto name; exactly these. When omitted, left
+	// as Logto has them.
+	// +optional
+	Roles *[]RoleRef `json:"roles,omitempty"`
 }
 
 // CIMD is Logto's Client ID Metadata Document setting. Turning it on needs Logto's outbound SSRF protection to be on

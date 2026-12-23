@@ -256,6 +256,14 @@ func resolveFiles(cfg *v1alpha1.LogtoConfig, dir files) error {
 			text("spec.signInExperience.branding.darkFavicon", b.DarkFavicon)
 		}
 	}
+	if j := s.JWTCustomizer; j != nil {
+		if j.AccessToken != nil {
+			text("spec.jwtCustomizer.accessToken.script", &j.AccessToken.Script)
+		}
+		if j.ClientCredentials != nil {
+			text("spec.jwtCustomizer.clientCredentials.script", &j.ClientCredentials.Script)
+		}
+	}
 	for _, key := range sortedKeys(s.Connectors) {
 		c := s.Connectors[key]
 		if c.SMTP == nil {

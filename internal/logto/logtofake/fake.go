@@ -62,6 +62,11 @@ type Server struct {
 	cimd                  object   // the tenant's CIMD config
 	cimdConsent           *consent // the consent ceiling of its clients
 	cimdBlocked           bool
+	hooks                 *table
+	jwtScripts            map[string]object // by token type path
+	idToken               object
+	accountCenter         object
+	accessRules           map[string]object // app id -> access control rules
 }
 
 // New returns a fake that issues Management API tokens to the given client credentials only.

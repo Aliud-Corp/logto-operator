@@ -135,6 +135,11 @@ func (s *Server) UpdateApplication(w http.ResponseWriter, r *http.Request, id mg
 		notFound(w)
 		return
 	}
+	s.initTenant()
+	if body["appLevelAccessControlEnabled"] == true && noRule(s.rules(id)) {
+		refuseNoRule(w)
+		return
+	}
 	delete(body, "type")
 	merge(o, body)
 	writeJSON(w, http.StatusOK, o)

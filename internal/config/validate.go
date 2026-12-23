@@ -49,6 +49,8 @@ func Validate(cfg *v1alpha1.LogtoConfig) error {
 	v.roles(s)
 	v.applications(s)
 	v.cimd(s)
+	v.webhooks(s)
+	v.tokensAndAccount(s)
 	v.outputs(s)
 	if r := s.ResyncInterval; r != nil && r.Duration < MinResync {
 		v.add("spec.resyncInterval", "at least %s: every resync plans against Logto", MinResync)
@@ -171,6 +173,29 @@ func (v *validator) connectors(s *v1alpha1.LogtoConfigSpec) {
 				v.add(path+".smtp.templates", "the %s template is required by the SMTP connector", req)
 			}
 		}
+	}
+}
+
+func (v *validator) webhooks(s *v1alpha1.LogtoConfigSpec) {
+	uniqueBy(v, "spec.webhooks", s.Webhooks, "name", func(h v1alpha1.Webhook) string { return h.Name })
+	for _, k := range sortedKeys(s.Webhooks) {
+		noRepeat(v, "spec.webhooks."+k+".events", s.Webhooks[k].Events)
+	}
+}
+
+func (v *validator) tokensAndAccount(s *v1alpha1.LogtoConfigSpec) {
+	if j := s.JWTCustomizer; j != nil {
+		for name, script := range map[string]*v1alpha1.JWTScript{"accessToken": j.AccessToken, "clientCredentials": j.ClientCredentials} {
+			if script != nil && strings.TrimSpace(script.Script.Value) == "" {
+				v.add("spec.jwtCustomizer."+name+".script", "is empty")
+			}
+		}
+	}
+	if s.IDToken != nil {
+		noRepeat(v, "spec.idToken.extendedClaims", s.IDToken.ExtendedClaims)
+	}
+	if a := s.AccountCenter; a != nil && a.WebAuthnRelatedOrigins != nil {
+		noRepeat(v, "spec.accountCenter.webauthnRelatedOrigins", *a.WebAuthnRelatedOrigins)
 	}
 }
 
@@ -309,6 +334,17 @@ func (v *validator) applications(s *v1alpha1.LogtoConfigSpec) {
 			v.add(path, "roles and secret apply to a MachineToMachine application only")
 		}
 		v.grantable(s, path, a.Roles, "MachineToMachine", "an application")
+		if ac := a.AccessControl; ac != nil {
+			if a.Type == "MachineToMachine" {
+				v.add(path+".accessControl", "applies to an application people sign in to, not a MachineToMachine one")
+			}
+			if ac.Roles != nil {
+				v.grantable(s, path+".accessControl", *ac.Roles, "User", "access control")
+				if ac.Enabled && len(*ac.Roles) == 0 {
+					v.add(path+".accessControl.roles", "an enabled access control needs a rule: name a role, or omit the list to keep the rules Logto holds")
+				}
+			}
+		}
 		thirdParty := a.IsThirdParty != nil && *a.IsThirdParty
 		if thirdParty && a.Type == "MachineToMachine" {
 			v.add(path+".isThirdParty", "applies to a Native, SPA or Traditional application, not a MachineToMachine one")
@@ -330,6 +366,11 @@ func Outputs(s *v1alpha1.LogtoConfigSpec) (ids, secrets map[string]bool) {
 		ids["applications."+k+".id"] = true
 		if a.Secret != nil && a.Secret.Publish {
 			secrets["applications."+k+".secret"] = true
+		}
+	}
+	for k, h := range s.Webhooks {
+		if h.SigningKey != nil && h.SigningKey.Publish {
+			secrets["webhooks."+k+".signingKey"] = true
 		}
 	}
 	for k := range s.Resources {

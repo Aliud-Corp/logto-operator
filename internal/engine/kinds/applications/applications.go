@@ -78,6 +78,13 @@ func (Kind) Needs(env *engine.Env) ([]capability.Need, error) {
 				capability.Need{OperationID: "ListApplicationUserConsentScopes", Where: where + ".consentScopes"},
 				capability.Need{OperationID: "DeleteApplicationUserConsentScope", Where: where + ".consentScopes"})
 		}
+		if d.AccessControl != nil {
+			n, err := accessControlNeeds(d.AccessControl, where+".accessControl")
+			if err != nil {
+				return nil, err
+			}
+			needs = append(needs, n...)
+		}
 		if len(d.Roles) > 0 {
 			need, err := kindkit.Need("AssignApplicationRoles", where+".roles", assignRoles{RoleIDs: []string{}})
 			if err != nil {
@@ -97,6 +104,7 @@ type payload struct {
 	update  *updateApp
 	grant   []roles.Grant
 	consent consentscopes.Change
+	access  accessChange
 	publish bool
 }
 
@@ -138,9 +146,14 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 			for _, r := range d.Roles {
 				changes = append(changes, plan.Change{Field: "roles." + r.Name, To: "granted"})
 			}
+			access, accessChanges, err := planAccessControl(ctx, env, "spec.applications."+key, d, wireApp{}, held)
+			if err != nil {
+				return nil, err
+			}
+			changes = append(changes, accessChanges...)
 			return []plan.Op{{
 				Kind: Name, Key: key, Name: d.Name, Action: plan.Create, Changes: changes,
-				Payload: payload{key: key, d: d, create: true, grant: grant, consent: consent, publish: publish},
+				Payload: payload{key: key, d: d, create: true, grant: grant, consent: consent, access: access, publish: publish},
 			}}, nil
 		},
 		Update: func(key string, d v1alpha1.Application, have wireApp) ([]plan.Op, error) {
@@ -151,6 +164,15 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 			op, err := updateOp(ctx, env, "spec.applications."+key, key, d, have, grant, publish)
 			if err != nil {
 				return nil, err
+			}
+			access, accessChanges, err := planAccessControl(ctx, env, "spec.applications."+key, d, have, held)
+			if err != nil {
+				return nil, err
+			}
+			if len(accessChanges) > 0 {
+				p := op.Payload.(payload)
+				p.access = access
+				op.Payload, op.Changes, op.Action = p, append(op.Changes, accessChanges...), plan.Update
 			}
 			return []plan.Op{op}, nil
 		},
@@ -216,11 +238,11 @@ func updateOp(ctx context.Context, env *engine.Env, path, key string, d v1alpha1
 	return plan.Op{Kind: Name, Key: key, Name: d.Name, Action: kindkit.Action(changes), Changes: changes, Payload: p}, nil
 }
 
-// heldRoles are the roles Logto holds, by name, when an application grants any.
+// heldRoles are the roles Logto holds, by name, when an application grants any or lets any in.
 func heldRoles(ctx context.Context, env *engine.Env) (map[string]roles.Held, error) {
 	need := false
 	for _, a := range env.Spec.Applications {
-		need = need || len(a.Roles) > 0
+		need = need || len(a.Roles) > 0 || a.AccessControl != nil
 	}
 	if !need {
 		return nil, nil
@@ -321,6 +343,9 @@ func (Kind) Apply(ctx context.Context, env *engine.Env, op plan.Op) error {
 		if err := applyConsent(ctx, env, p.id, p.consent); err != nil {
 			return err
 		}
+	}
+	if err := applyAccessControl(ctx, env, p.id, p.access); err != nil {
+		return err
 	}
 	if !p.publish {
 		return nil

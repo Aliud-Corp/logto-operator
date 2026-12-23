@@ -154,7 +154,7 @@ spec:
     admin:
       name: Example Admin
       type: SPA
-      accessControl: {userRoles: [platformAdmin]}   # rule first, then enable (Logto answers 422 otherwise)
+      accessControl: {roles: [platformAdmin]}   # rule first, then enable (Logto answers 422 otherwise)
   webhooks:
     passwordReset: {name: ..., events: [PostResetPassword], url: https://app.${zone}/internal/logto/hooks, publishSigningKey: true}
   jwtCustomizer:
@@ -342,7 +342,7 @@ hand) or keeps it in its own database is the product's choice.
 | 3 | Organization id cannot be chosen (`POST /api/organizations` has no `id`) | spec, measured | out of scope anyway (organizations come from sign-up) |
 | 4 | No first credential without a credential | by construction | bootstrap is a manual step (section 7) |
 | 5 | Admin tenant (console users) unreachable with a default-tenant token | observed | section 8 |
-| 6 | JWT customizer: whether a self-hosted 1.44.0 actually runs the stored script at token issuance is **unproven** (observations disagree); `/api/configs/jwt-customizer/test` only proves the script runs | observed, conflicting | supported as a kind, gated by an integration test minting a real token; the `/test` endpoint proves the script runs, not that issuance uses it |
+| 6 | JWT customizer: a self-hosted Logto does run the stored script when it issues a token | measured (1.44.0, 1.47.0) | a kind, whose integration test mints a real token and reads its claims |
 | 7 | Connector `config`: a PATCH with a partial config is refused (the config is validated whole); `GET /api/connectors/{id}` returns `auth.pass` in clear | measured (1.44.0, 1.46.0) | the whole config is always sent; a changed password is drift seen by comparison (Q5 settled) |
 | 8 | No "managed-by" marker on resources, scopes, roles; no state file | spec | prune is opt-in per kind with a keep list |
 | 9 | Spec says `info.version: Cloud`: presence of a route is not proof it works on OSS (custom UI assets zip, domains, SAML apps, sentinel...) | spec | each kind enters scope only with an integration test |
@@ -450,7 +450,7 @@ small; switching later is a one-line `runs-on` change.
    so it is compared like any field (shown as `(sensitive)` in a plan); the whole config is always sent.
 6. ~~E-mail templates~~ — **decided**: connector `config.templates` in M1, `/api/email-templates` in M2.
 7. **CR deletion.** Leave Logto untouched (my pick, no finalizer) or prune everything the CR declared?
-8. **JWT customizer** (gap 6): keep it in M2 behind an integration test that mints a real token and decodes it?
+8. ~~JWT customizer~~ — **settled by measurement** (gap 6): the kind ships with a test that mints a token.
 9. **Admin console users** (section 8): spike in M5, or drop the requirement given the `m-admin` blast radius?
 10. **Where `LogtoConfig` CRs live**: rendered by each project and bumped into the deployment repository, or
     authored there. It decides who consumes the published ids.

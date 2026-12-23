@@ -8,6 +8,8 @@ import (
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/captchaprovider"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/cimd"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/connectors"
+	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/customphrases"
+	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/emailtemplates"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/idtoken"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/jwtcustomizer"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/organizations"
@@ -35,5 +37,7 @@ func All() []engine.Kind {
 		jwtcustomizer.Kind{},
 		idtoken.Kind{},
 		accountcenter.Kind{},
+		emailtemplates.Kind{},
+		customphrases.Kind{},
 	}
 }

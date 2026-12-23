@@ -129,6 +129,33 @@ func Field(changes []plan.Change, field, have, want string) []plan.Change {
 	return append(changes, plan.Change{Field: field, From: have, To: want})
 }
 
+// Text is Field for a text of several lines (a script, the body of an e-mail): the change shows how long each is and the
+// first line that differs, not the two texts.
+func Text(changes []plan.Change, field, have, want string) []plan.Change {
+	if have == want || (!strings.Contains(have, "\n") && !strings.Contains(want, "\n")) {
+		return Field(changes, field, have, want)
+	}
+	from, to := strings.Split(have, "\n"), strings.Split(want, "\n")
+	at := 0
+	for at < len(from) && at < len(to) && from[at] == to[at] {
+		at++
+	}
+	show := func(lines []string) string {
+		if at >= len(lines) {
+			return fmt.Sprintf("%d lines", len(lines))
+		}
+		line := []rune(lines[at])
+		if len(line) > 80 {
+			line = append(line[:80], '…')
+		}
+		return fmt.Sprintf("%d lines, line %d: %q", len(lines), at+1, string(line))
+	}
+	if have == "" {
+		return append(changes, plan.Change{Field: field, To: fmt.Sprintf("%d lines", len(to))})
+	}
+	return append(changes, plan.Change{Field: field, From: show(from), To: show(to)})
+}
+
 // Action is Update when there are changes, Noop otherwise.
 func Action(changes []plan.Change) plan.Action {
 	if len(changes) > 0 {

@@ -327,7 +327,7 @@ func templateChanges(next, have any) []plan.Change {
 			}
 			for _, k := range kindkit.Keys(keys) {
 				if !kindkit.Equal(wt[k], ht[k]) {
-					changes = append(changes, plan.Change{Field: field + "." + k, From: text(ht[k]), To: text(wt[k])})
+					changes = kindkit.Text(changes, field+"."+k, text(ht[k]), text(wt[k]))
 				}
 			}
 		}

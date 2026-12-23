@@ -164,18 +164,11 @@ func interpolate(root map[string]any) error {
 			}
 			return v
 		case string:
-			return varPattern.ReplaceAllStringFunc(v, func(m string) string {
-				if m == "$${" {
-					return "${"
-				}
-				name := m[2 : len(m)-1]
-				val, ok := vars[name]
-				if !ok {
-					errs = append(errs, fmt.Errorf("%s: ${%s} is not declared in spec.variables", path, name))
-					return m
-				}
-				return val
-			})
+			out, unknown := expand(v, vars)
+			for _, name := range unknown {
+				errs = append(errs, fmt.Errorf("%s: ${%s} is not declared in spec.variables", path, name))
+			}
+			return out
 		default:
 			return v
 		}
@@ -242,7 +235,7 @@ func resolveFiles(cfg *v1alpha1.LogtoConfig, dir files) error {
 		if ts == nil {
 			return
 		}
-		if err := resolveText(ts, dir); err != nil {
+		if err := resolveText(ts, dir, cfg.Spec.Variables); err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", path, err))
 		}
 	}
@@ -278,13 +271,71 @@ func resolveFiles(cfg *v1alpha1.LogtoConfig, dir files) error {
 		}
 		s.Connectors[key] = c
 	}
+	if e := s.EmailTemplates; e != nil {
+		items, err := readTemplates[v1alpha1.LocalizedEmailTemplate](e.FromDir, dir, func(t *v1alpha1.LocalizedEmailTemplate) *v1alpha1.TextSource { return &t.Content })
+		if err != nil {
+			errs = append(errs, fmt.Errorf("spec.emailTemplates: %w", err))
+		}
+		e.Items, e.FromDir = append(e.Items, items...), ""
+		for i := range e.Items {
+			text(fmt.Sprintf("spec.emailTemplates.items[%d].content", i), &e.Items[i].Content)
+		}
+	}
+	for _, tag := range sortedKeys(s.CustomPhrases) {
+		p := s.CustomPhrases[tag]
+		if err := resolvePhrases(&p, dir); err != nil {
+			errs = append(errs, fmt.Errorf("spec.customPhrases.%s: %w", tag, err))
+		}
+		s.CustomPhrases[tag] = p
+	}
 	return errors.Join(errs...)
 }
 
-func resolveText(ts *v1alpha1.TextSource, dir files) error {
+func resolvePhrases(p *v1alpha1.Phrases, dir files) error {
+	if p.FromFile == "" {
+		return nil
+	}
+	if p.Value != nil {
+		return errors.New("value and fromFile are exclusive")
+	}
+	b, err := dir.read(p.FromFile)
+	if err != nil {
+		return fmt.Errorf("fromFile: %w", err)
+	}
+	var tree map[string]any
+	if err := json.Unmarshal(b, &tree); err != nil {
+		return fmt.Errorf("fromFile %s: not a JSON object: %w", p.FromFile, err)
+	}
+	raw, err := json.Marshal(tree)
+	if err != nil {
+		return err
+	}
+	p.Value, p.FromFile = &v1alpha1.Free{Raw: raw}, ""
+	return nil
+}
+
+// expand replaces every ${name} of a text; it returns the names vars does not hold.
+func expand(text string, vars map[string]string) (string, []string) {
+	var unknown []string
+	out := varPattern.ReplaceAllStringFunc(text, func(m string) string {
+		if m == "$${" {
+			return "${"
+		}
+		name := m[2 : len(m)-1]
+		val, ok := vars[name]
+		if !ok {
+			unknown = append(unknown, name)
+			return m
+		}
+		return val
+	})
+	return out, unknown
+}
+
+func resolveText(ts *v1alpha1.TextSource, dir files, vars map[string]string) error {
 	if ts.FromFile == "" {
-		if ts.As == "dataUri" {
-			return errors.New("as: dataUri needs fromFile")
+		if ts.As == "dataUri" || ts.As == "interpolated" {
+			return fmt.Errorf("as: %s needs fromFile", ts.As)
 		}
 		return nil
 	}
@@ -295,52 +346,69 @@ func resolveText(ts *v1alpha1.TextSource, dir files) error {
 	if err != nil {
 		return fmt.Errorf("fromFile: %w", err)
 	}
-	if ts.As == "dataUri" {
+	switch ts.As {
+	case "dataUri":
 		mt := mime.TypeByExtension(filepath.Ext(ts.FromFile))
 		if mt == "" {
 			return fmt.Errorf("fromFile %s: unknown media type for a data URI", ts.FromFile)
 		}
 		mt, _, _ = strings.Cut(mt, ";")
 		ts.Value = "data:" + mt + ";base64," + base64.StdEncoding.EncodeToString(b)
-	} else {
+	case "interpolated":
+		text, unknown := expand(string(b), vars)
+		if len(unknown) > 0 {
+			return fmt.Errorf("fromFile %s: ${%s} is not declared in spec.variables", ts.FromFile, unknown[0])
+		}
+		ts.Value = text
+	default:
 		ts.Value = string(b)
 	}
 	ts.FromFile, ts.As = "", ""
 	return nil
 }
 
-// resolveTemplates reads <dir>/<fromDir>/*.json, one template per file, sorted by file name, appended to Items; a
-// template's content.fromFile is relative to its own file.
+// resolveTemplates appends the templates of fromDir to the items.
 func resolveTemplates(t *v1alpha1.EmailTemplates, dir files) error {
-	if t.FromDir == "" {
-		return nil
-	}
-	found, err := dir.glob(filepath.Join(t.FromDir, "*.json"))
+	items, err := readTemplates[v1alpha1.EmailTemplate](t.FromDir, dir, func(t *v1alpha1.EmailTemplate) *v1alpha1.TextSource { return &t.Content })
 	if err != nil {
-		return fmt.Errorf("fromDir: %w", err)
+		return err
+	}
+	t.Items, t.FromDir = append(t.Items, items...), ""
+	return nil
+}
+
+// readTemplates reads <dir>/<fromDir>/*.json, one template per file, sorted by file name; a template's
+// content.fromFile is relative to its own file.
+func readTemplates[T any](fromDir string, dir files, content func(*T) *v1alpha1.TextSource) ([]T, error) {
+	if fromDir == "" {
+		return nil, nil
+	}
+	found, err := dir.glob(filepath.Join(fromDir, "*.json"))
+	if err != nil {
+		return nil, fmt.Errorf("fromDir: %w", err)
 	}
 	if len(found) == 0 {
-		return fmt.Errorf("fromDir %s: no *.json template", t.FromDir)
+		return nil, fmt.Errorf("fromDir %s: no *.json template", fromDir)
 	}
 	sort.Strings(found)
+	var items []T
 	for _, f := range found {
 		b, err := dir.read(f)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		var item v1alpha1.EmailTemplate
+		var item T
 		dec := json.NewDecoder(strings.NewReader(string(b)))
 		dec.DisallowUnknownFields()
 		if err := dec.Decode(&item); err != nil {
-			return fmt.Errorf("%s: %w", filepath.Base(f), err)
+			return nil, fmt.Errorf("%s: %w", filepath.Base(f), err)
 		}
-		if item.Content.FromFile != "" {
-			item.Content.FromFile = filepath.Join(filepath.Dir(f), item.Content.FromFile)
+		if c := content(&item); c.FromFile != "" {
+			c.FromFile = filepath.Join(filepath.Dir(f), c.FromFile)
 		}
-		t.Items = append(t.Items, item)
+		items = append(items, item)
 	}
-	t.FromDir = ""
-	return nil
+	return items, nil
 }
 
 func sortedKeys[V any](m map[string]V) []string {

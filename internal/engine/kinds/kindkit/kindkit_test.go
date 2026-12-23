@@ -87,3 +87,22 @@ func TestOverlayByMatchesListItemsByKey(t *testing.T) {
 }
 
 func kindJSON(v any) string { return kindkit.JSON(v) }
+
+func TestATextShowsItsFirstDifferentLineNotTheTwoTexts(t *testing.T) {
+	for name, c := range map[string]struct{ have, want, from, to string }{
+		"a changed line":   {"a\nb\nc", "a\nx\nc", `3 lines, line 2: "b"`, `3 lines, line 2: "x"`},
+		"a final newline":  {"a\nb", "a\nb\n", "2 lines", `3 lines, line 3: ""`},
+		"a new text":       {"", "a\nb", "", "2 lines"},
+		"one line on each": {"a", "b", "a", "b"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := kindkit.Text(nil, "script", c.have, c.want)
+			if len(got) != 1 || got[0].From != c.from || got[0].To != c.to {
+				t.Fatalf("changes = %+v", got)
+			}
+		})
+	}
+	if got := kindkit.Text(nil, "script", "a\nb", "a\nb"); got != nil {
+		t.Fatalf("changes = %+v", got)
+	}
+}

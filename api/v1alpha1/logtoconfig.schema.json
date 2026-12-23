@@ -835,10 +835,11 @@
                               "description": "TextSource is text written in the document, or read from a file relative to the document.",
                               "properties": {
                                 "as": {
-                                  "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                                  "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                                   "enum": [
                                     "text",
-                                    "dataUri"
+                                    "dataUri",
+                                    "interpolated"
                                   ],
                                   "type": "string"
                                 },
@@ -1080,6 +1081,24 @@
           ],
           "type": "object"
         },
+        "customPhrases": {
+          "additionalProperties": {
+            "description": "Phrases of one language: written in the document, or read from a JSON file.",
+            "properties": {
+              "fromFile": {
+                "type": "string"
+              },
+              "value": {
+                "description": "Value is a tree of phrases, as Logto nests them ({action: {sign_in: Go}}).",
+                "type": "object",
+                "x-kubernetes-preserve-unknown-fields": true
+              }
+            },
+            "type": "object"
+          },
+          "description": "CustomPhrases are the words of the sign-in pages that replace Logto's, by language tag; a declared language holds\nexactly the declared phrases.",
+          "type": "object"
+        },
         "customProfileFields": {
           "additionalProperties": {
             "description": "CustomProfileField is a sign-up profile field, matched by its name.",
@@ -1111,6 +1130,81 @@
               "type"
             ],
             "type": "object"
+          },
+          "type": "object"
+        },
+        "emailTemplates": {
+          "description": "EmailTemplates are the tenant's e-mail templates by language, which Logto prefers to the ones of the connector.",
+          "properties": {
+            "fromDir": {
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "description": "LocalizedEmailTemplate is the template of one type of e-mail in one language.",
+                "properties": {
+                  "content": {
+                    "description": "TextSource is text written in the document, or read from a file relative to the document.",
+                    "properties": {
+                      "as": {
+                        "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
+                        "enum": [
+                          "text",
+                          "dataUri",
+                          "interpolated"
+                        ],
+                        "type": "string"
+                      },
+                      "fromFile": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "contentType": {
+                    "enum": [
+                      "text/plain",
+                      "text/html"
+                    ],
+                    "type": "string"
+                  },
+                  "languageTag": {
+                    "maxLength": 16,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "templateType": {
+                    "enum": [
+                      "SignIn",
+                      "Register",
+                      "ForgotPassword",
+                      "OrganizationInvitation",
+                      "Generic",
+                      "UserPermissionValidation",
+                      "BindNewIdentifier",
+                      "MfaVerification",
+                      "BindMfa"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "content",
+                  "contentType",
+                  "languageTag",
+                  "subject",
+                  "templateType"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
           },
           "type": "object"
         },
@@ -1166,10 +1260,11 @@
                   "description": "TextSource is text written in the document, or read from a file relative to the document.",
                   "properties": {
                     "as": {
-                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                       "enum": [
                         "text",
-                        "dataUri"
+                        "dataUri",
+                        "interpolated"
                       ],
                       "type": "string"
                     },
@@ -1206,10 +1301,11 @@
                   "description": "TextSource is text written in the document, or read from a file relative to the document.",
                   "properties": {
                     "as": {
-                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                       "enum": [
                         "text",
-                        "dataUri"
+                        "dataUri",
+                        "interpolated"
                       ],
                       "type": "string"
                     },
@@ -1497,10 +1593,11 @@
                   "description": "TextSource is text written in the document, or read from a file relative to the document.",
                   "properties": {
                     "as": {
-                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                       "enum": [
                         "text",
-                        "dataUri"
+                        "dataUri",
+                        "interpolated"
                       ],
                       "type": "string"
                     },
@@ -1517,10 +1614,11 @@
                   "description": "TextSource is text written in the document, or read from a file relative to the document.",
                   "properties": {
                     "as": {
-                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                       "enum": [
                         "text",
-                        "dataUri"
+                        "dataUri",
+                        "interpolated"
                       ],
                       "type": "string"
                     },
@@ -1537,10 +1635,11 @@
                   "description": "TextSource is text written in the document, or read from a file relative to the document.",
                   "properties": {
                     "as": {
-                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                       "enum": [
                         "text",
-                        "dataUri"
+                        "dataUri",
+                        "interpolated"
                       ],
                       "type": "string"
                     },
@@ -1557,10 +1656,11 @@
                   "description": "TextSource is text written in the document, or read from a file relative to the document.",
                   "properties": {
                     "as": {
-                      "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                      "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                       "enum": [
                         "text",
-                        "dataUri"
+                        "dataUri",
+                        "interpolated"
                       ],
                       "type": "string"
                     },
@@ -1612,10 +1712,11 @@
               "description": "TextSource is text written in the document, or read from a file relative to the document.",
               "properties": {
                 "as": {
-                  "description": "As is how a file is turned into the value: text (default) or dataUri (images).",
+                  "description": "As is how a file is turned into the value: text (default), dataUri (images), or interpolated, a text whose\n${name} are replaced from spec.variables like in the document.",
                   "enum": [
                     "text",
-                    "dataUri"
+                    "dataUri",
+                    "interpolated"
                   ],
                   "type": "string"
                 },

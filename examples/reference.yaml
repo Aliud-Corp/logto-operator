@@ -201,3 +201,9 @@ spec:
     enabled: true
     fields: {name: Edit, email: Edit, password: Edit, mfa: Edit, session: Edit}
     webauthnRelatedOrigins: ["https://app.${zone}"]
+
+  emailTemplates:
+    fromDir: reference/emails
+
+  customPhrases:
+    en: {fromFile: reference/phrases/en.json}

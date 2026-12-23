@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -51,6 +52,7 @@ func Validate(cfg *v1alpha1.LogtoConfig) error {
 	v.cimd(s)
 	v.webhooks(s)
 	v.tokensAndAccount(s)
+	v.texts(s)
 	v.outputs(s)
 	if r := s.ResyncInterval; r != nil && r.Duration < MinResync {
 		v.add("spec.resyncInterval", "at least %s: every resync plans against Logto", MinResync)
@@ -196,6 +198,51 @@ func (v *validator) tokensAndAccount(s *v1alpha1.LogtoConfigSpec) {
 	}
 	if a := s.AccountCenter; a != nil && a.WebAuthnRelatedOrigins != nil {
 		noRepeat(v, "spec.accountCenter.webauthnRelatedOrigins", *a.WebAuthnRelatedOrigins)
+	}
+}
+
+// texts checks what a template read from a directory escapes (the JSON Schema only sees the document as written), and
+// that no phrase is empty: Logto drops an empty one without a word.
+func (v *validator) texts(s *v1alpha1.LogtoConfigSpec) {
+	if e := s.EmailTemplates; e != nil {
+		seen := map[string]bool{}
+		for i, t := range e.Items {
+			path := fmt.Sprintf("spec.emailTemplates.items[%d]", i)
+			key := t.LanguageTag + " " + t.TemplateType
+			switch {
+			case t.LanguageTag == "" || t.TemplateType == "" || t.Subject == "" || t.Content.Value == "":
+				v.add(path, "languageTag, templateType, subject and content are required")
+			case t.ContentType != "text/plain" && t.ContentType != "text/html":
+				v.add(path+".contentType", "must be text/plain or text/html")
+			case seen[key]:
+				v.add(path, "the %s template is already declared in %s", t.TemplateType, t.LanguageTag)
+			}
+			seen[key] = true
+		}
+	}
+	for _, tag := range sortedKeys(s.CustomPhrases) {
+		path := "spec.customPhrases." + tag
+		var tree map[string]any
+		if p := s.CustomPhrases[tag]; p.Value == nil || json.Unmarshal(p.Value.Raw, &tree) != nil || len(tree) == 0 {
+			v.add(path, "must hold phrases (value or fromFile)")
+			continue
+		}
+		v.phrases(path, tree)
+	}
+}
+
+func (v *validator) phrases(path string, tree map[string]any) {
+	for _, k := range sortedKeys(tree) {
+		switch x := tree[k].(type) {
+		case map[string]any:
+			v.phrases(path+"."+k, x)
+		case string:
+			if x == "" {
+				v.add(path+"."+k, "is empty: Logto drops an empty phrase; leave it out")
+			}
+		default:
+			v.add(path+"."+k, "must be a text or a group of texts")
+		}
 	}
 }
 

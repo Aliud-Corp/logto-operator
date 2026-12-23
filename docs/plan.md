@@ -187,7 +187,8 @@ Order of one apply (prune runs afterwards, in the reverse order, only for kinds 
 1. **connectors** — an e-mail sign-up identifier with `verify: true` is refused without an e-mail connector
    (`passwordless_requires_verify`).
 2. **customProfileFields** — before the sign-in experience that may order them (`/properties/sie-order`).
-3. **signInExperience** — singleton, `PATCH` of the declared keys only.
+3. **captchaProvider** — singleton, before the sign-in experience that turns it on; then **signInExperience** —
+   singleton, `PATCH` of the declared keys only.
 4. **resources**, then their **scopes**.
 5. **roles** (global, User and M2M) with their resource scopes.
 6. **organizationScopes**, then **organizationRoles** (scopes and resource scopes `PUT` = the declared set).
@@ -195,7 +196,7 @@ Order of one apply (prune runs afterwards, in the reverse order, only for kinds 
    **cimd** — singleton (Logto 1.44+): `PATCH /api/configs/cimd`, then the tenant-wide consent scopes (they name
    resource scopes, so after 4).
 8. **webhooks** (signing key read back, never rotated by a replay).
-9. **jwtCustomizer**, **idToken** extended claims, **accountCenter**, **captcha**.
+9. **jwtCustomizer**, **idToken** extended claims, **accountCenter**.
 10. **outputs** published (ids first, then secrets).
 
 Dependency rules:

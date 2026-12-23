@@ -6,8 +6,10 @@ import (
 	"testing"
 
 	"github.com/Aliud-Corp/logto-operator/internal/engine"
+	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/captchaprovider"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/connectors"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/kindtest"
+	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/profilefields"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/signinexperience"
 	"github.com/Aliud-Corp/logto-operator/internal/logto/mgmt"
 )
@@ -40,7 +42,7 @@ const sie = `  signInExperience:
     unknownSessionRedirectUrl: https://app.example.test
 `
 
-var kinds = []engine.Kind{connectors.Kind{}, signinexperience.Kind{}}
+var kinds = []engine.Kind{connectors.Kind{}, profilefields.Kind{}, captchaprovider.Kind{}, signinexperience.Kind{}}
 
 func TestTheDeclaredKeysAreAppliedAndAReplayWritesNothing(t *testing.T) {
 	t.Setenv("TEST_SMTP_PASS", "pass-value")
@@ -78,7 +80,7 @@ func TestAnUndeclaredKeyChangedByHandIsLeftAlone(t *testing.T) {
 
 func TestAnEmailIdentifierWithoutAConnectorIsRefusedBeforeAnyWrite(t *testing.T) {
 	fake, c := kindtest.Fake(t)
-	_, err := kindtest.Plan(c, kindtest.Spec(t, sie), signinexperience.Kind{}, connectors.Kind{})
+	_, err := kindtest.Plan(c, kindtest.Spec(t, sie), kinds...)
 	if err == nil || !strings.Contains(err.Error(), "an e-mail identifier with verify needs an e-mail connector") {
 		t.Fatalf("err = %v", err)
 	}

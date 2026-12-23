@@ -188,6 +188,109 @@ spec:
                   - type
                   type: object
                 type: object
+              captchaProvider:
+                description: |-
+                  CaptchaProvider is the tenant's CAPTCHA provider. Absent, it is not managed at all; it asks for nothing until
+                  signInExperience.captchaPolicy is enabled.
+                properties:
+                  cap:
+                    description: CapCaptcha is a self-hosted Cap server.
+                    properties:
+                      endpoint:
+                        pattern: ^https?://
+                        type: string
+                      secretKey:
+                        description: 'SecretSource is a secret: it is never written
+                          in the document, nor read from a ConfigMap.'
+                        properties:
+                          valueFrom:
+                            description: |-
+                              ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads
+                              secretKeyRef and, for a value that is not a secret, configMapKeyRef.
+                            properties:
+                              configMapKeyRef:
+                                description: |-
+                                  ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a
+                                  secret field.
+                                properties:
+                                  key:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                              env:
+                                type: string
+                              file:
+                                type: string
+                              secretKeyRef:
+                                description: SecretKeyRef points at one key of a Kubernetes
+                                  Secret in the namespace of the LogtoConfig.
+                                properties:
+                                  key:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        required:
+                        - valueFrom
+                        type: object
+                      siteKey:
+                        description: StringSource is a value written in the document,
+                          or read from the environment, a file, a Secret or a ConfigMap.
+                        properties:
+                          value:
+                            type: string
+                          valueFrom:
+                            description: |-
+                              ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads
+                              secretKeyRef and, for a value that is not a secret, configMapKeyRef.
+                            properties:
+                              configMapKeyRef:
+                                description: |-
+                                  ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a
+                                  secret field.
+                                properties:
+                                  key:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                              env:
+                                type: string
+                              file:
+                                type: string
+                              secretKeyRef:
+                                description: SecretKeyRef points at one key of a Kubernetes
+                                  Secret in the namespace of the LogtoConfig.
+                                properties:
+                                  key:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                    required:
+                    - endpoint
+                    - secretKey
+                    - siteKey
+                    type: object
+                required:
+                - cap
+                type: object
               cimd:
                 description: |-
                   CIMD is the tenant's Client ID Metadata Document setting (Logto 1.44 and later): whether a client may identify
@@ -250,12 +353,110 @@ spec:
                 type: object
               connectors:
                 additionalProperties:
-                  description: Connector is a passwordless connector. M1 supports
-                    the SMTP e-mail connector.
+                  description: |-
+                    Connector is a connector of the tenant: the SMTP e-mail connector (smtp) or the Google social connector (google),
+                    exactly one of them.
                   properties:
                     connectorId:
-                      description: ConnectorID is the factory id, e.g. simple-mail-transfer-protocol.
+                      description: 'ConnectorID is the factory id: simple-mail-transfer-protocol
+                        or google-universal.'
                       type: string
+                    google:
+                      description: 'GoogleConfig is the config of the google-universal
+                        connector: the OAuth client people sign in with.'
+                      properties:
+                        clientId:
+                          description: StringSource is a value written in the document,
+                            or read from the environment, a file, a Secret or a ConfigMap.
+                          properties:
+                            value:
+                              type: string
+                            valueFrom:
+                              description: |-
+                                ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads
+                                secretKeyRef and, for a value that is not a secret, configMapKeyRef.
+                              properties:
+                                configMapKeyRef:
+                                  description: |-
+                                    ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a
+                                    secret field.
+                                  properties:
+                                    key:
+                                      type: string
+                                    name:
+                                      type: string
+                                  required:
+                                  - key
+                                  - name
+                                  type: object
+                                env:
+                                  type: string
+                                file:
+                                  type: string
+                                secretKeyRef:
+                                  description: SecretKeyRef points at one key of a
+                                    Kubernetes Secret in the namespace of the LogtoConfig.
+                                  properties:
+                                    key:
+                                      type: string
+                                    name:
+                                      type: string
+                                  required:
+                                  - key
+                                  - name
+                                  type: object
+                              type: object
+                          type: object
+                        clientSecret:
+                          description: 'SecretSource is a secret: it is never written
+                            in the document, nor read from a ConfigMap.'
+                          properties:
+                            valueFrom:
+                              description: |-
+                                ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads
+                                secretKeyRef and, for a value that is not a secret, configMapKeyRef.
+                              properties:
+                                configMapKeyRef:
+                                  description: |-
+                                    ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a
+                                    secret field.
+                                  properties:
+                                    key:
+                                      type: string
+                                    name:
+                                      type: string
+                                  required:
+                                  - key
+                                  - name
+                                  type: object
+                                env:
+                                  type: string
+                                file:
+                                  type: string
+                                secretKeyRef:
+                                  description: SecretKeyRef points at one key of a
+                                    Kubernetes Secret in the namespace of the LogtoConfig.
+                                  properties:
+                                    key:
+                                      type: string
+                                    name:
+                                      type: string
+                                  required:
+                                  - key
+                                  - name
+                                  type: object
+                              type: object
+                          required:
+                          - valueFrom
+                          type: object
+                        scope:
+                          description: Scope is the space-separated OAuth scopes asked
+                            for; when omitted, left as Logto has it.
+                          type: string
+                      required:
+                      - clientId
+                      - clientSecret
+                      type: object
                     id:
                       description: 'ID is the connector id in Logto (declared: Logto
                         accepts it at creation).'
@@ -823,10 +1024,32 @@ spec:
                 description: SignInExperience lists the owned keys of the sign-in
                   experience; undeclared keys are left as Logto has them.
                 properties:
+                  agreeToTermsPolicy:
+                    enum:
+                    - Automatic
+                    - ManualRegistrationOnly
+                    - Manual
+                    type: string
                   branding:
                     description: 'Branding of the sign-in pages: URLs, or files turned
                       into data URIs.'
                     properties:
+                      darkFavicon:
+                        description: TextSource is text written in the document, or
+                          read from a file relative to the document.
+                        properties:
+                          as:
+                            description: 'As is how a file is turned into the value:
+                              text (default) or dataUri (images).'
+                            enum:
+                            - text
+                            - dataUri
+                            type: string
+                          fromFile:
+                            type: string
+                          value:
+                            type: string
+                        type: object
                       darkLogoUrl:
                         description: TextSource is text written in the document, or
                           read from a file relative to the document.
@@ -876,6 +1099,15 @@ spec:
                             type: string
                         type: object
                     type: object
+                  captchaPolicy:
+                    description: CaptchaPolicy asks for a CAPTCHA; it needs a provider
+                      (spec.captchaProvider).
+                    properties:
+                      enabled:
+                        type: boolean
+                    required:
+                    - enabled
+                    type: object
                   color:
                     description: Color of the sign-in pages.
                     properties:
@@ -906,6 +1138,16 @@ spec:
                       value:
                         type: string
                     type: object
+                  forgotPasswordMethods:
+                    description: ForgotPasswordMethods are the ways to reset a password;
+                      an empty list offers none.
+                    items:
+                      description: ForgotPasswordMethod is a way to reset a password.
+                      enum:
+                      - EmailVerificationCode
+                      - PhoneVerificationCode
+                      type: string
+                    type: array
                   languageInfo:
                     description: LanguageInfo of the sign-in pages.
                     properties:
@@ -914,6 +1156,105 @@ spec:
                       fallbackLanguage:
                         type: string
                     type: object
+                  mfa:
+                    description: MFA settings.
+                    properties:
+                      factors:
+                        items:
+                          description: MFAFactor is a second factor.
+                          enum:
+                          - Totp
+                          - WebAuthn
+                          - BackupCode
+                          - EmailVerificationCode
+                          - PhoneVerificationCode
+                          type: string
+                        type: array
+                      organizationRequiredMfaPolicy:
+                        description: |-
+                          OrganizationRequiredMFAPolicy applies to the members of an organization that requires MFA; when omitted, left
+                          as Logto has it.
+                        enum:
+                        - NoPrompt
+                        - Mandatory
+                        type: string
+                      policy:
+                        description: |-
+                          Policy is when Logto asks for a second factor to be set up. Logto's old UserControlled is not accepted: Logto
+                          stores it as PromptAtSignInAndSignUp, which is the name to write.
+                        enum:
+                        - NoPrompt
+                        - PromptOnlyAtSignIn
+                        - PromptAtSignInAndSignUp
+                        - Mandatory
+                        type: string
+                    required:
+                    - factors
+                    - policy
+                    type: object
+                  passkeySignIn:
+                    description: PasskeySignIn lets a person sign in with a passkey
+                      alone.
+                    properties:
+                      allowAutofill:
+                        type: boolean
+                      enabled:
+                        type: boolean
+                      showPasskeyButton:
+                        type: boolean
+                    required:
+                    - enabled
+                    type: object
+                  passwordPolicy:
+                    description: PasswordPolicy is what a new password must satisfy;
+                      an omitted part is left as Logto has it.
+                    properties:
+                      characterTypes:
+                        description: PasswordCharacterTypes is how many kinds of characters
+                          (lowercase, uppercase, digits, symbols) a password mixes.
+                        properties:
+                          min:
+                            format: int32
+                            maximum: 4
+                            minimum: 1
+                            type: integer
+                        required:
+                        - min
+                        type: object
+                      length:
+                        description: PasswordLength bounds the length of a password.
+                        properties:
+                          max:
+                            format: int32
+                            maximum: 256
+                            minimum: 1
+                            type: integer
+                          min:
+                            format: int32
+                            maximum: 256
+                            minimum: 1
+                            type: integer
+                        type: object
+                      rejects:
+                        description: PasswordRejects are the passwords refused; an
+                          omitted one is left as Logto has it.
+                        properties:
+                          pwned:
+                            description: Pwned refuses a password found in a known
+                              breach.
+                            type: boolean
+                          repetitionAndSequence:
+                            type: boolean
+                          userInfo:
+                            type: boolean
+                          words:
+                            items:
+                              type: string
+                            type: array
+                        type: object
+                    type: object
+                  privacyPolicyUrl:
+                    type: string
                   signIn:
                     description: SignIn settings.
                     properties:
@@ -936,6 +1277,14 @@ spec:
                     required:
                     - methods
                     type: object
+                  signInMode:
+                    description: SignInMode closes sign-up (SignIn), sign-in (Register),
+                      or neither.
+                    enum:
+                    - SignIn
+                    - Register
+                    - SignInAndRegister
+                    type: string
                   signUp:
                     description: SignUp settings.
                     properties:
@@ -945,10 +1294,73 @@ spec:
                         type: array
                       password:
                         type: boolean
+                      secondaryIdentifiers:
+                        description: SecondaryIdentifiers are asked after the first
+                          one; when omitted, left as Logto has them.
+                        items:
+                          description: SecondaryIdentifier is an identifier asked
+                            at sign-up besides the first one.
+                          properties:
+                            identifier:
+                              enum:
+                              - username
+                              - email
+                              - phone
+                              - emailOrPhone
+                              type: string
+                            verify:
+                              type: boolean
+                          required:
+                          - identifier
+                          type: object
+                        type: array
                       verify:
                         type: boolean
                     required:
                     - identifiers
+                    type: object
+                  signUpProfileFields:
+                    description: |-
+                      SignUpProfileFields are the custom profile fields asked at sign-up, by name and in order; an empty list asks
+                      for none.
+                    items:
+                      type: string
+                    type: array
+                  singleSignOnEnabled:
+                    description: |-
+                      SingleSignOnEnabled lets an e-mail domain route to its enterprise SSO connector. The SSO connectors themselves
+                      are never managed.
+                    type: boolean
+                  socialSignIn:
+                    description: SocialSignIn settings; an omitted one is left as
+                      Logto has it.
+                    properties:
+                      automaticAccountLinking:
+                        type: boolean
+                      skipRequiredIdentifiers:
+                        type: boolean
+                    type: object
+                  socialSignInConnectorTargets:
+                    description: |-
+                      SocialSignInConnectorTargets are the social connectors shown, in order, by target (google); an empty list shows
+                      none.
+                    items:
+                      type: string
+                    type: array
+                  termsOfUseUrl:
+                    type: string
+                  trustedDevice:
+                    description: TrustedDevice lets a person skip the second factor
+                      on a device for a while.
+                    properties:
+                      durationDays:
+                        format: int32
+                        minimum: 1
+                        type: integer
+                      enabled:
+                        type: boolean
+                    required:
+                    - enabled
                     type: object
                   unknownSessionRedirectUrl:
                     type: string

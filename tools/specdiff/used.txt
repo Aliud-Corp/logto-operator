@@ -47,6 +47,8 @@ DeleteRole
 ListRoleScopes
 CreateRoleScope
 DeleteRoleScope
+GetCaptchaProvider
+UpdateCaptchaProvider
 GetCimdConfig
 UpdateCimdConfig
 ListCimdUserConsentScopes

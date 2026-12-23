@@ -76,6 +76,10 @@ type LogtoConfigSpec struct {
 	Connectors map[string]Connector `json:"connectors,omitempty"`
 	// +optional
 	CustomProfileFields map[string]CustomProfileField `json:"customProfileFields,omitempty"`
+	// CaptchaProvider is the tenant's CAPTCHA provider. Absent, it is not managed at all; it asks for nothing until
+	// signInExperience.captchaPolicy is enabled.
+	// +optional
+	CaptchaProvider *CaptchaProvider `json:"captchaProvider,omitempty"`
 	// +optional
 	SignInExperience *SignInExperience `json:"signInExperience,omitempty"`
 	// +optional
@@ -180,15 +184,40 @@ type Prune struct {
 	Keep []string `json:"keep,omitempty"`
 }
 
-// Connector is a passwordless connector. M1 supports the SMTP e-mail connector.
+// Connector is a connector of the tenant: the SMTP e-mail connector (smtp) or the Google social connector (google),
+// exactly one of them.
 type Connector struct {
 	// ID is the connector id in Logto (declared: Logto accepts it at creation).
 	// +optional
 	ID string `json:"id,omitempty"`
-	// ConnectorID is the factory id, e.g. simple-mail-transfer-protocol.
+	// ConnectorID is the factory id: simple-mail-transfer-protocol or google-universal.
 	ConnectorID string `json:"connectorId"`
 	// +optional
 	SMTP *SMTPConfig `json:"smtp,omitempty"`
+	// +optional
+	Google *GoogleConfig `json:"google,omitempty"`
+}
+
+// GoogleConfig is the config of the google-universal connector: the OAuth client people sign in with.
+type GoogleConfig struct {
+	ClientID     StringSource `json:"clientId"`
+	ClientSecret SecretSource `json:"clientSecret"`
+	// Scope is the space-separated OAuth scopes asked for; when omitted, left as Logto has it.
+	// +optional
+	Scope string `json:"scope,omitempty"`
+}
+
+// CaptchaProvider is the tenant's CAPTCHA provider; Cap is the supported one.
+type CaptchaProvider struct {
+	Cap CapCaptcha `json:"cap"`
+}
+
+// CapCaptcha is a self-hosted Cap server.
+type CapCaptcha struct {
+	// +kubebuilder:validation:Pattern=`^https?://`
+	Endpoint  string       `json:"endpoint"`
+	SiteKey   StringSource `json:"siteKey"`
+	SecretKey SecretSource `json:"secretKey"`
 }
 
 // SMTPConfig is the config of the simple-mail-transfer-protocol connector.
@@ -281,6 +310,141 @@ type SignInExperience struct {
 	SignIn *SignIn `json:"signIn,omitempty"`
 	// +optional
 	UnknownSessionRedirectURL string `json:"unknownSessionRedirectUrl,omitempty"`
+	// SignInMode closes sign-up (SignIn), sign-in (Register), or neither.
+	// +optional
+	// +kubebuilder:validation:Enum=SignIn;Register;SignInAndRegister
+	SignInMode string `json:"signInMode,omitempty"`
+	// SignUpProfileFields are the custom profile fields asked at sign-up, by name and in order; an empty list asks
+	// for none.
+	// +optional
+	SignUpProfileFields *[]string `json:"signUpProfileFields,omitempty"`
+	// +optional
+	TermsOfUseURL string `json:"termsOfUseUrl,omitempty"`
+	// +optional
+	PrivacyPolicyURL string `json:"privacyPolicyUrl,omitempty"`
+	// +optional
+	// +kubebuilder:validation:Enum=Automatic;ManualRegistrationOnly;Manual
+	AgreeToTermsPolicy string `json:"agreeToTermsPolicy,omitempty"`
+	// SingleSignOnEnabled lets an e-mail domain route to its enterprise SSO connector. The SSO connectors themselves
+	// are never managed.
+	// +optional
+	SingleSignOnEnabled *bool `json:"singleSignOnEnabled,omitempty"`
+	// +optional
+	SocialSignIn *SocialSignIn `json:"socialSignIn,omitempty"`
+	// SocialSignInConnectorTargets are the social connectors shown, in order, by target (google); an empty list shows
+	// none.
+	// +optional
+	SocialSignInConnectorTargets *[]string `json:"socialSignInConnectorTargets,omitempty"`
+	// ForgotPasswordMethods are the ways to reset a password; an empty list offers none.
+	// +optional
+	ForgotPasswordMethods *[]ForgotPasswordMethod `json:"forgotPasswordMethods,omitempty"`
+	// +optional
+	PasswordPolicy *PasswordPolicy `json:"passwordPolicy,omitempty"`
+	// +optional
+	MFA *MFA `json:"mfa,omitempty"`
+	// +optional
+	TrustedDevice *TrustedDevice `json:"trustedDevice,omitempty"`
+	// +optional
+	PasskeySignIn *PasskeySignIn `json:"passkeySignIn,omitempty"`
+	// CaptchaPolicy asks for a CAPTCHA; it needs a provider (spec.captchaProvider).
+	// +optional
+	CaptchaPolicy *CaptchaPolicy `json:"captchaPolicy,omitempty"`
+}
+
+// ForgotPasswordMethod is a way to reset a password.
+//
+// +kubebuilder:validation:Enum=EmailVerificationCode;PhoneVerificationCode
+type ForgotPasswordMethod string
+
+// SocialSignIn settings; an omitted one is left as Logto has it.
+type SocialSignIn struct {
+	// +optional
+	AutomaticAccountLinking *bool `json:"automaticAccountLinking,omitempty"`
+	// +optional
+	SkipRequiredIdentifiers *bool `json:"skipRequiredIdentifiers,omitempty"`
+}
+
+// PasswordPolicy is what a new password must satisfy; an omitted part is left as Logto has it.
+type PasswordPolicy struct {
+	// +optional
+	Length *PasswordLength `json:"length,omitempty"`
+	// +optional
+	CharacterTypes *PasswordCharacterTypes `json:"characterTypes,omitempty"`
+	// +optional
+	Rejects *PasswordRejects `json:"rejects,omitempty"`
+}
+
+// PasswordLength bounds the length of a password.
+type PasswordLength struct {
+	// +optional
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=256
+	Min int32 `json:"min,omitempty"`
+	// +optional
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=256
+	Max int32 `json:"max,omitempty"`
+}
+
+// PasswordCharacterTypes is how many kinds of characters (lowercase, uppercase, digits, symbols) a password mixes.
+type PasswordCharacterTypes struct {
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=4
+	Min int32 `json:"min"`
+}
+
+// PasswordRejects are the passwords refused; an omitted one is left as Logto has it.
+type PasswordRejects struct {
+	// Pwned refuses a password found in a known breach.
+	// +optional
+	Pwned *bool `json:"pwned,omitempty"`
+	// +optional
+	RepetitionAndSequence *bool `json:"repetitionAndSequence,omitempty"`
+	// +optional
+	UserInfo *bool `json:"userInfo,omitempty"`
+	// +optional
+	Words *[]string `json:"words,omitempty"`
+}
+
+// MFAFactor is a second factor.
+//
+// +kubebuilder:validation:Enum=Totp;WebAuthn;BackupCode;EmailVerificationCode;PhoneVerificationCode
+type MFAFactor string
+
+// MFA settings.
+type MFA struct {
+	Factors []MFAFactor `json:"factors"`
+	// Policy is when Logto asks for a second factor to be set up. Logto's old UserControlled is not accepted: Logto
+	// stores it as PromptAtSignInAndSignUp, which is the name to write.
+	// +kubebuilder:validation:Enum=NoPrompt;PromptOnlyAtSignIn;PromptAtSignInAndSignUp;Mandatory
+	Policy string `json:"policy"`
+	// OrganizationRequiredMFAPolicy applies to the members of an organization that requires MFA; when omitted, left
+	// as Logto has it.
+	// +optional
+	// +kubebuilder:validation:Enum=NoPrompt;Mandatory
+	OrganizationRequiredMFAPolicy string `json:"organizationRequiredMfaPolicy,omitempty"`
+}
+
+// TrustedDevice lets a person skip the second factor on a device for a while.
+type TrustedDevice struct {
+	Enabled bool `json:"enabled"`
+	// +optional
+	// +kubebuilder:validation:Minimum=1
+	DurationDays int32 `json:"durationDays,omitempty"`
+}
+
+// PasskeySignIn lets a person sign in with a passkey alone.
+type PasskeySignIn struct {
+	Enabled bool `json:"enabled"`
+	// +optional
+	ShowPasskeyButton *bool `json:"showPasskeyButton,omitempty"`
+	// +optional
+	AllowAutofill *bool `json:"allowAutofill,omitempty"`
+}
+
+// CaptchaPolicy turns the CAPTCHA on or off.
+type CaptchaPolicy struct {
+	Enabled bool `json:"enabled"`
 }
 
 // Color of the sign-in pages.
@@ -310,6 +474,8 @@ type Branding struct {
 	DarkLogoURL *TextSource `json:"darkLogoUrl,omitempty"`
 	// +optional
 	Favicon *TextSource `json:"favicon,omitempty"`
+	// +optional
+	DarkFavicon *TextSource `json:"darkFavicon,omitempty"`
 }
 
 // SignUp settings.
@@ -317,6 +483,17 @@ type SignUp struct {
 	Identifiers []string `json:"identifiers"`
 	// +optional
 	Password bool `json:"password,omitempty"`
+	// +optional
+	Verify bool `json:"verify,omitempty"`
+	// SecondaryIdentifiers are asked after the first one; when omitted, left as Logto has them.
+	// +optional
+	SecondaryIdentifiers *[]SecondaryIdentifier `json:"secondaryIdentifiers,omitempty"`
+}
+
+// SecondaryIdentifier is an identifier asked at sign-up besides the first one.
+type SecondaryIdentifier struct {
+	// +kubebuilder:validation:Enum=username;email;phone;emailOrPhone
+	Identifier string `json:"identifier"`
 	// +optional
 	Verify bool `json:"verify,omitempty"`
 }

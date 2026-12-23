@@ -7,13 +7,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 
-	"github.com/Aliud-Corp/logto-operator/api/v1alpha1"
 	"github.com/Aliud-Corp/logto-operator/internal/engine"
+	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/captchaprovider"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/connectors"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/kindkit"
+	"github.com/Aliud-Corp/logto-operator/internal/engine/kinds/profilefields"
 	"github.com/Aliud-Corp/logto-operator/internal/engine/plan"
 	"github.com/Aliud-Corp/logto-operator/internal/logto/capability"
 	"github.com/Aliud-Corp/logto-operator/internal/logto/mgmt"
@@ -25,8 +25,10 @@ const Name = "signInExperience"
 // Kind reconciles spec.signInExperience.
 type Kind struct{}
 
-func (Kind) Name() string        { return Name }
-func (Kind) DependsOn() []string { return []string{connectors.Name} }
+func (Kind) Name() string { return Name }
+func (Kind) DependsOn() []string {
+	return []string{connectors.Name, profilefields.Name, captchaprovider.Name}
+}
 
 // Needs lists the fields the PATCH can send.
 func (Kind) Needs(env *engine.Env) ([]capability.Need, error) {
@@ -47,7 +49,7 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 	if d == nil {
 		return nil, nil
 	}
-	if err := checkEmailConnector(ctx, env, d); err != nil {
+	if err := checkReferences(ctx, env, d); err != nil {
 		return nil, err
 	}
 	req, err := mgmt.NewGetSignInExpRequest(env.Client.Endpoint())
@@ -111,37 +113,32 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 				patch["unknownSessionRedirectUrl"] = kindkit.Overlay(raw["unknownSessionRedirectUrl"], want.UnknownSessionRedirectURL)
 			})
 	}
+	// The other keys carry no completion of their own: each is compared and sent like the ones above.
+	for _, k := range []struct {
+		field    string
+		declared bool
+		want     any
+	}{
+		{"signInMode", want.SignInMode != nil, want.SignInMode},
+		{"signUpProfileFields", want.SignUpProfileFields != nil, want.SignUpProfileFields},
+		{"termsOfUseUrl", want.TermsOfUseURL != nil, want.TermsOfUseURL},
+		{"privacyPolicyUrl", want.PrivacyPolicyURL != nil, want.PrivacyPolicyURL},
+		{"agreeToTermsPolicy", want.AgreeToTermsPolicy != nil, want.AgreeToTermsPolicy},
+		{"singleSignOnEnabled", want.SingleSignOnEnabled != nil, want.SingleSignOnEnabled},
+		{"socialSignIn", want.SocialSignIn != nil, want.SocialSignIn},
+		{"socialSignInConnectorTargets", want.SocialSignInConnectorTargets != nil, want.SocialSignInConnectorTargets},
+		{"forgotPasswordMethods", want.ForgotPasswordMethods != nil, want.ForgotPasswordMethods},
+		{"passwordPolicy", want.PasswordPolicy != nil, want.PasswordPolicy},
+		{"mfa", want.MFA != nil, want.MFA},
+		{"trustedDevice", want.TrustedDevice != nil, want.TrustedDevice},
+		{"passkeySignIn", want.PasskeySignIn != nil, want.PasskeySignIn},
+		{"captchaPolicy", want.CaptchaPolicy != nil, want.CaptchaPolicy},
+	} {
+		if k.declared {
+			cmp(k.field, k.want, raw[k.field], func() { patch[k.field] = kindkit.Overlay(raw[k.field], k.want) })
+		}
+	}
 	return []plan.Op{{Kind: Name, Key: "default", Action: kindkit.Action(changes), Changes: changes, Payload: patch}}, nil
-}
-
-// checkEmailConnector refuses an e-mail sign-up identifier with verification when no e-mail connector is declared
-// or present: Logto refuses that PATCH, three calls later and with a vaguer message.
-func checkEmailConnector(ctx context.Context, env *engine.Env, d *v1alpha1.SignInExperience) error {
-	if d.SignUp == nil || !d.SignUp.Verify || !contains(d.SignUp.Identifiers, "email") {
-		return nil
-	}
-	for _, k := range kindkit.Keys(env.Spec.Connectors) {
-		if _, ok := env.Refs.Get(connectors.Name, k, connectors.RefEmail); ok {
-			return nil
-		}
-	}
-	req, err := mgmt.NewListConnectorsRequest(env.Client.Endpoint(), &mgmt.ListConnectorsParams{})
-	if err != nil {
-		return err
-	}
-	var list []struct {
-		Type string `json:"type"`
-	}
-	if err := env.Client.Do(ctx, req, &list); err != nil {
-		return err
-	}
-	for _, c := range list {
-		if c.Type == "Email" {
-			return nil
-		}
-	}
-	return errors.New("spec.signInExperience.signUp: an e-mail identifier with verify needs an e-mail connector; " +
-		"declare one in spec.connectors")
 }
 
 // Apply sends the PATCH of the changed keys.
@@ -149,13 +146,4 @@ func (Kind) Apply(ctx context.Context, env *engine.Env, op plan.Op) error {
 	return kindkit.Send(ctx, env, op.Payload, nil, func(s, ct string, b *bytes.Reader) (*http.Request, error) {
 		return mgmt.NewUpdateSignInExpRequestWithBody(s, &mgmt.UpdateSignInExpParams{}, ct, b)
 	})
-}
-
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }

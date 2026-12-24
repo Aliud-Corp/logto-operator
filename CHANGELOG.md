@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.6.0...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **connectors:** add the HTTP e-mail connector ([#40](https://github.com/Aliud-Corp/logto-operator/issues/40)) ([c55d59b](https://github.com/Aliud-Corp/logto-operator/commit/c55d59b33c906b563889af43a9cdb61128ca1b72))
+
 ## [0.6.0](https://github.com/Aliud-Corp/logto-operator/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 

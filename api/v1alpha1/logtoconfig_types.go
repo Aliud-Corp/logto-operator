@@ -345,16 +345,19 @@ type Prune struct {
 	Keep []string `json:"keep,omitempty"`
 }
 
-// Connector is a connector of the tenant: the SMTP e-mail connector (smtp) or the Google social connector (google),
-// exactly one of them.
+// Connector is a connector of the tenant: the SMTP e-mail connector (smtp), the HTTP e-mail connector (http) or the
+// Google social connector (google), exactly one of them. Logto holds a single e-mail connector: a document declares at
+// most one, and creating it replaces the one Logto has.
 type Connector struct {
 	// ID is the connector id in Logto (declared: Logto accepts it at creation).
 	// +optional
 	ID string `json:"id,omitempty"`
-	// ConnectorID is the factory id: simple-mail-transfer-protocol or google-universal.
+	// ConnectorID is the factory id: simple-mail-transfer-protocol, http-email or google-universal.
 	ConnectorID string `json:"connectorId"`
 	// +optional
 	SMTP *SMTPConfig `json:"smtp,omitempty"`
+	// +optional
+	HTTP *HTTPEmailConfig `json:"http,omitempty"`
 	// +optional
 	Google *GoogleConfig `json:"google,omitempty"`
 }
@@ -366,6 +369,17 @@ type GoogleConfig struct {
 	// Scope is the space-separated OAuth scopes asked for; when omitted, left as Logto has it.
 	// +optional
 	Scope string `json:"scope,omitempty"`
+}
+
+// HTTPEmailConfig is the config of the http-email connector: Logto posts each e-mail to send (recipient, type, code or
+// link) to a service, which writes it and sends it.
+type HTTPEmailConfig struct {
+	// Endpoint is the URL Logto posts to.
+	// +kubebuilder:validation:Pattern=`^https?://`
+	Endpoint string `json:"endpoint"`
+	// Authorization is the whole value of the Authorization header ("Bearer <token>"); when absent, Logto sends none.
+	// +optional
+	Authorization *SecretSource `json:"authorization,omitempty"`
 }
 
 // CaptchaProvider is the tenant's CAPTCHA provider; Cap is the supported one.

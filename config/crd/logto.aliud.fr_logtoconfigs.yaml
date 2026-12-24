@@ -502,12 +502,13 @@ spec:
               connectors:
                 additionalProperties:
                   description: |-
-                    Connector is a connector of the tenant: the SMTP e-mail connector (smtp) or the Google social connector (google),
-                    exactly one of them.
+                    Connector is a connector of the tenant: the SMTP e-mail connector (smtp), the HTTP e-mail connector (http) or the
+                    Google social connector (google), exactly one of them. Logto holds a single e-mail connector: a document declares at
+                    most one, and creating it replaces the one Logto has.
                   properties:
                     connectorId:
-                      description: 'ConnectorID is the factory id: simple-mail-transfer-protocol
-                        or google-universal.'
+                      description: 'ConnectorID is the factory id: simple-mail-transfer-protocol,
+                        http-email or google-universal.'
                       type: string
                     google:
                       description: 'GoogleConfig is the config of the google-universal
@@ -604,6 +605,60 @@ spec:
                       required:
                       - clientId
                       - clientSecret
+                      type: object
+                    http:
+                      description: |-
+                        HTTPEmailConfig is the config of the http-email connector: Logto posts each e-mail to send (recipient, type, code or
+                        link) to a service, which writes it and sends it.
+                      properties:
+                        authorization:
+                          description: Authorization is the whole value of the Authorization
+                            header ("Bearer <token>"); when absent, Logto sends none.
+                          properties:
+                            valueFrom:
+                              description: |-
+                                ValueFrom names exactly one place a value is read from. The CLI reads env and file; the operator reads
+                                secretKeyRef and, for a value that is not a secret, configMapKeyRef.
+                              properties:
+                                configMapKeyRef:
+                                  description: |-
+                                    ConfigMapKeyRef is read for a value that is not a secret (a public CA certificate, a user name); never for a
+                                    secret field.
+                                  properties:
+                                    key:
+                                      type: string
+                                    name:
+                                      type: string
+                                  required:
+                                  - key
+                                  - name
+                                  type: object
+                                env:
+                                  type: string
+                                file:
+                                  type: string
+                                secretKeyRef:
+                                  description: SecretKeyRef points at one key of a
+                                    Kubernetes Secret in the namespace of the LogtoConfig.
+                                  properties:
+                                    key:
+                                      type: string
+                                    name:
+                                      type: string
+                                  required:
+                                  - key
+                                  - name
+                                  type: object
+                              type: object
+                          required:
+                          - valueFrom
+                          type: object
+                        endpoint:
+                          description: Endpoint is the URL Logto posts to.
+                          pattern: ^https?://
+                          type: string
+                      required:
+                      - endpoint
                       type: object
                     id:
                       description: 'ID is the connector id in Logto (declared: Logto

@@ -34,6 +34,9 @@
   `ForgotPassword` and `Generic` templates are mandatory (measured: without `Generic`, 400 `connector.invalid_config`).
 - SMTP connector: `GET /api/connectors/{id}` returns `auth.pass` in clear, and a PATCH with a partial config is
   refused: always send the whole config (asserted by `test/integration/connector_probe_test.go`).
+- One e-mail connector per tenant: `POST /api/connectors` deletes the other one, whatever its factory, in the same
+  transaction, so the kind never deletes a connector it has just replaced (a DELETE would answer 404).
+- `http-email` connector: `endpoint` is required and `authorization` optional, returned in clear.
 - The client replays a 429 always, a 5xx only for GET, HEAD, PUT and DELETE: a POST may have been written already.
 - Logto's 400 answers carry `data.issues` (path, message): `client.APIError` keeps them.
 - Support window: the latest Logto minor and at least the two before it (`api/logto/versions.txt`; 1.44 to 1.47 today); a new minor is judged

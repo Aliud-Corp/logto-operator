@@ -18,8 +18,9 @@ var RequiredSMTPTemplates = []string{"Register", "SignIn", "ForgotPassword", "Ge
 
 // The factory ids of the connectors a document may declare.
 const (
-	SMTPFactory   = "simple-mail-transfer-protocol"
-	GoogleFactory = "google-universal"
+	SMTPFactory      = "simple-mail-transfer-protocol"
+	HTTPEmailFactory = "http-email"
+	GoogleFactory    = "google-universal"
 )
 
 // MinResync is the shortest spec.resyncInterval.
@@ -128,25 +129,45 @@ func uniqueBy[T any](v *validator, path string, m map[string]T, what string, key
 
 func (v *validator) connectors(s *v1alpha1.LogtoConfigSpec) {
 	uniqueBy(v, "spec.connectors", s.Connectors, "id", func(c v1alpha1.Connector) string { return c.ID })
+	email := "" // the path of the e-mail connector met first
 	for _, k := range sortedKeys(s.Connectors) {
 		c, path := s.Connectors[k], "spec.connectors."+k
 		if c.ConnectorID == "" {
 			v.add(path+".connectorId", "is required")
 		}
-		if (c.SMTP == nil) == (c.Google == nil) {
-			v.add(path, "must declare exactly one of smtp, google")
+		var factories []string
+		if c.SMTP != nil {
+			factories = append(factories, SMTPFactory)
+		}
+		if c.HTTP != nil {
+			factories = append(factories, HTTPEmailFactory)
+		}
+		if c.Google != nil {
+			factories = append(factories, GoogleFactory)
+		}
+		if len(factories) != 1 {
+			v.add(path, "must declare exactly one of smtp, http, google")
 			continue
 		}
-		factory := SMTPFactory
-		if c.Google != nil {
-			factory = GoogleFactory
-		}
+		factory := factories[0]
 		if c.ConnectorID != "" && c.ConnectorID != factory {
 			v.add(path+".connectorId", "is %q, but the config declared is the one of %s", c.ConnectorID, factory)
 		}
 		if g := c.Google; g != nil {
 			v.stringSource(path+".google.clientId", g.ClientID)
 			v.secretFrom(path+".google.clientSecret.valueFrom", g.ClientSecret.ValueFrom)
+			continue
+		}
+		// Logto deletes the e-mail connector it has when another is created: two would replace each other at every run.
+		if email != "" {
+			v.add(path, "Logto holds a single e-mail connector, and %s declares it already", email)
+		} else {
+			email = path
+		}
+		if h := c.HTTP; h != nil {
+			if h.Authorization != nil {
+				v.secretFrom(path+".http.authorization.valueFrom", h.Authorization.ValueFrom)
+			}
 			continue
 		}
 		smtp := c.SMTP
@@ -497,6 +518,9 @@ func Sources(s *v1alpha1.LogtoConfigSpec) []Source {
 		if g := s.Connectors[k].Google; g != nil {
 			add("spec.connectors."+k+".google.clientId", g.ClientID.ValueFrom, false)
 			add("spec.connectors."+k+".google.clientSecret", &g.ClientSecret.ValueFrom, true)
+		}
+		if h := s.Connectors[k].HTTP; h != nil && h.Authorization != nil {
+			add("spec.connectors."+k+".http.authorization", &h.Authorization.ValueFrom, true)
 		}
 		if c := s.Connectors[k]; c.SMTP != nil {
 			add("spec.connectors."+k+".smtp.auth.user", c.SMTP.Auth.User.ValueFrom, false)

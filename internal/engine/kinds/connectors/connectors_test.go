@@ -121,27 +121,29 @@ func TestAMissingPasswordStopsThePlan(t *testing.T) {
 	}
 }
 
-func TestPruneRemovesOnlyUndeclaredSMTPConnectorsNotKept(t *testing.T) {
+func TestPruneRemovesOnlyAnUndeclaredEmailConnectorNotKept(t *testing.T) {
 	t.Setenv("TEST_SMTP_PASS", "first-password")
-	fake, c := kindtest.Fake(t)
-	kindtest.Apply(t, c, kindtest.Spec(t, declared), connectors.Kind{})
-	smtp := fake.Connectors()["example-smtp"]["config"]
-	for id, factory := range map[string]string{"stray-smtp": connectors.SMTPFactory, "kept-smtp": connectors.SMTPFactory, "social": "github-universal"} {
-		body, _ := json.Marshal(map[string]any{"id": id, "connectorId": factory, "config": smtp})
-		req, _ := mgmt.NewCreateConnectorRequestWithBody(c.Endpoint(), "application/json", bytes.NewReader(body))
+	t.Setenv("TEST_MAIL_AUTHORIZATION", "Bearer first-token")
+	for id, doc := range map[string]string{"example-smtp": declared, "example-http": httpEmail} {
+		fake, c := kindtest.Fake(t)
+		kindtest.Apply(t, c, kindtest.Spec(t, doc), connectors.Kind{})
+		req, _ := mgmt.NewCreateConnectorRequestWithBody(c.Endpoint(), "application/json", strings.NewReader(`{"id":"social","connectorId":"github-universal","config":{}}`))
 		if err := c.Do(context.Background(), req, nil); err != nil {
 			t.Fatal(err)
 		}
-	}
-	kindtest.Apply(t, c, kindtest.Spec(t, declared), connectors.Kind{})
-	if n := len(fake.Connectors()); n != 4 {
-		t.Fatalf("%d connectors without prune, want 4", n)
-	}
-	kindtest.Apply(t, c, kindtest.Spec(t, "  prune: {connectors: true, keep: [kept-smtp]}\n"+declared), connectors.Kind{})
-	have := fake.Connectors()
-	for id, want := range map[string]bool{"example-smtp": true, "kept-smtp": true, "social": true, "stray-smtp": false} {
-		if _, ok := have[id]; ok != want {
-			t.Errorf("connector %s present = %v, want %v", id, ok, want)
+		for _, step := range []struct {
+			spec string
+			left int
+		}{
+			{"", 2},
+			{"  prune: {connectors: true, keep: [" + id + "]}\n", 2},
+			{"  prune: {connectors: true}\n", 1},
+		} {
+			kindtest.Apply(t, c, kindtest.Spec(t, step.spec), connectors.Kind{})
+			have := fake.Connectors()
+			if _, ok := have["social"]; !ok || len(have) != step.left {
+				t.Errorf("%s, spec %q: connectors = %v, want %d", id, step.spec, have, step.left)
+			}
 		}
 	}
 }

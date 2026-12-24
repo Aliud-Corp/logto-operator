@@ -76,17 +76,32 @@ func TestEverySchemaRuleIsEnforced(t *testing.T) {
 		{
 			"a connector of two kinds",
 			strings.Replace(smtpOK, "      smtp:\n", "      google: {clientId: {value: c}, clientSecret: {valueFrom: {env: S}}}\n      smtp:\n", 1),
-			"spec.connectors.smtp: must declare exactly one of smtp, google",
+			"spec.connectors.smtp: must declare exactly one of smtp, http, google",
 		},
 		{
 			"a connector without a config",
 			"  connectors:\n    a: {connectorId: google-universal}\n",
-			"spec.connectors.a: must declare exactly one of smtp, google",
+			"spec.connectors.a: must declare exactly one of smtp, http, google",
 		},
 		{
 			"a config under another factory",
 			"  connectors:\n    a: {connectorId: github-universal, google: {clientId: {value: c}, clientSecret: {valueFrom: {env: S}}}}\n",
 			`spec.connectors.a.connectorId: is "github-universal", but the config declared is the one of google-universal`,
+		},
+		{
+			"two e-mail connectors",
+			smtpOK + "    b: {connectorId: http-email, http: {endpoint: \"https://mail.example.test\"}}\n",
+			"spec.connectors.smtp: Logto holds a single e-mail connector, and spec.connectors.b declares it already",
+		},
+		{
+			"an HTTP e-mail endpoint that is no URL",
+			"  connectors:\n    a: {connectorId: http-email, http: {endpoint: mail.example.test}}\n",
+			"spec.connectors.a.http.endpoint",
+		},
+		{
+			"an HTTP authorization in a ConfigMap",
+			"  connectors:\n    a: {connectorId: http-email, http: {endpoint: \"https://mail.example.test\", authorization: {valueFrom: {configMapKeyRef: {name: cm, key: k}}}}}\n",
+			"spec.connectors.a.http.authorization.valueFrom: a secret is never read from a ConfigMap",
 		},
 		{
 			"a client secret in a ConfigMap",

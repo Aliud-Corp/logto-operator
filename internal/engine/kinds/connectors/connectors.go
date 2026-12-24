@@ -1,4 +1,4 @@
-// Package connectors reconciles the SMTP e-mail connector and the Google social connector. A connector is
+// Package connectors reconciles the e-mail connector (SMTP or HTTP) and the Google social connector. A connector is
 // matched by its declared id, else adopted when it is the only one of its factory. Logto validates a connector's
 // config whole and returns it with its secrets in clear (measured, test/integration/connector_probe_test.go): the
 // kind always sends the whole config and compares its secret like any field, masked in the plan. Enterprise SSO connectors
@@ -35,10 +35,14 @@ const (
 
 // The factory ids of the supported connectors, and the target of Google's (fixed by its factory).
 const (
-	SMTPFactory   = config.SMTPFactory
-	GoogleFactory = config.GoogleFactory
-	googleTarget  = "google"
+	SMTPFactory      = config.SMTPFactory
+	HTTPEmailFactory = config.HTTPEmailFactory
+	GoogleFactory    = config.GoogleFactory
+	googleTarget     = "google"
 )
+
+// typeEmail is the type Logto gives every e-mail connector, whatever its factory.
+const typeEmail = "Email"
 
 // Kind reconciles spec.connectors.
 type Kind struct{}
@@ -52,7 +56,10 @@ func (Kind) Needs(env *engine.Env) ([]capability.Need, error) {
 	for _, key := range kindkit.Keys(env.Spec.Connectors) {
 		c := env.Spec.Connectors[key]
 		var empty any = smtpConfig{}
-		if c.Google != nil {
+		switch {
+		case c.HTTP != nil:
+			empty = httpEmailConfig{}
+		case c.Google != nil:
 			empty = googleConfig{}
 		}
 		for op, body := range map[string]any{
@@ -93,6 +100,7 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 		byFactory[c.ConnectorID] = append(byFactory[c.ConnectorID], c)
 	}
 	matched := map[string]bool{}
+	replaced := map[string]bool{}
 	var ops []plan.Op
 	for _, key := range kindkit.Keys(env.Spec.Connectors) {
 		d := env.Spec.Connectors[key]
@@ -110,14 +118,27 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 		case smtpConfig:
 			env.Refs.Set(Name, key, RefEmail, "true")
 			created = plan.Change{Field: "config.host", To: c.Host}
+		case httpEmailConfig:
+			env.Refs.Set(Name, key, RefEmail, "true")
+			created = plan.Change{Field: "config.endpoint", To: c.Endpoint}
 		case googleConfig:
 			env.Refs.Set(Name, key, RefTarget, googleTarget)
 			created = plan.Change{Field: "config.clientId", To: c.ClientID}
 		}
 		if !exists {
+			changes := []plan.Change{{Field: "connectorId", To: d.ConnectorID}, created}
+			if d.Google == nil {
+				// Logto holds one e-mail connector: in the transaction that creates this one, it deletes the other.
+				for _, c := range observed {
+					if c.Type == typeEmail {
+						replaced[c.ID] = true
+						changes = append(changes, plan.Change{Field: "replaces", To: c.ConnectorID + " " + c.ID})
+					}
+				}
+			}
 			ops = append(ops, plan.Op{
 				Kind: Name, Key: key, Name: d.ConnectorID, Action: plan.Create,
-				Changes: []plan.Change{{Field: "connectorId", To: d.ConnectorID}, created},
+				Changes: changes,
 				Payload: payload{create: true, body: createConnector{ID: d.ID, ConnectorID: d.ConnectorID, Config: want}},
 			})
 			continue
@@ -138,7 +159,8 @@ func (Kind) Plan(ctx context.Context, env *engine.Env) ([]plan.Op, error) {
 		for _, c := range observed {
 			// Only e-mail connectors of the factories this kind manages are pruned; a social connector never
 			// is: people sign in with it.
-			if matched[c.ID] || c.ConnectorID != SMTPFactory || kindkit.Kept(env, c.ID) {
+			managed := c.ConnectorID == SMTPFactory || c.ConnectorID == HTTPEmailFactory
+			if matched[c.ID] || replaced[c.ID] || !managed || kindkit.Kept(env, c.ID) {
 				continue
 			}
 			ops = append(ops, plan.Op{Kind: Name, Key: c.ID, Name: c.ConnectorID, Action: plan.Delete, Payload: payload{id: c.ID, delete: true}})
@@ -165,11 +187,21 @@ func match(path string, d v1alpha1.Connector, byID map[string]wireConnector, byF
 	}
 }
 
-// desiredConfig is the declared config: a smtpConfig or a googleConfig.
+// desiredConfig is the declared config: a smtpConfig, a httpEmailConfig or a googleConfig.
 func desiredConfig(env *engine.Env, path string, d v1alpha1.Connector) (any, error) {
 	switch {
 	case d.SMTP != nil:
 		return desiredSMTP(env, path, d.SMTP)
+	case d.HTTP != nil:
+		c := httpEmailConfig{Endpoint: d.HTTP.Endpoint}
+		if d.HTTP.Authorization != nil {
+			authorization, err := env.Secrets.Secret(path+".http.authorization", *d.HTTP.Authorization)
+			if err != nil {
+				return nil, err
+			}
+			c.Authorization = authorization.Reveal()
+		}
+		return c, nil
 	case d.Google != nil:
 		id, err := env.Secrets.String(path+".google.clientId", d.Google.ClientID)
 		if err != nil {
@@ -181,7 +213,7 @@ func desiredConfig(env *engine.Env, path string, d v1alpha1.Connector) (any, err
 		}
 		return googleConfig{ClientID: id, ClientSecret: secret.Reveal(), Scope: d.Google.Scope}, nil
 	default:
-		return nil, fmt.Errorf("%s: names no supported connector (smtp or google)", path)
+		return nil, fmt.Errorf("%s: names no supported connector (smtp, http or google)", path)
 	}
 }
 
@@ -215,7 +247,7 @@ func desiredSMTP(env *engine.Env, path string, s *v1alpha1.SMTPConfig) (smtpConf
 
 // body is the whole config to send: the declared one over what Logto holds (a key the kind does not manage
 // survives). For SMTP, an undeclared replyTo is removed, and tls is the declared one whole, or none: an option set behind the
-// operator's back (rejectUnauthorized: false) does not survive.
+// operator's back (rejectUnauthorized: false) does not survive. For HTTP, an undeclared authorization is removed.
 func body(want any, have map[string]any) (map[string]any, error) {
 	raw, err := json.Marshal(want)
 	if err != nil {
@@ -226,6 +258,9 @@ func body(want any, have map[string]any) (map[string]any, error) {
 		return nil, err
 	}
 	out, _ := kindkit.Overlay(have, w).(map[string]any)
+	if h, ok := want.(httpEmailConfig); ok && h.Authorization == "" {
+		delete(out, "authorization")
+	}
 	smtp, ok := want.(smtpConfig)
 	if !ok {
 		return out, nil
@@ -241,7 +276,8 @@ func body(want any, have map[string]any) (map[string]any, error) {
 	return out, nil
 }
 
-// diff compares the config to send with Logto's, key by key; a password or a client secret is a sensitive change.
+// diff compares the config to send with Logto's, key by key; a password, a client secret or an
+// authorization header is a sensitive change.
 func diff(next, have map[string]any) []plan.Change {
 	if t, ok := have["templates"].([]any); ok {
 		sort.SliceStable(t, func(i, j int) bool {
@@ -271,7 +307,7 @@ func diff(next, have map[string]any) []plan.Change {
 			}
 			continue
 		}
-		if k == "clientSecret" {
+		if k == "clientSecret" || k == "authorization" {
 			if !kindkit.Equal(next[k], have[k]) {
 				changes = append(changes, plan.Change{Field: "config." + k, From: plan.Masked, To: plan.Masked, Sensitive: true})
 			}

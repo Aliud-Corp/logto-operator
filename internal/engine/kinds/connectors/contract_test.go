@@ -29,4 +29,6 @@ func TestTheWireBodiesAreValidForTheWholeWindow(t *testing.T) {
 	requireValid(t, "UpdateConnector", p, err)
 	p, err = contract.Request("CreateConnector", createConnector{ID: "google", ConnectorID: GoogleFactory, Config: googleConfig{ClientID: "c", ClientSecret: "s", Scope: "openid"}})
 	requireValid(t, "CreateConnector (Google)", p, err)
+	p, err = contract.Request("CreateConnector", createConnector{ID: "mail", ConnectorID: HTTPEmailFactory, Config: httpEmailConfig{Endpoint: "https://mailer.example.test", Authorization: "Bearer t"}})
+	requireValid(t, "CreateConnector (HTTP e-mail)", p, err)
 }

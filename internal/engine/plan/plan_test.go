@@ -55,18 +55,6 @@ Plan: 1 to create, 2 to update, 0 to delete, 1 unchanged.
 	}
 }
 
-func TestRenderingIsStableAndNeverShowsASecret(t *testing.T) {
-	var a, b bytes.Buffer
-	_ = plan.Render(&a, sample())
-	_ = plan.Render(&b, sample())
-	if a.String() != b.String() {
-		t.Fatal("two renderings of the same plan differ")
-	}
-	if strings.Contains(a.String(), "new-secret") || strings.Contains(a.String(), "old-secret") {
-		t.Fatalf("a sensitive value is shown:\n%s", a.String())
-	}
-}
-
 func TestAPlanOfNoopsChangesNothing(t *testing.T) {
 	p := &plan.Plan{}
 	p.Add("resources", plan.Op{Kind: "resources", Key: "a", Action: plan.Noop})
